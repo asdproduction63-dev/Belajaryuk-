@@ -1,6 +1,7 @@
 // /murid/arsip — daftar murid TERARSIP (archivedAt terisi) milik guru yang login,
 // dengan tombol Kembalikan per murid.
 import { Link, createFileRoute, useRouter } from '@tanstack/react-router'
+import { Ikon } from '#/components/Ikon'
 import { useState } from 'react'
 import { Notice, PageHeader } from '#/components/PageHeader'
 import { StudentList } from '#/components/StudentList'
@@ -9,7 +10,7 @@ import type { Student } from '#/lib/setoran'
 
 export const Route = createFileRoute('/_app/murid/arsip')({
   loader: async () => ({ students: await loadArsipMurid() }),
-  head: () => ({ meta: [{ title: 'Arsip Murid — Ngaji Progress' }] }),
+  head: () => ({ meta: [{ title: 'Arsip Murid' }] }),
   component: ArsipMuridPage,
 })
 
@@ -37,11 +38,11 @@ function ArsipMuridPage() {
   }
 
   return (
-    <div className="min-h-screen bg-emerald-50/50 text-slate-800">
+    <div className="min-h-screen bg-latar text-teks">
       <PageHeader title="Arsip Murid" crumb={{ to: '/murid', label: 'Data Murid' }} />
 
       <main className="mx-auto max-w-5xl space-y-4 px-4 py-4 md:py-6">
-        <p className="text-sm text-slate-500">
+        <p className="text-sm text-redup">
           Murid yang diarsipkan tidak tampil di daftar aktif maupun di Catat Setoran. Catatan dan riwayat setorannya
           tetap tersimpan.
         </p>
@@ -57,13 +58,13 @@ function ArsipMuridPage() {
         {error && <Notice tone="error">{error}</Notice>}
 
         {students.length === 0 ? (
-          <section className="rounded-2xl border border-dashed border-emerald-200 bg-white px-6 py-12 text-center">
+          <section className="rounded-lg border border-dashed border-garis bg-kartu px-6 py-12 text-center">
             <p className="text-lg font-semibold">Belum ada murid yang diarsipkan</p>
-            <p className="mx-auto mt-1 max-w-sm text-sm text-slate-500">
+            <p className="mx-auto mt-1 max-w-sm text-sm text-redup">
               Murid yang Anda arsipkan dari halaman profilnya akan muncul di sini.
             </p>
-            <Link to="/murid" className="mt-5 inline-block text-sm font-semibold text-emerald-700 hover:underline">
-              ← Kembali ke daftar murid
+            <Link to="/murid" className="mt-5 inline-block text-sm font-semibold text-tautan hover:underline">
+              <Ikon nama="panahKiri" className="mr-1 h-4 w-4 align-[-3px]" />Kembali ke daftar murid
             </Link>
           </section>
         ) : (
@@ -75,7 +76,7 @@ function ArsipMuridPage() {
                 type="button"
                 onClick={() => kembalikan(s)}
                 disabled={busyId !== null}
-                className="shrink-0 rounded-lg px-3 py-2 text-sm font-semibold text-emerald-700 ring-1 ring-emerald-200 hover:bg-emerald-50 disabled:opacity-60"
+                className="shrink-0 rounded-lg px-3 py-2 text-sm font-semibold text-tautan ring-1 ring-garis hover:bg-permukaan disabled:opacity-60"
               >
                 {busyId === s.id ? 'Mengembalikan…' : 'Kembalikan'}
               </button>

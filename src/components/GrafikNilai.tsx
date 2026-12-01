@@ -12,11 +12,11 @@ type SeriesKey = 'reading' | 'memorization' | 'tajwid'
 type Marker = 'circle' | 'square' | 'diamond'
 type TigaNilai = Record<SeriesKey, number | null>
 
-/** Warna & penanda tiap nilai — dipakai garis, titik, dan keterangan warna. */
+/** Warna (token palet guru, ikut tema) & penanda tiap nilai — dipakai garis, titik, dan keterangan warna. */
 export const SERI_NILAI: { key: SeriesKey; label: string; color: string; dash?: string; marker: Marker }[] = [
-  { key: 'reading', label: 'Bacaan', color: '#059669', marker: 'circle' }, // emerald-600
-  { key: 'memorization', label: 'Hafalan', color: '#2563eb', dash: '7 4', marker: 'square' }, // blue-600
-  { key: 'tajwid', label: 'Tajwid', color: '#d97706', dash: '2 3', marker: 'diamond' }, // amber-600
+  { key: 'reading', label: 'Bacaan', color: 'var(--color-seri-bacaan)', marker: 'circle' }, // navy / krem (tema gelap)
+  { key: 'memorization', label: 'Hafalan', color: 'var(--color-seri-hafalan)', dash: '7 4', marker: 'square' }, // biru
+  { key: 'tajwid', label: 'Tajwid', color: 'var(--color-seri-tajwid)', dash: '2 3', marker: 'diamond' }, // emas / emas terang
 ]
 
 const PAD = { top: 12, right: 14, bottom: 30, left: 34 }
@@ -92,10 +92,10 @@ export function GrafikTigaNilai({
               x2={width - PAD.right}
               y1={y(t)}
               y2={y(t)}
-              style={{ stroke: t === 0 ? 'var(--color-slate-300, #cbd5e1)' : 'var(--color-slate-200, #e2e8f0)' }}
+              style={{ stroke: t === 0 ? 'var(--color-garis-kuat)' : 'var(--color-garis)' }}
               strokeDasharray={t === 0 ? undefined : '3 3'}
             />
-            <text x={PAD.left - 6} y={y(t)} dy="0.32em" textAnchor="end" fontSize="11" style={{ fill: 'var(--color-slate-500, #64748b)' }}>
+            <text x={PAD.left - 6} y={y(t)} dy="0.32em" textAnchor="end" fontSize="11" style={{ fill: 'var(--color-redup)' }}>
               {t}
             </text>
           </g>
@@ -104,7 +104,7 @@ export function GrafikTigaNilai({
         {/* Label sumbu X */}
         {points.map((p, i) =>
           (n - 1 - i) % step === 0 ? (
-            <text key={p.key} x={x(i)} y={height - PAD.bottom + 18} textAnchor={anchor(i)} fontSize="11" style={{ fill: 'var(--color-slate-500, #64748b)' }}>
+            <text key={p.key} x={x(i)} y={height - PAD.bottom + 18} textAnchor={anchor(i)} fontSize="11" style={{ fill: 'var(--color-redup)' }}>
               {pendek ? (p.labelPendek ?? p.label) : p.label}
             </text>
           ) : null,
@@ -153,7 +153,7 @@ export function GrafikTigaNilai({
               width={kanan - kiri}
               height={plotH}
               fill="transparent"
-              className={onSelect ? 'cursor-pointer hover:fill-emerald-500/5' : undefined}
+              className={onSelect ? 'cursor-pointer hover:fill-aksen/5' : undefined}
               onClick={onSelect ? () => onSelect(p.key) : undefined}
             >
               <title>{p.keterangan}</title>
@@ -232,10 +232,10 @@ export function KeteranganWarna({ sessions }: { sessions: TigaNilai[] }) {
               />
               <Penanda marker={seri.marker} cx={14} cy={6} r={3.5} color={seri.color} />
             </svg>
-            <span className="font-medium" style={{ color: seri.color }}>
+            <span className="font-medium text-teks">
               {seri.label}
             </span>
-            {kosong && <span className="text-xs text-slate-400">(belum ada nilai)</span>}
+            {kosong && <span className="text-xs text-redup">(belum ada nilai)</span>}
           </li>
         )
       })}
@@ -245,7 +245,7 @@ export function KeteranganWarna({ sessions }: { sessions: TigaNilai[] }) {
 
 function Penanda({ marker, cx, cy, r, color }: { marker: Marker; cx: number; cy: number; r: number; color: string }) {
   // Garis tepi penanda = warna latar kartu (putih; ikut tema gelap).
-  const common = { fill: color, style: { stroke: 'var(--color-white, #fff)' }, strokeWidth: 1.25 }
+  const common = { fill: color, style: { stroke: 'var(--color-kartu)' }, strokeWidth: 1.25 }
   if (marker === 'square') return <rect x={cx - r} y={cy - r} width={r * 2} height={r * 2} {...common} />
   if (marker === 'diamond') {
     const k = r * 1.3

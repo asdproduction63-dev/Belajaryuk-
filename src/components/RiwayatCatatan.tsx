@@ -26,24 +26,24 @@ export function RiwayatCatatan({ studentId, initial }: { studentId: string; init
   }
 
   return (
-    <section aria-labelledby="riwayat-title" className="rounded-2xl border border-emerald-100 bg-white">
-      <div className="border-b border-emerald-50 px-4 py-3">
-        <h2 id="riwayat-title" className="font-semibold">
+    <section aria-labelledby="riwayat-title" className="rounded-lg border border-garis bg-kartu">
+      <div className="border-b border-garis px-4 py-3">
+        <h2 id="riwayat-title" className="border-l-4 border-aksen pl-2 font-semibold">
           Riwayat Catatan
         </h2>
-        <p className="text-xs text-slate-500">Dari sesi terbaru ke terlama. Ketuk satu sesi untuk melihat detailnya.</p>
+        <p className="text-xs text-redup">Dari sesi terbaru ke terlama. Ketuk satu sesi untuk melihat detailnya.</p>
       </div>
 
       {page.sessions.length === 0 ? (
         <div className="px-6 py-10 text-center">
           <p className="font-semibold">Belum ada catatan setoran</p>
-          <p className="mx-auto mt-1 max-w-sm text-sm text-slate-500">
+          <p className="mx-auto mt-1 max-w-sm text-sm text-redup">
             Catatan bacaan, nilai tajwid, dan PR akan muncul di sini setelah Anda mencatat setoran murid ini di halaman
             Catat Setoran.
           </p>
         </div>
       ) : (
-        <ul className="divide-y divide-emerald-50">
+        <ul className="divide-y divide-garis">
           {page.sessions.map((s) => (
             <li key={s.id}>
               <RiwayatRow studentId={studentId} session={s} />
@@ -53,9 +53,9 @@ export function RiwayatCatatan({ studentId, initial }: { studentId: string; init
       )}
 
       {(page.hasMore || error) && (
-        <div className="border-t border-emerald-50 px-4 py-3 text-center">
+        <div className="border-t border-garis px-4 py-3 text-center">
           {error && (
-            <p role="alert" className="mb-2 text-sm text-rose-700">
+            <p role="alert" className="mb-2 text-sm text-teks">
               {error}
             </p>
           )}
@@ -64,7 +64,7 @@ export function RiwayatCatatan({ studentId, initial }: { studentId: string; init
               type="button"
               onClick={muatLagi}
               disabled={loading}
-              className="text-sm font-semibold text-emerald-700 hover:underline disabled:opacity-60"
+              className="text-sm font-semibold text-tautan hover:underline disabled:opacity-60"
             >
               {loading ? 'Memuat…' : 'Tampilkan sesi lebih lama'}
             </button>
@@ -81,10 +81,10 @@ function RiwayatRow({ studentId, session: s }: { studentId: string; session: Ses
     <Link
       to="/murid/$id/sesi/$sesiId"
       params={{ id: studentId, sesiId: s.id }}
-      className="group block px-4 py-3 hover:bg-emerald-50/60 focus-visible:bg-emerald-50/60"
+      className="group block px-4 py-3 hover:bg-permukaan focus-visible:bg-permukaan"
     >
       <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-        <p className="font-semibold group-hover:text-emerald-700 group-hover:underline">
+        <p className="font-semibold group-hover:text-tautan group-hover:underline">
           {formatTanggalSesi(s.sessionDate, 'short')}
         </p>
         <div className="flex flex-wrap gap-1.5 text-xs">
@@ -94,20 +94,20 @@ function RiwayatRow({ studentId, session: s }: { studentId: string; session: Ses
               <Badge label="Tajwid" value={s.tajwidScore} />
             </>
           ) : (
-            <span className="rounded-full bg-slate-100 px-2 py-0.5 font-medium text-slate-600">
+            <span className="rounded bg-permukaan px-2 py-0.5 font-medium text-redup">
               {KEHADIRAN_LABEL[s.attendance]}
             </span>
           )}
         </div>
       </div>
-      {s.materialDetail && <p className="truncate text-sm text-slate-500">{s.materialDetail}</p>}
+      {s.materialDetail && <p className="truncate text-sm text-redup">{s.materialDetail}</p>}
       <p className="mt-1 line-clamp-2 text-sm">
-        <span className="text-slate-500">Kesalahan bacaan: </span>
-        {s.readingNotes ?? <span className="text-slate-400">—</span>}
+        <span className="text-redup">Kesalahan bacaan: </span>
+        {s.readingNotes ?? <span className="text-redup">—</span>}
       </p>
       <p className="line-clamp-2 text-sm">
-        <span className="text-slate-500">PR: </span>
-        {s.homework ?? <span className="text-slate-400">—</span>}
+        <span className="text-redup">PR: </span>
+        {s.homework ?? <span className="text-redup">—</span>}
       </p>
     </Link>
   )
@@ -116,8 +116,8 @@ function RiwayatRow({ studentId, session: s }: { studentId: string; session: Ses
 function Badge({ label, value }: { label: string; value: number | null }) {
   return (
     <span
-      className={`rounded-full px-2 py-0.5 font-medium ${
-        value === null ? 'bg-slate-100 text-slate-500' : 'bg-emerald-100 text-emerald-800'
+      className={`rounded px-2 py-0.5 font-medium ${
+        value === null ? 'bg-permukaan text-redup' : 'bg-info text-teks'
       }`}
     >
       {label} {value ?? '—'}

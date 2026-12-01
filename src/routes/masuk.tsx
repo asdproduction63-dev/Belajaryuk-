@@ -5,6 +5,7 @@ import type { FormEvent } from 'react'
 import { AuthCard } from '#/components/AuthCard'
 import { Field, FormError, SubmitButton } from '#/components/FormField'
 import { authClient, authErrorMessage, safeRedirect } from '#/lib/auth-client'
+import { mulaiMemuatAwal, selesaiMemuatAwal } from '#/lib/memuat-awal'
 import { getCurrentTeacher } from '#/lib/session'
 
 export const Route = createFileRoute('/masuk')({
@@ -16,7 +17,7 @@ export const Route = createFileRoute('/masuk')({
   beforeLoad: async ({ search }) => {
     if (await getCurrentTeacher()) throw redirect({ href: safeRedirect(search.redirect) })
   },
-  head: () => ({ meta: [{ title: 'Masuk — Ngaji Progress' }] }),
+  head: () => ({ meta: [{ title: 'Masuk' }] }),
   component: MasukPage,
 })
 
@@ -59,15 +60,22 @@ function MasukPage() {
       setBusy(false)
       return
     }
-    await router.invalidate()
-    await router.navigate({ href: safeRedirect(search.redirect), replace: true })
+    // Logo di tengah layar selama sesi diperiksa & data awal dimuat (tampil bila > 300 ms).
+    // Layar ini ditutup sendiri oleh LayarMemuatAwal begitu halaman tujuan siap.
+    mulaiMemuatAwal()
+    try {
+      await router.invalidate()
+      await router.navigate({ href: safeRedirect(search.redirect), replace: true })
+    } catch {
+      selesaiMemuatAwal()
+    }
   }
 
   return (
-    <AuthCard title="Masuk" subtitle="Masuk untuk mencatat setoran murid.">
+    <AuthCard title="Masuk" subtitle="Masuk untuk mencatat setoran murid." hias>
       <form onSubmit={onSubmit} noValidate className="space-y-4">
         {search.sandi === 'diperbarui' && !formError && (
-          <p role="status" className="rounded-lg bg-emerald-50 px-3 py-2 text-sm text-emerald-800">
+          <p role="status" className="rounded-lg border-l-4 border-biru bg-info px-3 py-2 text-sm text-teks">
             Kata sandi berhasil diperbarui. Silakan masuk dengan kata sandi baru.
           </p>
         )}
@@ -92,7 +100,7 @@ function MasukPage() {
           error={errors.password}
         />
         <p className="-mt-2 text-right text-sm">
-          <Link to="/lupa-kata-sandi" className="font-semibold text-emerald-700 hover:underline">
+          <Link to="/lupa-kata-sandi" className="font-semibold text-tautan hover:underline">
             Lupa kata sandi?
           </Link>
         </p>
@@ -100,12 +108,19 @@ function MasukPage() {
           Masuk
         </SubmitButton>
       </form>
-      <p className="mt-4 text-center text-sm text-slate-600">
-        Belum punya akun?{' '}
-        <Link to="/daftar" search={search.redirect ? { redirect: search.redirect } : {}} className="font-semibold text-emerald-700 hover:underline">
-          Daftar
-        </Link>
-      </p>
+      <div className="mt-5 flex items-center gap-3 text-xs text-redup" aria-hidden="true">
+        <span className="h-px flex-1 bg-garis" />
+        atau
+        <span className="h-px flex-1 bg-garis" />
+      </div>
+      <p className="mt-3 text-center text-sm text-redup">Belum punya akun guru?</p>
+      <Link
+        to="/daftar"
+        search={search.redirect ? { redirect: search.redirect } : {}}
+        className="mt-2 flex w-full items-center justify-center rounded-lg border border-garis-kuat px-4 py-2.5 font-semibold text-teks hover:bg-permukaan"
+      >
+        Daftar akun baru
+      </Link>
     </AuthCard>
   )
 }

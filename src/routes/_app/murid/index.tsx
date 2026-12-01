@@ -18,7 +18,7 @@ export const Route = createFileRoute('/_app/murid/')({
   // selalu dimuat ulang dari server sehingga perubahannya langsung terlihat.
   loaderDeps: ({ search }) => search,
   loader: async () => ({ students: await loadDaftarMurid() }),
-  head: () => ({ meta: [{ title: 'Data Murid — Ngaji Progress' }] }),
+  head: () => ({ meta: [{ title: 'Data Murid' }] }),
   component: DaftarMuridPage,
 })
 
@@ -26,7 +26,7 @@ function TambahMuridButton({ className = '' }: { className?: string }) {
   return (
     <Link
       to="/murid/tambah"
-      className={`inline-flex items-center justify-center gap-1 rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-emerald-700 ${className}`}
+      className={`inline-flex items-center justify-center gap-1 rounded-md bg-aksen px-4 py-2.5 text-sm font-semibold text-aksen-teks transition hover:bg-aksen-hover ${className}`}
     >
       <span aria-hidden="true">+</span> Tambah Murid
     </Link>
@@ -39,14 +39,14 @@ function DaftarMuridPage() {
   const added = baru ? students.find((s) => s.id === baru) : undefined
 
   return (
-    <div className="min-h-screen bg-emerald-50/50 text-slate-800">
+    <div className="min-h-screen bg-latar text-teks">
       <PageHeader
         title="Data Murid"
         actions={
           <>
             <Link
               to="/murid/arsip"
-              className="rounded-xl px-3 py-2.5 text-sm font-semibold text-emerald-700 ring-1 ring-emerald-200 hover:bg-emerald-50"
+              className="rounded-md px-3 py-2.5 text-sm font-semibold text-tautan ring-1 ring-garis hover:bg-permukaan"
             >
               Arsip
             </Link>
@@ -73,9 +73,9 @@ function DaftarMuridPage() {
         )}
 
         {students.length === 0 ? (
-          <section className="rounded-2xl border border-dashed border-emerald-200 bg-white px-6 py-12 text-center">
+          <section className="rounded-lg border border-dashed border-garis bg-kartu px-6 py-12 text-center">
             <p className="text-lg font-semibold">Belum ada murid aktif</p>
-            <p className="mx-auto mt-1 max-w-sm text-sm text-slate-500">
+            <p className="mx-auto mt-1 max-w-sm text-sm text-redup">
               Tambahkan murid pertama Anda agar bisa mulai mencatat setoran harian.
             </p>
             <TambahMuridButton className="mt-5" />

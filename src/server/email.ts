@@ -28,7 +28,7 @@ function isiEmail({ name, url, expiresInMinutes }: ResetEmail) {
   const text = [
     sapaan,
     '',
-    'Kami menerima permintaan untuk mengatur ulang kata sandi akun Ngaji Progress Anda.',
+    'Kami menerima permintaan untuk mengatur ulang kata sandi akun Anda.',
     'Buka tautan berikut untuk membuat kata sandi baru:',
     url,
     '',
@@ -36,14 +36,13 @@ function isiEmail({ name, url, expiresInMinutes }: ResetEmail) {
     'Bila Anda tidak meminta pengaturan ulang, abaikan email ini — kata sandi Anda tidak berubah.',
   ].join('\n')
   const html = `<div style="font-family:system-ui,-apple-system,Segoe UI,sans-serif;font-size:15px;line-height:1.6;color:#1e293b;max-width:520px">
-<p style="font-size:12px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:#047857;margin:0 0 8px">Ngaji Progress</p>
 <p>${escapeHtml(sapaan)}</p>
-<p>Kami menerima permintaan untuk mengatur ulang kata sandi akun Ngaji Progress Anda.</p>
+<p>Kami menerima permintaan untuk mengatur ulang kata sandi akun Anda.</p>
 <p><a href="${escapeHtml(url)}" style="display:inline-block;background:#059669;color:#fff;text-decoration:none;font-weight:600;padding:10px 18px;border-radius:10px">Atur ulang kata sandi</a></p>
 <p style="font-size:13px;color:#475569">Tautan ini berlaku ${expiresInMinutes} menit dan hanya bisa dipakai sekali. Bila tombol tidak bisa diklik, salin alamat ini ke peramban:<br><span style="word-break:break-all">${escapeHtml(url)}</span></p>
 <p style="font-size:13px;color:#475569">Bila Anda tidak meminta pengaturan ulang, abaikan email ini — kata sandi Anda tidak berubah.</p>
 </div>`
-  return { subject: 'Atur ulang kata sandi Ngaji Progress', text, html }
+  return { subject: 'Atur ulang kata sandi akun Anda', text, html }
 }
 
 /** Kirim email tautan pemulihan kata sandi (Resend) atau tulis tautannya ke log server (mode uji). */

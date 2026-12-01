@@ -1,5 +1,6 @@
 // Dialog konfirmasi berbasis <dialog> bawaan browser (fokus terkunci, tombol Esc = batal).
 import { useEffect, useRef } from 'react'
+import { MemuatTertunda } from '#/components/TandaMemuat'
 import type { ReactNode } from 'react'
 
 interface ConfirmDialogProps {
@@ -42,15 +43,15 @@ export function ConfirmDialog({
         e.preventDefault() // Esc: tutup lewat state, bukan langsung oleh browser
         if (!busy) onCancel()
       }}
-      className="m-auto w-[calc(100%-2rem)] max-w-md rounded-2xl p-0 text-slate-800 shadow-xl backdrop:bg-slate-900/40"
+      className="m-auto w-[calc(100%-2rem)] max-w-md rounded-lg border border-garis-kuat bg-kartu p-0 text-teks backdrop:bg-navy/50"
     >
       <div className="space-y-3 p-5">
         <h2 id="confirm-title" className="text-lg font-bold">
           {title}
         </h2>
-        <div className="space-y-2 text-sm text-slate-600">{children}</div>
+        <div className="space-y-2 text-sm text-redup">{children}</div>
         {error && (
-          <p role="alert" className="rounded-lg bg-rose-50 px-3 py-2 text-sm text-rose-700">
+          <p role="alert" className="rounded-lg bg-waspada px-3 py-2 text-sm text-teks">
             {error}
           </p>
         )}
@@ -59,7 +60,7 @@ export function ConfirmDialog({
             type="button"
             onClick={onCancel}
             disabled={busy}
-            className="rounded-lg px-4 py-2.5 font-semibold text-slate-600 ring-1 ring-slate-300 hover:bg-slate-50 disabled:opacity-60"
+            className="rounded-lg px-4 py-2.5 font-semibold text-redup ring-1 ring-garis-kuat hover:bg-permukaan disabled:opacity-60"
           >
             Batal
           </button>
@@ -67,8 +68,10 @@ export function ConfirmDialog({
             type="button"
             onClick={onConfirm}
             disabled={busy}
-            className="rounded-lg bg-amber-600 px-4 py-2.5 font-semibold text-white hover:bg-amber-700 disabled:opacity-60"
+            aria-busy={busy}
+            className="inline-flex items-center justify-center gap-2 rounded-lg bg-aksen px-4 py-2.5 font-semibold text-aksen-teks hover:bg-aksen-hover disabled:cursor-wait"
           >
+            <MemuatTertunda aktif={busy} />
             {busy ? busyLabel : confirmLabel}
           </button>
         </div>

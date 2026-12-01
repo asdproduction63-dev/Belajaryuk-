@@ -36,7 +36,7 @@ export async function exportTeacherData(teacherId: string) {
     exportedAt: exportedAt.toISOString(),
     exportedOn: jakartaDate(exportedAt),
     timeZone: WEEK_TIME_ZONE,
-    note: 'Salinan data Ngaji Progress untuk disimpan sendiri oleh guru. Berkas ini tidak diunggah ke mana pun.',
+    note: 'Salinan data untuk disimpan sendiri oleh guru. Berkas ini tidak diunggah ke mana pun.',
     teacher: { username: akun[0]?.username ?? null, displayName: setelan.displayName },
     settings: {
       displayName: setelan.displayName,
@@ -64,5 +64,5 @@ export async function exportTeacherData(teacherId: string) {
 
   // Berkas sudah lengkap tersusun → catat waktu cadangan terakhir.
   await markBackup(teacherId, exportedAt)
-  return { data, exportedAt, filename: `ngaji-progress-cadangan-${data.exportedOn}.json` }
+  return { data, exportedAt, filename: `cadangan-data-${data.exportedOn}.json` }
 }

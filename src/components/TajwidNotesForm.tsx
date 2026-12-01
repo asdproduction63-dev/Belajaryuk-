@@ -87,8 +87,8 @@ export function TajwidNotesForm({
 
   return (
     <fieldset className="space-y-4">
-      <legend className="text-sm font-semibold text-slate-600">4. Catatan Bacaan &amp; Tajwid</legend>
-      <p className="-mt-2 text-xs text-slate-500">Semua isian di bagian ini boleh dikosongkan.</p>
+      <legend className="text-sm font-semibold text-redup">4. Catatan Bacaan &amp; Tajwid</legend>
+      <p className="-mt-2 text-xs text-redup">Semua isian di bagian ini boleh dikosongkan.</p>
 
       <TextAreaField
         id="setoran-reading-notes"
@@ -99,12 +99,13 @@ export function TajwidNotesForm({
         {...bind('readingNotes')}
       />
 
-      <div className="grid grid-cols-2 gap-3">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <Field
           id="setoran-tajwid-makhraj"
           label={TAJWID_LABEL.makhraj}
           requiredMark={false}
           inputMode="numeric"
+          pattern="[0-9]*"
           placeholder="0–100"
           autoComplete="off"
           {...bind('makhraj')}
@@ -114,17 +115,18 @@ export function TajwidNotesForm({
           label={TAJWID_LABEL.hukum}
           requiredMark={false}
           inputMode="numeric"
+          pattern="[0-9]*"
           placeholder="0–100"
           autoComplete="off"
           {...bind('hukum')}
         />
       </div>
-      <p className="text-xs text-slate-500" aria-live="polite">
+      <p className="text-xs text-redup" aria-live="polite">
         {combined === null ? (
           'Nilai tajwid gabungan: — (isi salah satu atau kedua nilai)'
         ) : (
           <>
-            Nilai tajwid gabungan: <span className="font-semibold text-emerald-700">{combined}</span>
+            Nilai tajwid gabungan: <span className="font-semibold text-tautan">{combined}</span>
             {check.value.tajwidMakhraj !== null && check.value.tajwidHukum !== null
               ? ' (rata-rata makhraj & hukum bacaan)'
               : ' (dari satu nilai yang diisi)'}

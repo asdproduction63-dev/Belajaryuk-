@@ -2,6 +2,7 @@
 // Data dari loadPengaturan (tabel settings, baris dibuat otomatis bila belum ada). Simpan lewat
 // PUT /api/settings/profile & /api/settings/theme; unduh salinan lewat GET /api/export.
 import { createFileRoute, useRouter } from '@tanstack/react-router'
+import { MemuatTertunda } from '#/components/TandaMemuat'
 import { useState } from 'react'
 import type { FormEvent, ReactNode } from 'react'
 import { Field, SubmitButton } from '#/components/FormField'
@@ -19,7 +20,7 @@ import { setTemaLokal } from '#/lib/tema'
 
 export const Route = createFileRoute('/_app/pengaturan')({
   loader: () => loadPengaturan(),
-  head: () => ({ meta: [{ title: 'Pengaturan — Ngaji Progress' }] }),
+  head: () => ({ meta: [{ title: 'Pengaturan' }] }),
   component: PengaturanPage,
 })
 
@@ -39,7 +40,7 @@ function formatWaktuCadangan(iso: string): string {
 function PengaturanPage() {
   const data = Route.useLoaderData()
   return (
-    <div className="min-h-screen bg-emerald-50/50 text-slate-800">
+    <div className="min-h-screen bg-latar text-teks">
       <PageHeader title="Pengaturan" />
       <main className="mx-auto max-w-3xl space-y-4 px-4 py-4 md:py-6">
         <ProfilGuru displayName={data.displayName} username={data.username} />
@@ -52,11 +53,11 @@ function PengaturanPage() {
 
 function Bagian({ id, judul, keterangan, children }: { id: string; judul: string; keterangan: string; children: ReactNode }) {
   return (
-    <section aria-labelledby={id} className="rounded-2xl border border-emerald-100 bg-white p-4 md:p-6">
-      <h2 id={id} className="text-lg font-bold">
+    <section aria-labelledby={id} className="rounded-lg border border-garis bg-kartu p-4 md:p-6">
+      <h2 id={id} className="text-xl font-bold text-judul">
         {judul}
       </h2>
-      <p className="mt-0.5 text-sm text-slate-500">{keterangan}</p>
+      <p className="mt-0.5 text-sm text-redup">{keterangan}</p>
       <div className="mt-4">{children}</div>
     </section>
   )
@@ -108,11 +109,11 @@ function ProfilGuru({ displayName, username }: { displayName: string | null; use
             displayName ? '' : username ? ` Selama belum diisi, laporan memakai username @${username}.` : ''
           }`}
         />
-        <dl className="grid gap-1 rounded-lg bg-slate-50 px-3 py-2 text-sm sm:grid-cols-[8rem_1fr]">
-          <dt className="text-slate-500">Username akun</dt>
+        <dl className="grid gap-1 rounded-lg bg-permukaan px-3 py-2 text-sm sm:grid-cols-[8rem_1fr]">
+          <dt className="text-redup">Username akun</dt>
           <dd className="font-medium">{username ? `@${username}` : '—'}</dd>
-          <dt className="text-slate-500">Catatan</dt>
-          <dd className="text-slate-600">Username dan email akun tidak berubah saat nama tampilan disimpan.</dd>
+          <dt className="text-redup">Catatan</dt>
+          <dd className="text-redup">Username dan email akun tidak berubah saat nama tampilan disimpan.</dd>
         </dl>
         {pesan && <Notice tone={pesan.tone}>{pesan.text}</Notice>}
         <SubmitButton busy={busy} busyText="Menyimpan…" className="w-full sm:w-auto">
@@ -174,10 +175,10 @@ function PreferensiTampilan({ theme }: { theme: Theme }) {
           {THEMES.map((t) => (
             <label
               key={t}
-              className={`flex cursor-pointer items-start gap-3 rounded-xl border p-3 transition-colors ${
+              className={`flex cursor-pointer items-start gap-3 rounded-md border p-3 transition-colors ${
                 pilihan === t
-                  ? 'border-emerald-500 bg-emerald-50 ring-2 ring-emerald-100'
-                  : 'border-slate-200 hover:border-emerald-300'
+                  ? 'border-aksen bg-permukaan ring-2 ring-emas-terang/60'
+                  : 'border-garis hover:border-garis-kuat'
               }`}
             >
               <input
@@ -187,11 +188,11 @@ function PreferensiTampilan({ theme }: { theme: Theme }) {
                 checked={pilihan === t}
                 onChange={() => pilih(t)}
                 disabled={busy}
-                className="mt-1 accent-emerald-600"
+                className="mt-1 accent-aksen"
               />
               <span>
                 <span className="block font-semibold">{THEME_LABEL[t]}</span>
-                <span className="block text-xs text-slate-500">{KETERANGAN_TEMA[t]}</span>
+                <span className="block text-xs text-redup">{KETERANGAN_TEMA[t]}</span>
               </span>
             </label>
           ))}
@@ -237,10 +238,10 @@ function KelolaData({ lastBackupAt }: { lastBackupAt: string | null }) {
       keterangan="Unduh seluruh data Anda — murid aktif dan terarsip, semua setoran beserta nilainya, dan pengaturan — dalam satu berkas JSON."
     >
       <dl className="grid gap-1 text-sm sm:grid-cols-[10rem_1fr]">
-        <dt className="text-slate-500">Cadangan terakhir</dt>
+        <dt className="text-redup">Cadangan terakhir</dt>
         <dd className="font-semibold">{terakhir ? formatWaktuCadangan(terakhir) : 'Belum pernah'}</dd>
       </dl>
-      <p className="mt-3 rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-900">
+      <p className="mt-3 rounded-lg bg-sorot px-3 py-2 text-sm text-teks">
         Berkas ini adalah salinan untuk Anda simpan sendiri — aplikasi tidak menyimpannya di tempat lain, jadi simpan di
         tempat yang aman.
       </p>
@@ -253,8 +254,10 @@ function KelolaData({ lastBackupAt }: { lastBackupAt: string | null }) {
         type="button"
         onClick={unduh}
         disabled={busy}
-        className="mt-4 w-full rounded-lg bg-emerald-600 px-4 py-2.5 font-semibold text-white hover:bg-emerald-700 disabled:opacity-60 sm:w-auto"
+        aria-busy={busy}
+        className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-lg bg-aksen px-4 py-2.5 font-semibold text-aksen-teks hover:bg-aksen-hover disabled:cursor-wait sm:w-auto"
       >
+        <MemuatTertunda aktif={busy} />
         {busy ? 'Menyiapkan berkas…' : 'Unduh salinan data'}
       </button>
     </Bagian>

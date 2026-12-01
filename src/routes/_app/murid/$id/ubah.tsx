@@ -2,6 +2,7 @@
 // Pemilik tidak bisa diubah: server hanya menerima name, level, target, phone, notes
 // dan mencari murid dengan penyaring guru dari sesi.
 import { Link, createFileRoute, useNavigate, useRouter } from '@tanstack/react-router'
+import { Ikon } from '#/components/Ikon'
 import { PageHeader } from '#/components/PageHeader'
 import { SECONDARY_BUTTON, StudentForm, studentToForm } from '#/components/StudentForm'
 import { loadMurid, ubahMurid } from '#/lib/murid'
@@ -9,13 +10,13 @@ import { loadMurid, ubahMurid } from '#/lib/murid'
 export const Route = createFileRoute('/_app/murid/$id/ubah')({
   loader: async ({ params }) => ({ student: await loadMurid({ data: params.id }) }),
   head: ({ loaderData }) => ({
-    meta: [{ title: `Ubah ${loaderData?.student.name ?? 'Profil'} — Ngaji Progress` }],
+    meta: [{ title: `Ubah ${loaderData?.student.name ?? 'Profil'}` }],
   }),
   notFoundComponent: () => (
-    <div className="min-h-screen bg-emerald-50/50 px-4 py-10 text-center text-slate-800">
-      <p className="text-slate-600">Murid ini tidak ada atau bukan milik akun Anda.</p>
-      <Link to="/murid" className="mt-4 inline-block font-semibold text-emerald-700 hover:underline">
-        ← Kembali ke daftar murid
+    <div className="min-h-screen bg-latar px-4 py-10 text-center text-teks">
+      <p className="text-redup">Murid ini tidak ada atau bukan milik akun Anda.</p>
+      <Link to="/murid" className="mt-4 inline-block font-semibold text-tautan hover:underline">
+        <Ikon nama="panahKiri" className="mr-1 h-4 w-4 align-[-3px]" />Kembali ke daftar murid
       </Link>
     </div>
   ),
@@ -28,7 +29,7 @@ function UbahMuridPage() {
   const router = useRouter()
 
   return (
-    <div className="min-h-screen bg-emerald-50/50 text-slate-800">
+    <div className="min-h-screen bg-latar text-teks">
       <PageHeader title={`Ubah Profil: ${student.name}`} crumb={{ to: '/murid', label: 'Data Murid' }} />
       <main className="mx-auto max-w-xl px-4 py-4 md:py-6">
         <StudentForm

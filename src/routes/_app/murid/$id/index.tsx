@@ -1,6 +1,7 @@
 // /murid/:id — profil murid (aktif maupun terarsip) milik guru yang login.
 // Murid milik guru lain / tidak ada → halaman "Murid tidak ditemukan".
 import { Link, createFileRoute, useNavigate, useRouter } from '@tanstack/react-router'
+import { Ikon } from '#/components/Ikon'
 import { useState } from 'react'
 import type { ReactNode } from 'react'
 import { ConfirmDialog } from '#/components/ConfirmDialog'
@@ -27,7 +28,7 @@ export const Route = createFileRoute('/_app/murid/$id/')({
     return { student, riwayat }
   },
   head: ({ loaderData }) => ({
-    meta: [{ title: `${loaderData?.student.name ?? 'Profil Murid'} — Ngaji Progress` }],
+    meta: [{ title: `${loaderData?.student.name ?? 'Profil Murid'}` }],
   }),
   notFoundComponent: MuridTidakDitemukan,
   component: ProfilMuridPage,
@@ -75,7 +76,7 @@ function ProfilMuridPage() {
   }
 
   return (
-    <div className="min-h-screen bg-emerald-50/50 text-slate-800">
+    <div className="min-h-screen bg-latar text-teks">
       <PageHeader
         title={student.name}
         crumb={archived ? { to: '/murid/arsip', label: 'Arsip Murid' } : { to: '/murid', label: 'Data Murid' }}
@@ -86,22 +87,22 @@ function ProfilMuridPage() {
         {restored && !archived && <Notice>Murid sudah dikembalikan ke daftar aktif.</Notice>}
         {error && !confirmOpen && <Notice tone="error">{error}</Notice>}
         {archived && (
-          <p className="rounded-xl bg-amber-50 px-4 py-3 text-sm text-amber-900">
+          <p className="rounded-md bg-sorot px-4 py-3 text-sm text-teks">
             Murid ini diarsipkan pada {formatTanggal(student.archivedAt!)}. Ia tidak tampil di daftar aktif maupun Catat
             Setoran, tetapi semua catatannya tetap tersimpan.
           </p>
         )}
 
-        <section className="rounded-2xl border border-emerald-100 bg-white p-4 md:p-6">
-          <dl className="divide-y divide-emerald-50">
+        <section className="rounded-lg border border-garis bg-kartu p-4 md:p-6">
+          <dl className="divide-y divide-garis">
             <Row label="Nama">{student.name}</Row>
             <Row label="Status">
               {archived ? (
-                <span className="rounded-full bg-amber-100 px-2.5 py-0.5 text-sm font-semibold text-amber-800">
+                <span className="rounded bg-sorot px-2.5 py-0.5 text-sm font-semibold text-teks">
                   Terarsip
                 </span>
               ) : (
-                <span className="rounded-full bg-emerald-100 px-2.5 py-0.5 text-sm font-semibold text-emerald-800">
+                <span className="rounded bg-info px-2.5 py-0.5 text-sm font-semibold text-teks">
                   Aktif
                 </span>
               )}
@@ -110,7 +111,7 @@ function ProfilMuridPage() {
             <Row label="Target belajar">{student.target}</Row>
             <Row label="Nomor telepon">
               {student.phone && (
-                <a href={`tel:${student.phone.replace(/[^\d+]/g, '')}`} className="text-emerald-700 hover:underline">
+                <a href={`tel:${student.phone.replace(/[^\d+]/g, '')}`} className="text-tautan hover:underline">
                   {student.phone}
                 </a>
               )}
@@ -126,7 +127,7 @@ function ProfilMuridPage() {
           <Link
             to="/murid/$id/ubah"
             params={{ id: student.id }}
-            className="rounded-lg bg-emerald-600 px-4 py-2.5 text-center font-semibold text-white hover:bg-emerald-700"
+            className="rounded-lg bg-aksen px-4 py-2.5 text-center font-semibold text-aksen-teks hover:bg-aksen-hover"
           >
             Ubah Profil
           </Link>
@@ -135,7 +136,7 @@ function ProfilMuridPage() {
               type="button"
               onClick={kembalikan}
               disabled={busy}
-              className="rounded-lg px-4 py-2.5 font-semibold text-emerald-700 ring-1 ring-emerald-300 hover:bg-emerald-50 disabled:opacity-60"
+              className="rounded-lg px-4 py-2.5 font-semibold text-tautan ring-1 ring-garis-kuat hover:bg-permukaan disabled:opacity-60"
             >
               {busy ? 'Mengembalikan…' : 'Kembalikan ke Daftar Aktif'}
             </button>
@@ -146,7 +147,7 @@ function ProfilMuridPage() {
                 setError(null)
                 setConfirmOpen(true)
               }}
-              className="rounded-lg px-4 py-2.5 font-semibold text-amber-700 ring-1 ring-amber-300 hover:bg-amber-50"
+              className="rounded-lg px-4 py-2.5 font-semibold text-teks ring-1 ring-emas-terang hover:bg-sorot"
             >
               Arsipkan
             </button>
@@ -154,9 +155,9 @@ function ProfilMuridPage() {
           <Link
             to={archived ? '/murid/arsip' : '/murid'}
             activeOptions={{ exact: true }}
-            className="rounded-lg px-4 py-2.5 text-center font-semibold text-slate-600 ring-1 ring-slate-300 hover:bg-slate-50 sm:ml-auto"
+            className="rounded-lg px-4 py-2.5 text-center font-semibold text-redup ring-1 ring-garis-kuat hover:bg-permukaan sm:ml-auto"
           >
-            ← Kembali ke {archived ? 'arsip' : 'daftar'}
+            <Ikon nama="panahKiri" className="mr-1 h-4 w-4 align-[-3px]" />Kembali ke {archived ? 'arsip' : 'daftar'}
           </Link>
         </div>
 
@@ -190,20 +191,20 @@ function Row({ label, children }: { label: string; children: ReactNode }) {
   const empty = children === '' || children === null || children === undefined || children === false
   return (
     <div className="grid grid-cols-1 gap-1 py-3 sm:grid-cols-[160px_minmax(0,1fr)] sm:gap-4">
-      <dt className="text-sm text-slate-500">{label}</dt>
-      <dd className="min-w-0 break-words">{empty ? <span className="text-slate-400">—</span> : children}</dd>
+      <dt className="text-sm text-redup">{label}</dt>
+      <dd className="min-w-0 break-words">{empty ? <span className="text-redup">—</span> : children}</dd>
     </div>
   )
 }
 
 function MuridTidakDitemukan() {
   return (
-    <div className="min-h-screen bg-emerald-50/50 text-slate-800">
+    <div className="min-h-screen bg-latar text-teks">
       <PageHeader title="Murid tidak ditemukan" crumb={{ to: '/murid', label: 'Data Murid' }} />
       <main className="mx-auto max-w-xl px-4 py-10 text-center">
-        <p className="text-slate-600">Murid ini tidak ada atau bukan milik akun Anda.</p>
-        <Link to="/murid" className="mt-4 inline-block font-semibold text-emerald-700 hover:underline">
-          ← Kembali ke daftar murid
+        <p className="text-redup">Murid ini tidak ada atau bukan milik akun Anda.</p>
+        <Link to="/murid" className="mt-4 inline-block font-semibold text-tautan hover:underline">
+          <Ikon nama="panahKiri" className="mr-1 h-4 w-4 align-[-3px]" />Kembali ke daftar murid
         </Link>
       </main>
     </div>

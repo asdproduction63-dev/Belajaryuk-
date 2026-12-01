@@ -5,14 +5,14 @@ import { EMPTY_STUDENT_FORM, SECONDARY_BUTTON, StudentForm } from '#/components/
 import { tambahMurid } from '#/lib/murid'
 
 export const Route = createFileRoute('/_app/murid/tambah')({
-  head: () => ({ meta: [{ title: 'Tambah Murid — Ngaji Progress' }] }),
+  head: () => ({ meta: [{ title: 'Tambah Murid' }] }),
   component: TambahMuridPage,
 })
 
 function TambahMuridPage() {
   const navigate = useNavigate()
   return (
-    <div className="min-h-screen bg-emerald-50/50 text-slate-800">
+    <div className="min-h-screen bg-latar text-teks">
       <PageHeader title="Tambah Murid" crumb={{ to: '/murid', label: 'Data Murid' }} />
       <main className="mx-auto max-w-xl px-4 py-4 md:py-6">
         <StudentForm

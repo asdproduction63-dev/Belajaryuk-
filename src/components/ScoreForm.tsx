@@ -19,7 +19,7 @@ interface ScoreFormProps {
 export function ScoreForm({ values, onChange, showErrors }: ScoreFormProps) {
   return (
     <div className="space-y-4">
-      <h2 className="text-sm font-semibold text-slate-600">2. Isi Nilai Harian</h2>
+      <h2 className="text-sm font-semibold text-redup">2. Isi Nilai Harian</h2>
       <ScoreField
         label="Nilai Bacaan"
         value={values.reading}
@@ -60,12 +60,12 @@ function ScoreField({
           {label}
           {hint && (
             <span
-              className={`ml-2 rounded-full px-2 py-0.5 text-xs font-medium ${
+              className={`ml-2 rounded px-2 py-0.5 text-xs font-medium ${
                 hint.tone === 'good'
-                  ? 'bg-emerald-100 text-emerald-700'
+                  ? 'bg-info text-teks'
                   : hint.tone === 'ok'
-                    ? 'bg-amber-100 text-amber-700'
-                    : 'bg-rose-100 text-rose-700'
+                    ? 'bg-sorot text-teks'
+                    : 'bg-waspada text-teks'
               }`}
             >
               {hint.text}
@@ -76,18 +76,21 @@ function ScoreField({
           id={id}
           type="text"
           inputMode="numeric"
+          pattern="[0-9]*"
+          enterKeyHint="next"
+          autoComplete="off"
           value={value}
           onChange={(e) => onChange(e.target.value)}
           onBlur={() => setTouched(true)}
           placeholder={`${SCORE_MIN}–${SCORE_MAX}`}
           aria-invalid={!!error}
           aria-describedby={error ? `${id}-err` : undefined}
-          className={`w-20 shrink-0 rounded-lg border px-2 py-1 text-right text-sm outline-none ${
-            error ? 'border-rose-400 focus:border-rose-500' : 'border-slate-200 focus:border-emerald-500'
+          className={`h-12 w-24 shrink-0 rounded-lg border px-3 text-right text-lg font-semibold tabular-nums outline-none md:h-auto md:w-20 md:px-2 md:py-1 md:text-sm md:font-normal ${
+            error ? 'border-emas focus:border-emas' : 'border-garis focus:border-aksen'
           }`}
         />
       </div>
-      <div className="flex gap-1.5 md:gap-2">
+      <div className="grid grid-cols-5 gap-1.5 md:flex md:gap-2">
         {SCORE_PRESETS.map((p) => {
           const active = result.ok && result.value === p
           return (
@@ -98,10 +101,10 @@ function ScoreField({
                 onChange(String(p))
                 setTouched(true)
               }}
-              className={`min-w-0 flex-1 rounded-lg border py-2.5 text-sm font-medium md:py-2 ${
+              className={`min-h-12 min-w-0 flex-1 rounded-lg border text-base font-medium md:min-h-0 md:py-2 md:text-sm ${
                 active
-                  ? 'border-emerald-500 bg-emerald-500 text-white'
-                  : 'border-slate-200 hover:border-emerald-300'
+                  ? 'border-aksen bg-aksen text-aksen-teks'
+                  : 'border-garis hover:border-garis-kuat'
               }`}
             >
               {p}
@@ -110,7 +113,7 @@ function ScoreField({
         })}
       </div>
       {error && (
-        <p id={`${id}-err`} role="alert" className="mt-1 text-xs text-rose-600">
+        <p id={`${id}-err`} role="alert" className="mt-1 text-xs text-teks">
           {error}
         </p>
       )}

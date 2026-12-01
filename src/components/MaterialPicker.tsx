@@ -15,7 +15,7 @@ interface MaterialPickerProps {
 }
 
 const inputCls =
-  'w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:border-emerald-500'
+  'w-full rounded-lg border border-garis px-3 py-2 text-sm outline-none focus:border-aksen'
 
 /** Pemilih materi hari ini: surah + rentang ayat, jilid Iqro + halaman, atau halaman mushaf. */
 export function MaterialPicker({ value, onChange, showErrors }: MaterialPickerProps) {
@@ -25,9 +25,9 @@ export function MaterialPicker({ value, onChange, showErrors }: MaterialPickerPr
 
   return (
     <div className="space-y-3">
-      <h2 className="text-sm font-semibold text-slate-600">3. Pilih Materi</h2>
+      <h2 className="text-sm font-semibold text-redup">3. Pilih Materi</h2>
 
-      <div role="tablist" aria-label="Jenis materi" className="flex w-full rounded-lg bg-slate-100 p-1 sm:inline-flex sm:w-auto">
+      <div role="tablist" aria-label="Jenis materi" className="flex w-full rounded-lg bg-permukaan p-1 sm:inline-flex sm:w-auto">
         {TABS.map((t) => (
           <button
             key={t.value}
@@ -36,7 +36,7 @@ export function MaterialPicker({ value, onChange, showErrors }: MaterialPickerPr
             aria-selected={value.type === t.value}
             onClick={() => set({ type: t.value })}
             className={`flex-1 rounded-md px-4 py-1.5 text-sm font-medium transition sm:flex-none ${
-              value.type === t.value ? 'bg-white text-emerald-700 shadow-sm' : 'text-slate-600'
+              value.type === t.value ? 'bg-kartu text-tautan' : 'text-redup'
             }`}
           >
             {t.label}
@@ -45,11 +45,11 @@ export function MaterialPicker({ value, onChange, showErrors }: MaterialPickerPr
       </div>
 
       {value.type === 'surah' && (
-        <div className="grid grid-cols-2 gap-2 sm:grid-cols-[minmax(0,1fr)_7rem_7rem]">
+        <div className="grid grid-cols-1 gap-2 sm:grid-cols-[minmax(0,1fr)_7rem_7rem]">
           <select
             value={value.surahNumber}
             onChange={(e) => set({ surahNumber: Number(e.target.value), ayatFrom: '', ayatTo: '' })}
-            className={`${inputCls} col-span-2 min-w-0 sm:col-span-1`}
+            className={`${inputCls} min-w-0`}
             aria-label="Surah"
           >
             {SURAHS.map((s) => (
@@ -83,8 +83,8 @@ export function MaterialPicker({ value, onChange, showErrors }: MaterialPickerPr
                 onClick={() => set({ jilid: j })}
                 className={`rounded-lg border px-3 py-1.5 text-sm ${
                   value.jilid === j
-                    ? 'border-emerald-500 bg-emerald-500 text-white'
-                    : 'border-slate-200 hover:border-emerald-300'
+                    ? 'border-aksen bg-aksen text-aksen-teks'
+                    : 'border-garis hover:border-garis-kuat'
                 }`}
               >
                 {j}
@@ -108,7 +108,7 @@ export function MaterialPicker({ value, onChange, showErrors }: MaterialPickerPr
             onChange={(mushafFrom) => set({ mushafFrom })}
             placeholder="Hal."
           />
-          <span className="text-sm text-slate-400">–</span>
+          <span className="text-sm text-redup">–</span>
           <NumberInput
             label="Halaman mushaf sampai"
             value={value.mushafTo}
@@ -119,12 +119,12 @@ export function MaterialPicker({ value, onChange, showErrors }: MaterialPickerPr
       )}
 
       {result.ok ? (
-        <p className="text-xs text-slate-500">
-          Tercatat sebagai: <span className="font-medium text-emerald-700">{result.detail}</span>
+        <p className="text-xs text-redup">
+          Tercatat sebagai: <span className="font-medium text-tautan">{result.detail}</span>
         </p>
       ) : (
         showErrors && (
-          <p role="alert" className="text-xs text-rose-600">
+          <p role="alert" className="text-xs text-teks">
             {result.error}
           </p>
         )
@@ -148,6 +148,7 @@ function NumberInput({
     <input
       type="text"
       inputMode="numeric"
+      pattern="[0-9]*"
       aria-label={label}
       value={value}
       onChange={(e) => onChange(e.target.value.replace(/[^\d]/g, ''))}

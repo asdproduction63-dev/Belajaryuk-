@@ -18,7 +18,7 @@ export const Route = createFileRoute('/daftar')({
   beforeLoad: async ({ search }) => {
     if (await getCurrentTeacher()) throw redirect({ href: safeRedirect(search.redirect) })
   },
-  head: () => ({ meta: [{ title: 'Daftar Akun — Ngaji Progress' }] }),
+  head: () => ({ meta: [{ title: 'Daftar Akun' }] }),
   component: DaftarPage,
 })
 
@@ -121,9 +121,9 @@ function DaftarPage() {
           Daftar
         </SubmitButton>
       </form>
-      <p className="mt-4 text-center text-sm text-slate-600">
+      <p className="mt-4 text-center text-sm text-redup">
         Sudah punya akun?{' '}
-        <Link to="/masuk" search={search} className="font-semibold text-emerald-700 hover:underline">
+        <Link to="/masuk" search={search} className="font-semibold text-tautan hover:underline">
           Masuk
         </Link>
       </p>

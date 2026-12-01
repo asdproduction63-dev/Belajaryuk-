@@ -1,6 +1,8 @@
 // Komponen formulir bersama: input/textarea berlabel dengan pesan error tepat di bawah kolom,
 // pesan error umum, dan tombol kirim. Dipakai halaman masuk, daftar, dan tambah murid.
 import type { InputHTMLAttributes, ReactNode, TextareaHTMLAttributes } from 'react'
+import { Ikon } from '#/components/Ikon'
+import { MemuatTertunda } from '#/components/TandaMemuat'
 
 interface LabelProps {
   id: string
@@ -13,11 +15,11 @@ function FieldLabel({ id, label, required }: LabelProps) {
     <label htmlFor={id} className="block text-sm font-medium">
       {label}
       {required ? (
-        <span className="ml-0.5 text-red-600" aria-hidden="true">
+        <span className="ml-0.5 text-teks" aria-hidden="true">
           *
         </span>
       ) : (
-        <span className="ml-1 text-xs font-normal text-slate-400">(opsional)</span>
+        <span className="ml-1 text-xs font-normal text-redup">(opsional)</span>
       )}
       {required && <span className="sr-only"> (wajib)</span>}
     </label>
@@ -27,13 +29,14 @@ function FieldLabel({ id, label, required }: LabelProps) {
 function FieldMessage({ id, error, hint }: { id: string; error?: string | null; hint?: string }) {
   if (error)
     return (
-      <p id={`${id}-error`} className="mt-1 text-xs text-red-600">
+      <p id={`${id}-error`} className="mt-1 text-xs font-medium text-teks">
+        <Ikon nama="peringatan" className="mr-1 h-3.5 w-3.5 -translate-y-px text-emas" />
         {error}
       </p>
     )
   if (hint)
     return (
-      <p id={`${id}-hint`} className="mt-1 text-xs text-slate-500">
+      <p id={`${id}-hint`} className="mt-1 text-xs text-redup">
         {hint}
       </p>
     )
@@ -42,7 +45,7 @@ function FieldMessage({ id, error, hint }: { id: string; error?: string | null; 
 
 const controlClass = (error?: string | null) =>
   `mt-1 block w-full rounded-lg border px-3 py-2 text-base outline-none focus:ring-2 ${
-    error ? 'border-red-400 focus:ring-red-200' : 'border-slate-300 focus:border-emerald-500 focus:ring-emerald-100'
+    error ? 'border-emas focus:ring-emas-terang' : 'border-garis-kuat focus:border-aksen focus:ring-emas-terang/60'
   }`
 
 interface FieldProps extends InputHTMLAttributes<HTMLInputElement> {
@@ -107,7 +110,7 @@ export function TextAreaField({ label, error, hint, id, requiredMark = false, ..
 export function FormError({ message }: { message: string | null }) {
   if (!message) return null
   return (
-    <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">
+    <p role="alert" className="rounded-lg border-l-4 border-emas bg-waspada px-3 py-2 text-sm text-teks">
       {message}
     </p>
   )
@@ -128,8 +131,10 @@ export function SubmitButton({
     <button
       type="submit"
       disabled={busy}
-      className={`${className} rounded-lg bg-emerald-600 px-4 py-2.5 font-semibold text-white hover:bg-emerald-700 disabled:opacity-60`}
+      aria-busy={busy}
+      className={`${className} inline-flex items-center justify-center gap-2 rounded-lg bg-aksen px-4 py-2.5 font-semibold text-aksen-teks hover:bg-aksen-hover disabled:cursor-wait`}
     >
+      <MemuatTertunda aktif={busy} />
       {busy ? busyText : children}
     </button>
   )

@@ -3,6 +3,7 @@
 // (kedaluwarsa / sudah dipakai / tidak dikenal). Setelah sandi baru tersimpan, Better Auth
 // menghapus semua sesi lama akun itu (revokeSessionsOnPasswordReset), lalu guru diarahkan ke /masuk.
 import { Link, createFileRoute, useRouter } from '@tanstack/react-router'
+import { Ikon } from '#/components/Ikon'
 import { useState } from 'react'
 import type { FormEvent } from 'react'
 import { AuthCard } from '#/components/AuthCard'
@@ -21,7 +22,7 @@ export const Route = createFileRoute('/atur-ulang-kata-sandi')({
   }),
   head: () => ({
     meta: [
-      { title: 'Atur Ulang Kata Sandi — Ngaji Progress' },
+      { title: 'Atur Ulang Kata Sandi' },
       // Token ada di alamat: jangan ikut terkirim sebagai Referer ke situs lain.
       { name: 'referrer', content: 'no-referrer' },
     ],
@@ -32,8 +33,8 @@ export const Route = createFileRoute('/atur-ulang-kata-sandi')({
 function KembaliMasuk() {
   return (
     <p className="mt-4 text-center text-sm">
-      <Link to="/masuk" className="font-semibold text-emerald-700 hover:underline">
-        ← Kembali ke halaman masuk
+      <Link to="/masuk" className="font-semibold text-tautan hover:underline">
+        <Ikon nama="panahKiri" className="mr-1 h-4 w-4 align-[-3px]" />Kembali ke halaman masuk
       </Link>
     </p>
   )
@@ -116,13 +117,13 @@ function AturUlangPage() {
 function TautanTidakBerlaku() {
   return (
     <AuthCard title="Tautan tidak berlaku" subtitle="Tautan pemulihan ini tidak bisa dipakai lagi.">
-      <div role="alert" className="rounded-lg bg-amber-50 px-4 py-3 text-sm text-amber-900">
+      <div role="alert" className="rounded-lg border-l-4 border-emas bg-sorot px-4 py-3 text-sm text-teks">
         Tautan sudah kedaluwarsa (berlaku 60 menit), sudah pernah dipakai, atau tidak lengkap. Minta tautan baru untuk
         mengatur ulang kata sandi.
       </div>
       <Link
         to="/lupa-kata-sandi"
-        className="mt-4 flex w-full items-center justify-center rounded-lg bg-emerald-600 px-4 py-2.5 font-semibold text-white hover:bg-emerald-700"
+        className="mt-4 flex w-full items-center justify-center rounded-lg bg-aksen px-4 py-2.5 font-semibold text-aksen-teks hover:bg-aksen-hover"
       >
         Minta tautan baru
       </Link>

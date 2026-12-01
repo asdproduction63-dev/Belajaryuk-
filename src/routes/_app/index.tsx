@@ -1,4 +1,7 @@
 import { createFileRoute } from '@tanstack/react-router'
+import { Ikon } from '#/components/Ikon'
+import { MemuatTertunda } from '#/components/TandaMemuat'
+import { PageHeader } from '#/components/PageHeader'
 import { useCallback, useMemo, useRef, useState } from 'react'
 import { SessionApiError, createSession, deleteSession, loadSetoranHarian, todayISO } from '#/lib/setoran'
 import type { SessionFieldErrors } from '#/lib/setoran'
@@ -16,6 +19,7 @@ import type { SaveToastData } from '#/components/SaveToast'
 import type { Session, Student } from '#/lib/setoran'
 
 export const Route = createFileRoute('/_app/')({
+  head: () => ({ meta: [{ title: 'Catat Setoran' }] }),
   // Data dari Neon, tersaring guru yang login (lihat loadSetoranHarian → requireSession).
   loader: async () => {
     const date = todayISO()
@@ -159,23 +163,18 @@ function CatatSetoranPage() {
   }
 
   return (
-    <div className="min-h-screen bg-emerald-50/50 text-slate-800">
-      <header className="border-b border-emerald-100 bg-white">
-        <div className="mx-auto flex max-w-5xl items-center justify-between gap-3 px-4 py-3 md:py-4">
-          <div>
-            <p className="text-xs font-semibold uppercase tracking-wide text-emerald-700">
-              Ngaji Progress
-            </p>
-            <h1 className="text-lg font-bold md:text-xl">Catat Setoran Harian</h1>
-          </div>
-          <div className="shrink-0 text-right text-xs text-slate-500 md:text-sm">
+    <div className="min-h-screen bg-latar text-teks">
+      <PageHeader
+        title="Catat Setoran Harian"
+        actions={
+          <div className="text-right text-xs text-redup md:text-sm">
             <p>{formatDate(date)}</p>
-            <p className="font-medium text-emerald-700">
+            <p className="font-medium text-teks">
               {doneIds.size}/{students.length} murid tercatat
             </p>
           </div>
-        </div>
-      </header>
+        }
+      />
 
       <main className="mx-auto grid max-w-5xl grid-cols-[minmax(0,1fr)] items-start gap-4 px-4 pb-28 pt-4 md:grid-cols-[280px_minmax(0,1fr)] md:pb-8 md:pt-6">
         <StudentPicker
@@ -187,18 +186,18 @@ function CatatSetoranPage() {
 
         <section
           ref={formRef}
-          className="min-w-0 scroll-mt-4 rounded-2xl border border-emerald-100 bg-white p-4 md:p-6"
+          className="min-w-0 scroll-mt-4 rounded-lg border border-garis bg-kartu p-4 md:p-6"
         >
           {selected ? (
             <div className="space-y-6">
               <div>
-                <p className="text-xs text-slate-500">Murid</p>
+                <p className="text-xs text-redup">Murid</p>
                 <p className="text-lg font-semibold">{selected.name}</p>
-                <p className="text-sm text-slate-500">
+                <p className="text-sm text-redup">
                   {selected.level} · Target: {selected.target}
                 </p>
                 {alreadyRecorded && (
-                  <p className="mt-2 rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-800">
+                  <p className="mt-2 rounded-lg bg-sorot px-3 py-2 text-xs text-teks">
                     Murid ini sudah tercatat hari ini. Menyimpan lagi akan menambah catatan baru.
                   </p>
                 )}
@@ -229,9 +228,9 @@ function CatatSetoranPage() {
               />
 
               {/* Simpan & Lanjut */}
-              <div className="fixed inset-x-0 bottom-0 z-10 space-y-2 border-t border-emerald-100 bg-white/95 px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 backdrop-blur md:static md:z-auto md:border-0 md:bg-transparent md:p-0 md:backdrop-blur-none">
+              <div className="fixed inset-x-0 bottom-[var(--tinggi-bilah-bawah)] z-20 space-y-2 border-t border-garis bg-kartu px-4 pb-3 pt-3 md:static md:z-auto md:border-0 md:bg-transparent md:p-0">
                 {saveError && (
-                  <p role="alert" className="rounded-lg bg-rose-50 px-3 py-2 text-sm text-rose-700">
+                  <p role="alert" className="rounded-lg bg-waspada px-3 py-2 text-sm text-teks">
                     {saveError}
                   </p>
                 )}
@@ -239,11 +238,14 @@ function CatatSetoranPage() {
                   type="button"
                   disabled={saving}
                   onClick={handleSave}
-                  className="w-full rounded-xl bg-emerald-600 py-3 font-semibold text-white transition hover:bg-emerald-700 disabled:cursor-wait disabled:bg-emerald-400"
+                  aria-busy={saving}
+                  className="flex w-full items-center justify-center gap-2 rounded-md bg-aksen py-3 font-semibold text-aksen-teks transition hover:bg-aksen-hover disabled:cursor-wait"
                 >
-                  {saving ? 'Menyimpan…' : saveError ? 'Coba Simpan Lagi' : 'Simpan & Lanjut →'}
+                  <MemuatTertunda aktif={saving} />
+                  {saving ? 'Menyimpan…' : saveError ? 'Coba Simpan Lagi' : 'Simpan & Lanjut'}
+                  {!saving && !saveError && <Ikon nama="panahKanan" className="h-5 w-5" />}
                 </button>
-                <p className="text-center text-xs text-slate-500">
+                <p className="text-center text-xs text-redup">
                   {nextStudent
                     ? `Berikutnya: ${nextStudent.name}`
                     : 'Ini murid terakhir yang belum tercatat hari ini'}
@@ -252,9 +254,9 @@ function CatatSetoranPage() {
             </div>
           ) : (
             <div className="py-16 text-center">
-              <p className="text-3xl">🎉</p>
+              <Ikon nama="selesai" className="h-10 w-10 text-emas" />
               <p className="mt-2 font-semibold">Semua murid sudah tercatat hari ini</p>
-              <p className="text-sm text-slate-500">Pilih murid di kiri bila ingin menambah catatan.</p>
+              <p className="text-sm text-redup">Pilih murid di kiri bila ingin menambah catatan.</p>
             </div>
           )}
         </section>

@@ -86,12 +86,12 @@ export function PanelDetailSesi({
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose() // klik area gelap di luar panel
       }}
-      className="mx-0 mb-0 mt-auto max-h-[88dvh] w-full max-w-full overflow-hidden rounded-t-2xl bg-white p-0 text-slate-800 shadow-xl backdrop:bg-slate-900/40 sm:my-0 sm:ml-auto sm:mr-0 sm:h-dvh sm:max-h-dvh sm:max-w-md sm:rounded-none sm:rounded-l-2xl"
+      className="mx-0 mb-0 mt-auto max-h-[88dvh] w-full max-w-full overflow-hidden rounded-t-lg border border-garis-kuat bg-kartu p-0 text-teks backdrop:bg-navy/50 sm:my-0 sm:ml-auto sm:mr-0 sm:h-dvh sm:max-h-dvh sm:max-w-md sm:rounded-none sm:rounded-l-2xl"
     >
       <div className="flex max-h-[88dvh] flex-col sm:h-dvh sm:max-h-dvh">
-        <header className="flex items-start justify-between gap-3 border-b border-emerald-100 px-4 py-3">
+        <header className="flex items-start justify-between gap-3 border-b border-garis px-4 py-3">
           <div className="min-w-0">
-            <p className="text-xs font-semibold uppercase tracking-wide text-emerald-700">Detail setoran</p>
+            <p className="text-xs font-semibold uppercase tracking-wide text-tautan">Detail setoran</p>
             <h2 id="panel-sesi-judul" className="truncate text-lg font-bold">
               {s ? formatTanggalSesi(s.sessionDate) : muat.state === 'loading' ? 'Memuat…' : 'Detail sesi'}
             </h2>
@@ -100,7 +100,7 @@ export function PanelDetailSesi({
             type="button"
             onClick={onClose}
             aria-label="Tutup panel detail"
-            className="-mr-1 shrink-0 rounded-lg p-2 text-slate-500 hover:bg-slate-100 hover:text-slate-800"
+            className="-mr-1 shrink-0 rounded-lg p-2 text-redup hover:bg-permukaan hover:text-teks"
           >
             <svg viewBox="0 0 20 20" className="size-5" aria-hidden="true">
               <path d="M5 5l10 10M15 5L5 15" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
@@ -113,19 +113,19 @@ export function PanelDetailSesi({
             <div className="space-y-3 py-2" role="status">
               <span className="sr-only">Memuat detail sesi…</span>
               {Array.from({ length: 6 }, (_, i) => (
-                <div key={i} className="h-10 animate-pulse rounded-lg bg-slate-100" />
+                <div key={i} className="h-10 animate-pulse rounded-lg bg-permukaan" />
               ))}
             </div>
           )}
 
           {muat.state === 'error' && (
             <div className="py-8 text-center">
-              <p className="text-slate-600">{muat.message}</p>
+              <p className="text-redup">{muat.message}</p>
               {muat.retry && (
                 <button
                   type="button"
                   onClick={() => setUlang((n) => n + 1)}
-                  className="mt-3 rounded-lg px-4 py-2 font-semibold text-emerald-700 ring-1 ring-emerald-300 hover:bg-emerald-50"
+                  className="mt-3 rounded-lg px-4 py-2 font-semibold text-tautan ring-1 ring-garis-kuat hover:bg-permukaan"
                 >
                   Coba lagi
                 </button>
@@ -135,7 +135,7 @@ export function PanelDetailSesi({
 
           {s && (
             <>
-              <dl className="divide-y divide-emerald-50">
+              <dl className="divide-y divide-garis">
                 <Baris label="Tanggal sesi">{formatTanggalSesi(s.sessionDate)}</Baris>
                 <Baris label="Kehadiran">{KEHADIRAN_LABEL[s.attendance]}</Baris>
                 <Baris label="Jenis materi">{s.materialType ? JENIS_MATERI[s.materialType] : null}</Baris>
@@ -144,15 +144,15 @@ export function PanelDetailSesi({
                 <Baris label="Nilai hafalan">{skor(s.memorizationScore)}</Baris>
               </dl>
 
-              <h3 className="mt-4 text-sm font-semibold text-emerald-800">Catatan Bacaan &amp; Tajwid</h3>
-              <dl className="divide-y divide-emerald-50">
+              <h3 className="mt-4 text-sm font-semibold text-teks">Catatan Bacaan &amp; Tajwid</h3>
+              <dl className="divide-y divide-garis">
                 <Baris label="Nilai makhraj">{skor(s.tajwidMakhraj)}</Baris>
                 <Baris label="Nilai hukum bacaan">{skor(s.tajwidHukum)}</Baris>
                 <Baris label="Nilai tajwid gabungan">
                   {s.tajwidScore === null ? null : (
                     <span>
                       {skor(s.tajwidScore)}
-                      <span className="block text-xs text-slate-500">
+                      <span className="block text-xs text-redup">
                         {s.tajwidMakhraj !== null && s.tajwidHukum !== null
                           ? 'Rata-rata makhraj & hukum bacaan'
                           : 'Dari satu nilai yang diisi'}
@@ -171,11 +171,11 @@ export function PanelDetailSesi({
           )}
         </div>
 
-        <footer className="flex flex-col gap-2 border-t border-emerald-100 px-4 py-3 sm:flex-row-reverse">
+        <footer className="flex flex-col gap-2 border-t border-garis px-4 py-3 sm:flex-row-reverse">
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg bg-emerald-600 px-4 py-2.5 font-semibold text-white hover:bg-emerald-700 sm:flex-1"
+            className="rounded-lg bg-aksen px-4 py-2.5 font-semibold text-aksen-teks hover:bg-aksen-hover sm:flex-1"
           >
             Tutup
           </button>
@@ -183,7 +183,7 @@ export function PanelDetailSesi({
             <Link
               to="/murid/$id/sesi/$sesiId"
               params={{ id: studentId, sesiId: s.id }}
-              className="rounded-lg px-4 py-2.5 text-center font-semibold text-slate-600 ring-1 ring-slate-300 hover:bg-slate-50 sm:flex-1"
+              className="rounded-lg px-4 py-2.5 text-center font-semibold text-redup ring-1 ring-garis-kuat hover:bg-permukaan sm:flex-1"
             >
               Buka halaman detail
             </Link>
@@ -199,7 +199,7 @@ function skor(value: number | null): ReactNode {
   return (
     <span>
       <span className="font-semibold tabular-nums">{value}</span>
-      <span className="ml-2 text-xs text-slate-500">{scoreLabel(value).text}</span>
+      <span className="ml-2 text-xs text-redup">{scoreLabel(value).text}</span>
     </span>
   )
 }
@@ -208,9 +208,9 @@ function Baris({ label, children }: { label: string; children: ReactNode }) {
   const kosong = children === '' || children === null || children === undefined || children === false
   return (
     <div className="grid grid-cols-[minmax(0,9.5rem)_minmax(0,1fr)] gap-3 py-2.5 text-sm">
-      <dt className="text-slate-500">{label}</dt>
+      <dt className="text-redup">{label}</dt>
       <dd className="min-w-0 break-words">
-        {kosong ? <span className="italic text-slate-400">belum diisi</span> : children}
+        {kosong ? <span className="italic text-redup">belum diisi</span> : children}
       </dd>
     </div>
   )

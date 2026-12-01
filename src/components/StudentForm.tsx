@@ -75,10 +75,10 @@ export function StudentForm({ initial, submitLabel, cancel, onSubmit, onSaved }:
       ref={formRef}
       onSubmit={handleSubmit}
       noValidate
-      className="space-y-4 rounded-2xl border border-emerald-100 bg-white p-4 md:p-6"
+      className="space-y-4 rounded-lg border border-garis bg-kartu p-4 md:p-6"
     >
-      <p className="text-xs text-slate-500">
-        Kolom bertanda <span className="text-red-600">*</span> wajib diisi.
+      <p className="text-xs text-redup">
+        Kolom bertanda <span className="text-teks">*</span> wajib diisi.
       </p>
       <FormError message={formError} />
 
@@ -145,4 +145,4 @@ export function StudentForm({ initial, submitLabel, cancel, onSubmit, onSaved }:
 
 /** Gaya tombol sekunder (Batal / Kembali) — dipakai sebagai className <Link>. */
 export const SECONDARY_BUTTON =
-  'rounded-lg px-4 py-2.5 text-center font-semibold text-slate-600 ring-1 ring-slate-300 hover:bg-slate-50'
+  'rounded-lg px-4 py-2.5 text-center font-semibold text-redup ring-1 ring-garis-kuat hover:bg-permukaan'
