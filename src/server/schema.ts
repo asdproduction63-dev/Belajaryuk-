@@ -1,0 +1,212 @@
+// Skema Drizzle untuk tabel bawaan Better Auth (user, session, account, verification).
+// Akun guru disimpan di tabel `user` — plugin username menambah kolom username & displayUsername.
+import { sql } from 'drizzle-orm'
+import { DISPLAY_NAME_MAX, THEMES } from '#/lib/pengaturan-validation'
+import {
+  boolean,
+  check,
+  date,
+  index,
+  pgTable,
+  smallint,
+  text,
+  timestamp,
+  uuid,
+} from 'drizzle-orm/pg-core'
+
+export const user = pgTable('user', {
+  id: text('id').primaryKey(),
+  name: text('name').notNull(),
+  email: text('email').notNull().unique(),
+  emailVerified: boolean('email_verified').default(false).notNull(),
+  image: text('image'),
+  createdAt: timestamp('created_at').defaultNow().notNull(),
+  updatedAt: timestamp('updated_at')
+    .defaultNow()
+    .$onUpdate(() => new Date())
+    .notNull(),
+  username: text('username').unique(),
+  displayUsername: text('display_username'),
+})
+
+export const session = pgTable(
+  'session',
+  {
+    id: text('id').primaryKey(),
+    expiresAt: timestamp('expires_at').notNull(),
+    token: text('token').notNull().unique(),
+    createdAt: timestamp('created_at').defaultNow().notNull(),
+    updatedAt: timestamp('updated_at')
+      .$onUpdate(() => new Date())
+      .notNull(),
+    ipAddress: text('ip_address'),
+    userAgent: text('user_agent'),
+    userId: text('user_id')
+      .notNull()
+      .references(() => user.id, { onDelete: 'cascade' }),
+  },
+  (table) => [index('session_userId_idx').on(table.userId)],
+)
+
+export const account = pgTable(
+  'account',
+  {
+    id: text('id').primaryKey(),
+    accountId: text('account_id').notNull(),
+    providerId: text('provider_id').notNull(),
+    userId: text('user_id')
+      .notNull()
+      .references(() => user.id, { onDelete: 'cascade' }),
+    accessToken: text('access_token'),
+    refreshToken: text('refresh_token'),
+    idToken: text('id_token'),
+    accessTokenExpiresAt: timestamp('access_token_expires_at'),
+    refreshTokenExpiresAt: timestamp('refresh_token_expires_at'),
+    scope: text('scope'),
+    password: text('password'),
+    createdAt: timestamp('created_at').defaultNow().notNull(),
+    updatedAt: timestamp('updated_at')
+      .$onUpdate(() => new Date())
+      .notNull(),
+  },
+  (table) => [index('account_userId_idx').on(table.userId)],
+)
+
+export const verification = pgTable(
+  'verification',
+  {
+    id: text('id').primaryKey(),
+    identifier: text('identifier').notNull(),
+    value: text('value').notNull(),
+    expiresAt: timestamp('expires_at').notNull(),
+    createdAt: timestamp('created_at').defaultNow().notNull(),
+    updatedAt: timestamp('updated_at')
+      .defaultNow()
+      .$onUpdate(() => new Date())
+      .notNull(),
+  },
+  (table) => [index('verification_identifier_idx').on(table.identifier)],
+)
+
+// ---------------------------------------------------------------------------
+// Data murid. Setiap murid milik satu guru (tabel `user`). Neon tidak punya RLS,
+// jadi SETIAP query di server wajib memfilter teacherId dari sesi aktif.
+// ---------------------------------------------------------------------------
+export const STUDENT_STATUSES = ['active', 'archived'] as const
+export type StudentStatus = (typeof STUDENT_STATUSES)[number]
+
+export const students = pgTable(
+  'students',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    teacherId: text('teacher_id')
+      .notNull()
+      .references(() => user.id, { onDelete: 'cascade' }),
+    name: text('name').notNull(),
+    level: text('level'),
+    target: text('target'),
+    phone: text('phone'),
+    notes: text('notes'),
+    status: text('status', { enum: STUDENT_STATUSES }).notNull().default('active'),
+    // Waktu diarsipkan; diisi saat arsip, dikosongkan saat dikembalikan. `status` tetap sumber utama.
+    archivedAt: timestamp('archived_at', { withTimezone: true }),
+    createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
+    updatedAt: timestamp('updated_at', { withTimezone: true })
+      .defaultNow()
+      .$onUpdate(() => new Date())
+      .notNull(),
+  },
+  (table) => [
+    index('students_teacher_status_name_idx').on(table.teacherId, table.status, table.name),
+    check('students_status_check', sql`${table.status} in ('active', 'archived')`),
+  ],
+)
+
+// ---------------------------------------------------------------------------
+// Sesi setoran harian. Sama seperti `students`: tanpa RLS, jadi setiap query wajib
+// memfilter teacherId. Bahwa murid setoran milik guru yang sama dijamin di server
+// (#/server/sessions → createSession mengecek kepemilikan murid sebelum insert).
+// Catatan: FK komposit (student_id, teacher_id) sengaja tidak dipakai — drizzle-kit 0.31
+// salah membaca pasangan unique+FK komposit dan push selalu gagal karenanya.
+// ---------------------------------------------------------------------------
+export const MATERIAL_TYPES = ['surah', 'jilid', 'halaman'] as const
+export const ATTENDANCES = ['hadir', 'izin', 'alpha'] as const
+
+export const sessions = pgTable(
+  'sessions',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    teacherId: text('teacher_id')
+      .notNull()
+      .references(() => user.id, { onDelete: 'cascade' }),
+    studentId: uuid('student_id')
+      .notNull()
+      .references(() => students.id, { onDelete: 'cascade' }),
+    sessionDate: date('session_date', { mode: 'string' }).notNull().default(sql`CURRENT_DATE`),
+    materialType: text('material_type', { enum: MATERIAL_TYPES }),
+    materialDetail: text('material_detail'),
+    readingScore: smallint('reading_score'),
+    memorizationScore: smallint('memorization_score'),
+    // Nilai tajwid rinci (opsional). tajwid_score = gabungan keduanya, dihitung server
+    // (#/lib/score → combineTajwid): rata-rata dibulatkan, atau satu-satunya yang terisi.
+    tajwidMakhraj: smallint('tajwid_makhraj'),
+    tajwidHukum: smallint('tajwid_hukum'),
+    tajwidScore: smallint('tajwid_score'),
+    attendance: text('attendance', { enum: ATTENDANCES }).notNull().default('hadir'),
+    readingNotes: text('reading_notes'),
+    homework: text('homework'),
+    createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
+    updatedAt: timestamp('updated_at', { withTimezone: true })
+      .defaultNow()
+      .$onUpdate(() => new Date())
+      .notNull(),
+  },
+  (table) => [
+    index('sessions_teacher_date_idx').on(table.teacherId, table.sessionDate.desc()),
+    index('sessions_student_date_idx').on(table.studentId, table.sessionDate.desc()),
+    check('sessions_material_type_check', sql`${table.materialType} in ('surah', 'jilid', 'halaman')`),
+    check(
+      'sessions_material_detail_check',
+      sql`${table.materialDetail} is null or char_length(${table.materialDetail}) <= 200`,
+    ),
+    check('sessions_reading_score_check', sql`${table.readingScore} between 0 and 100`),
+    check('sessions_memorization_score_check', sql`${table.memorizationScore} between 0 and 100`),
+    check('sessions_tajwid_score_check', sql`${table.tajwidScore} between 0 and 100`),
+    check('sessions_tajwid_makhraj_check', sql`${table.tajwidMakhraj} between 0 and 100`),
+    check('sessions_tajwid_hukum_check', sql`${table.tajwidHukum} between 0 and 100`),
+    check('sessions_attendance_check', sql`${table.attendance} in ('hadir', 'izin', 'alpha')`),
+    // Murid yang hadir wajib punya nilai bacaan, hafalan, dan materi.
+    check(
+      'sessions_hadir_requires_scores',
+      sql`${table.attendance} <> 'hadir' or (${table.readingScore} is not null and ${table.memorizationScore} is not null and ${table.materialType} is not null and ${table.materialDetail} is not null)`,
+    ),
+  ],
+)
+
+// ---------------------------------------------------------------------------
+// Pengaturan guru: satu baris per guru (teacher_id UNIQUE → tidak mungkin dua baris).
+// Dibuat otomatis oleh getOrCreateSettings (#/server/settings) saat pertama dibutuhkan.
+// - display_name: nama tampilan di laporan; null = belum diisi (laporan memakai username).
+// - theme: 'light' | 'dark' | 'system' (bawaan: ikuti sistem).
+// - last_backup_at: waktu terakhir guru mengunduh salinan data (ekspor JSON).
+// ---------------------------------------------------------------------------
+export const settings = pgTable(
+  'settings',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    teacherId: text('teacher_id')
+      .notNull()
+      .unique('settings_teacher_id_unique')
+      .references(() => user.id, { onDelete: 'cascade' }),
+    displayName: text('display_name'),
+    theme: text('theme', { enum: THEMES }).notNull().default('system'),
+    lastBackupAt: timestamp('last_backup_at', { withTimezone: true }),
+  },
+  (table) => [
+    check('settings_theme_check', sql`${table.theme} in ('light', 'dark', 'system')`),
+    check(
+      'settings_display_name_check',
+      sql`${table.displayName} is null or char_length(${table.displayName}) between 1 and ${sql.raw(String(DISPLAY_NAME_MAX))}`,
+    ),
+  ],
+)

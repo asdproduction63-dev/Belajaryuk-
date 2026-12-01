@@ -1,12 +1,9 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { useCallback, useMemo, useRef, useState } from 'react'
-import {
-  createSession,
-  deleteSession,
-  listActiveStudents,
-  listSessionsByDate,
-  todayISO,
-} from '#/lib/setoran'
+import { SessionApiError, createSession, deleteSession, loadSetoranHarian, todayISO } from '#/lib/setoran'
+import type { SessionFieldErrors } from '#/lib/setoran'
+import { EMPTY_TAJWID_NOTES, TajwidNotesForm, checkTajwidNotes } from '#/components/TajwidNotesForm'
+import type { TajwidNotesValues } from '#/components/TajwidNotesForm'
 import { StudentPicker } from '#/components/StudentPicker'
 import { ScoreForm } from '#/components/ScoreForm'
 import type { ScoreValues } from '#/components/ScoreForm'
@@ -18,13 +15,11 @@ import { SaveToast } from '#/components/SaveToast'
 import type { SaveToastData } from '#/components/SaveToast'
 import type { Session, Student } from '#/lib/setoran'
 
-export const Route = createFileRoute('/')({
+export const Route = createFileRoute('/_app/')({
+  // Data dari Neon, tersaring guru yang login (lihat loadSetoranHarian → requireSession).
   loader: async () => {
     const date = todayISO()
-    const [students, sessions] = await Promise.all([
-      listActiveStudents(),
-      listSessionsByDate(date),
-    ])
+    const { students, sessions } = await loadSetoranHarian({ data: date })
     return { date, students, sessions }
   },
   component: CatatSetoranPage,
@@ -48,6 +43,8 @@ function CatatSetoranPage() {
   const [scores, setScores] = useState<ScoreValues>(EMPTY_SCORES)
   const [showErrors, setShowErrors] = useState(false)
   const [material, setMaterial] = useState<MaterialValue>(DEFAULT_MATERIAL)
+  const [tajwid, setTajwid] = useState<TajwidNotesValues>(EMPTY_TAJWID_NOTES)
+  const [serverErrors, setServerErrors] = useState<SessionFieldErrors>({})
   const [saving, setSaving] = useState(false)
   const [saveError, setSaveError] = useState<string | null>(null)
   const [toast, setToast] = useState<SaveToastData | null>(null)
@@ -58,12 +55,15 @@ function CatatSetoranPage() {
   const reading = validateScore(scores.reading)
   const memorization = validateScore(scores.memorization)
   const materi = resolveMaterial(material)
+  const catatan = checkTajwidNotes(tajwid)
   const alreadyRecorded = selected ? doneIds.has(selected.id) : false
   const nextStudent = selected ? findNextStudent(students, selected.id, doneIds) : null
   const closeToast = useCallback(() => setToast(null), [])
 
   function resetForm() {
     setScores(EMPTY_SCORES)
+    setTajwid(EMPTY_TAJWID_NOTES)
+    setServerErrors({})
     setShowErrors(false)
     // Jenis materi, surah & jilid tetap; hanya rentang ayat/halaman yang dikosongkan.
     setMaterial((m) => ({ ...m, ayatFrom: '', ayatTo: '', jilidPage: '', mushafFrom: '', mushafTo: '' }))
@@ -77,12 +77,14 @@ function CatatSetoranPage() {
 
   async function handleSave() {
     if (!selected || saving) return
-    if (!reading.ok || !memorization.ok || !materi.ok) {
+    if (!reading.ok || !memorization.ok || !materi.ok || !catatan.ok) {
+      // Isian tidak dihapus: guru cukup memperbaiki kolom yang ditandai.
       setShowErrors(true)
+      focusFirstError()
       return
     }
     const student = selected
-    const snapshot = { scores, material }
+    const snapshot = { scores, material, tajwid }
     setSaving(true)
     setSaveError(null)
     try {
@@ -94,6 +96,8 @@ function CatatSetoranPage() {
         readingScore: reading.value,
         memorizationScore: memorization.value,
         attendance: 'hadir',
+        // Catatan Bacaan & Tajwid ikut dalam satu kali simpan (opsional, null bila kosong).
+        ...catatan.value,
       })
       const nextSessions = [...sessions, saved]
       const done = new Set(nextSessions.map((s) => s.studentId))
@@ -106,7 +110,14 @@ function CatatSetoranPage() {
       setToast({
         id: Date.now(),
         title: `Setoran ${student.name} tersimpan`,
-        detail: `Bacaan ${saved.readingScore} · Hafalan ${saved.memorizationScore} · ${saved.materialDetail}`,
+        detail: [
+          `Bacaan ${saved.readingScore}`,
+          `Hafalan ${saved.memorizationScore}`,
+          saved.tajwidScore !== null && `Tajwid ${saved.tajwidScore}`,
+          saved.materialDetail,
+        ]
+          .filter(Boolean)
+          .join(' · '),
         onUndo: async () => {
           setToast(null)
           try {
@@ -115,17 +126,36 @@ function CatatSetoranPage() {
             setSelectedId(student.id)
             setScores(snapshot.scores)
             setMaterial(snapshot.material)
+            setTajwid(snapshot.tajwid)
             setShowErrors(false)
           } catch {
             setSaveError('Gagal mengurungkan. Coba lagi.')
           }
         },
       })
-    } catch {
-      setSaveError('Gagal menyimpan setoran. Periksa koneksi lalu coba lagi.')
+    } catch (err) {
+      // Semua isian tetap di form; hanya pesan error yang ditampilkan.
+      if (err instanceof SessionApiError && Object.keys(err.fields).length > 0) {
+        setServerErrors(err.fields)
+        setShowErrors(true)
+        setSaveError('Setoran belum tersimpan. Periksa kembali kolom yang ditandai.')
+        focusFirstError()
+      } else if (err instanceof SessionApiError && err.status === 401) {
+        setSaveError('Sesi berakhir. Silakan masuk lagi; isian belum tersimpan.')
+      } else if (err instanceof SessionApiError) {
+        setSaveError(err.message)
+      } else {
+        setSaveError('Gagal menyimpan setoran. Periksa koneksi lalu coba lagi.')
+      }
     } finally {
       setSaving(false)
     }
+  }
+
+  function focusFirstError() {
+    requestAnimationFrame(() => {
+      formRef.current?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus()
+    })
   }
 
   return (
@@ -182,6 +212,21 @@ function CatatSetoranPage() {
               />
 
               <MaterialPicker value={material} onChange={setMaterial} showErrors={showErrors} />
+
+              <TajwidNotesForm
+                key={`catatan-${selected.id}`}
+                values={tajwid}
+                onChange={setTajwid}
+                showErrors={showErrors}
+                serverErrors={serverErrors}
+                onFieldEdit={(field) =>
+                  setServerErrors((prev) => {
+                    const next = { ...prev }
+                    delete next[field]
+                    return next
+                  })
+                }
+              />
 
               {/* Simpan & Lanjut */}
               <div className="fixed inset-x-0 bottom-0 z-10 space-y-2 border-t border-emerald-100 bg-white/95 px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 backdrop-blur md:static md:z-auto md:border-0 md:bg-transparent md:p-0 md:backdrop-blur-none">

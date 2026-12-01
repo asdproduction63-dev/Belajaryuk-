@@ -1,0 +1,132 @@
+// /daftar — pendaftaran akun guru: username, email, nama lengkap, kata sandi.
+// Setelah berhasil, Better Auth langsung membuat sesi (guru otomatis masuk).
+import { Link, createFileRoute, redirect, useRouter } from '@tanstack/react-router'
+import { useState } from 'react'
+import type { FormEvent } from 'react'
+import { AuthCard } from '#/components/AuthCard'
+import { Field, FormError, SubmitButton } from '#/components/FormField'
+import { PASSWORD_MIN, authClient, authErrorMessage, safeRedirect, validateUsername } from '#/lib/auth-client'
+import { getCurrentTeacher } from '#/lib/session'
+
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+
+type Fields = 'username' | 'email' | 'name' | 'password'
+
+export const Route = createFileRoute('/daftar')({
+  validateSearch: (s: Record<string, unknown>): { redirect?: string } =>
+    typeof s.redirect === 'string' ? { redirect: s.redirect } : {},
+  beforeLoad: async ({ search }) => {
+    if (await getCurrentTeacher()) throw redirect({ href: safeRedirect(search.redirect) })
+  },
+  head: () => ({ meta: [{ title: 'Daftar Akun — Ngaji Progress' }] }),
+  component: DaftarPage,
+})
+
+function DaftarPage() {
+  const search = Route.useSearch()
+  const router = useRouter()
+  const [values, setValues] = useState<Record<Fields, string>>({ username: '', email: '', name: '', password: '' })
+  const [errors, setErrors] = useState<Partial<Record<Fields, string>>>({})
+  const [formError, setFormError] = useState<string | null>(null)
+  const [busy, setBusy] = useState(false)
+
+  const set = (k: Fields) => (e: React.ChangeEvent<HTMLInputElement>) =>
+    setValues((v) => ({ ...v, [k]: k === 'username' ? e.target.value.toLowerCase() : e.target.value }))
+
+  function validate(): Partial<Record<Fields, string>> {
+    const errs: Partial<Record<Fields, string>> = {}
+    const u = validateUsername(values.username.trim())
+    if (u) errs.username = u
+    const email = values.email.trim()
+    if (email === '') errs.email = 'Email wajib diisi.'
+    else if (!EMAIL_RE.test(email)) errs.email = 'Format email tidak valid.'
+    if (values.name.trim() === '') errs.name = 'Nama lengkap wajib diisi.'
+    if (values.password.length < PASSWORD_MIN) errs.password = `Kata sandi minimal ${PASSWORD_MIN} karakter.`
+    return errs
+  }
+
+  async function onSubmit(e: FormEvent) {
+    e.preventDefault()
+    const errs = validate()
+    setErrors(errs)
+    setFormError(null)
+    if (Object.keys(errs).length > 0) return
+
+    setBusy(true)
+    const { error } = await authClient.signUp.email({
+      username: values.username.trim(),
+      email: values.email.trim(),
+      name: values.name.trim(),
+      password: values.password,
+    })
+    if (error) {
+      const message = authErrorMessage(error)
+      // Tampilkan di bawah kolom yang bersangkutan bila jelas kolomnya.
+      if (error.code === 'USERNAME_IS_ALREADY_TAKEN' || error.code?.startsWith('USERNAME_') || error.code === 'INVALID_USERNAME')
+        setErrors({ username: message })
+      else if (error.code?.startsWith('USER_ALREADY_EXISTS') || error.code === 'INVALID_EMAIL') setErrors({ email: message })
+      else if (error.code?.startsWith('PASSWORD_')) setErrors({ password: message })
+      else setFormError(message)
+      setBusy(false)
+      return
+    }
+    await router.invalidate()
+    await router.navigate({ href: safeRedirect(search.redirect), replace: true })
+  }
+
+  return (
+    <AuthCard title="Daftar Akun Guru" subtitle="Buat akun untuk mulai mencatat setoran.">
+      <form onSubmit={onSubmit} noValidate className="space-y-4">
+        <FormError message={formError} />
+        <Field
+          id="username"
+          label="Username"
+          autoComplete="username"
+          autoCapitalize="none"
+          spellCheck={false}
+          maxLength={20}
+          value={values.username}
+          onChange={set('username')}
+          error={errors.username}
+          hint="3–20 karakter: huruf kecil, angka, atau garis bawah (_)."
+        />
+        <Field
+          id="email"
+          label="Email"
+          type="email"
+          autoComplete="email"
+          value={values.email}
+          onChange={set('email')}
+          error={errors.email}
+        />
+        <Field
+          id="name"
+          label="Nama lengkap"
+          autoComplete="name"
+          value={values.name}
+          onChange={set('name')}
+          error={errors.name}
+        />
+        <Field
+          id="password"
+          label="Kata sandi"
+          type="password"
+          autoComplete="new-password"
+          value={values.password}
+          onChange={set('password')}
+          error={errors.password}
+          hint={`Minimal ${PASSWORD_MIN} karakter.`}
+        />
+        <SubmitButton busy={busy} busyText="Mendaftarkan…">
+          Daftar
+        </SubmitButton>
+      </form>
+      <p className="mt-4 text-center text-sm text-slate-600">
+        Sudah punya akun?{' '}
+        <Link to="/masuk" search={search} className="font-semibold text-emerald-700 hover:underline">
+          Masuk
+        </Link>
+      </p>
+    </AuthCard>
+  )
+}

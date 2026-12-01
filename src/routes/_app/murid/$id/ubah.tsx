@@ -1,0 +1,53 @@
+// /murid/:id/ubah — form ubah profil murid, terisi data saat ini.
+// Pemilik tidak bisa diubah: server hanya menerima name, level, target, phone, notes
+// dan mencari murid dengan penyaring guru dari sesi.
+import { Link, createFileRoute, useNavigate, useRouter } from '@tanstack/react-router'
+import { PageHeader } from '#/components/PageHeader'
+import { SECONDARY_BUTTON, StudentForm, studentToForm } from '#/components/StudentForm'
+import { loadMurid, ubahMurid } from '#/lib/murid'
+
+export const Route = createFileRoute('/_app/murid/$id/ubah')({
+  loader: async ({ params }) => ({ student: await loadMurid({ data: params.id }) }),
+  head: ({ loaderData }) => ({
+    meta: [{ title: `Ubah ${loaderData?.student.name ?? 'Profil'} — Ngaji Progress` }],
+  }),
+  notFoundComponent: () => (
+    <div className="min-h-screen bg-emerald-50/50 px-4 py-10 text-center text-slate-800">
+      <p className="text-slate-600">Murid ini tidak ada atau bukan milik akun Anda.</p>
+      <Link to="/murid" className="mt-4 inline-block font-semibold text-emerald-700 hover:underline">
+        ← Kembali ke daftar murid
+      </Link>
+    </div>
+  ),
+  component: UbahMuridPage,
+})
+
+function UbahMuridPage() {
+  const { student } = Route.useLoaderData()
+  const navigate = useNavigate()
+  const router = useRouter()
+
+  return (
+    <div className="min-h-screen bg-emerald-50/50 text-slate-800">
+      <PageHeader title={`Ubah Profil: ${student.name}`} crumb={{ to: '/murid', label: 'Data Murid' }} />
+      <main className="mx-auto max-w-xl px-4 py-4 md:py-6">
+        <StudentForm
+          initial={studentToForm(student)}
+          submitLabel="Simpan Perubahan"
+          cancel={
+            <Link to="/murid/$id" params={{ id: student.id }} className={SECONDARY_BUTTON}>
+              Batal
+            </Link>
+          }
+          onSubmit={(values) => ubahMurid(student.id, values)}
+          onSaved={async (saved) => {
+            // Buang cache (profil/daftar yang mungkin sudah dimuat lebih dulu), lalu buka
+            // profil → dimuat segar dari server, perubahan langsung terlihat tanpa reload.
+            router.clearCache()
+            await navigate({ to: '/murid/$id', params: { id: saved.id }, search: { disimpan: 1 } })
+          }}
+        />
+      </main>
+    </div>
+  )
+}

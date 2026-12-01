@@ -1,0 +1,141 @@
+// /murid/:id/sesi/:sesiId — detail lengkap satu sesi setoran (dibuka dari Riwayat Catatan).
+// Setoran dicari dengan id sesi + id murid + teacher_id dari sesi login; selain itu → tidak ditemukan.
+import { Link, createFileRoute } from '@tanstack/react-router'
+import type { ReactNode } from 'react'
+import { PageHeader } from '#/components/PageHeader'
+import { KEHADIRAN_LABEL, formatTanggalSesi, loadDetailSesi } from '#/lib/riwayat'
+import { scoreLabel } from '#/lib/score'
+
+const MATERI_LABEL = { surah: 'Surah', jilid: 'Jilid Iqro', halaman: 'Halaman mushaf' } as const
+
+export const Route = createFileRoute('/_app/murid/$id/sesi/$sesiId')({
+  loader: ({ params }) => loadDetailSesi({ data: { studentId: params.id, sessionId: params.sesiId } }),
+  head: ({ loaderData }) => ({
+    meta: [
+      {
+        title: loaderData
+          ? `Setoran ${loaderData.student.name}, ${formatTanggalSesi(loaderData.session.sessionDate, 'short')} — Ngaji Progress`
+          : 'Detail Setoran — Ngaji Progress',
+      },
+    ],
+  }),
+  notFoundComponent: SesiTidakDitemukan,
+  component: DetailSesiPage,
+})
+
+function DetailSesiPage() {
+  const { student, session: s } = Route.useLoaderData()
+  const archived = student.archivedAt !== null
+
+  return (
+    <div className="min-h-screen bg-emerald-50/50 text-slate-800">
+      <PageHeader
+        title={`Setoran ${student.name}`}
+        crumb={archived ? { to: '/murid/arsip', label: 'Arsip Murid' } : { to: '/murid', label: 'Data Murid' }}
+      />
+
+      <main className="mx-auto max-w-xl space-y-4 px-4 py-4 md:py-6">
+        <section className="rounded-2xl border border-emerald-100 bg-white p-4 md:p-6">
+          <p className="text-sm text-slate-500">Tanggal sesi</p>
+          <p className="text-lg font-semibold">{formatTanggalSesi(s.sessionDate)}</p>
+          <p className="text-xs text-slate-400">
+            Dicatat pukul{' '}
+            {new Date(s.createdAt).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })}
+          </p>
+
+          <dl className="mt-4 divide-y divide-emerald-50">
+            <Row label="Kehadiran">{KEHADIRAN_LABEL[s.attendance]}</Row>
+            <Row label="Materi">
+              {s.materialType && s.materialDetail ? `${MATERI_LABEL[s.materialType]} · ${s.materialDetail}` : null}
+            </Row>
+            <Row label="Nilai bacaan">
+              {skor(s.readingScore)}
+            </Row>
+            <Row label="Nilai hafalan">
+              {skor(s.memorizationScore)}
+            </Row>
+          </dl>
+        </section>
+
+        <section
+          aria-labelledby="tajwid-title"
+          className="rounded-2xl border border-emerald-100 bg-white p-4 md:p-6"
+        >
+          <h2 id="tajwid-title" className="font-semibold">
+            Catatan Bacaan &amp; Tajwid
+          </h2>
+          <dl className="mt-2 divide-y divide-emerald-50">
+            <Row label="Nilai makhraj">
+              {skor(s.tajwidMakhraj)}
+            </Row>
+            <Row label="Nilai hukum bacaan">
+              {skor(s.tajwidHukum)}
+            </Row>
+            <Row label="Nilai tajwid">
+              {s.tajwidScore === null ? null : (
+                <span>
+                  {skor(s.tajwidScore)}
+                  <span className="ml-2 text-xs text-slate-500">
+                    {s.tajwidMakhraj !== null && s.tajwidHukum !== null
+                      ? 'rata-rata makhraj & hukum bacaan'
+                      : 'dari satu nilai yang diisi'}
+                  </span>
+                </span>
+              )}
+            </Row>
+            <Row label="Kesalahan bacaan">
+              {s.readingNotes && <span className="whitespace-pre-line">{s.readingNotes}</span>}
+            </Row>
+            <Row label="PR / tugas rumah">
+              {s.homework && <span className="whitespace-pre-line">{s.homework}</span>}
+            </Row>
+          </dl>
+        </section>
+
+        <Link
+          to="/murid/$id"
+          params={{ id: student.id }}
+          activeOptions={{ exact: true }}
+          className="block rounded-lg px-4 py-2.5 text-center font-semibold text-slate-600 ring-1 ring-slate-300 hover:bg-slate-50 sm:inline-block"
+        >
+          ← Kembali ke profil {student.name}
+        </Link>
+      </main>
+    </div>
+  )
+}
+
+function skor(value: number | null): ReactNode {
+  if (value === null) return null
+  const label = scoreLabel(value)
+  return (
+    <span>
+      <span className="font-semibold">{value}</span>
+      <span className="ml-2 text-xs text-slate-500">{label.text}</span>
+    </span>
+  )
+}
+
+function Row({ label, children }: { label: string; children: ReactNode }) {
+  const empty = children === '' || children === null || children === undefined || children === false
+  return (
+    <div className="grid grid-cols-1 gap-1 py-3 sm:grid-cols-[160px_minmax(0,1fr)] sm:gap-4">
+      <dt className="text-sm text-slate-500">{label}</dt>
+      <dd className="min-w-0 break-words">{empty ? <span className="text-slate-400">—</span> : children}</dd>
+    </div>
+  )
+}
+
+function SesiTidakDitemukan() {
+  return (
+    <div className="min-h-screen bg-emerald-50/50 text-slate-800">
+      <PageHeader title="Setoran tidak ditemukan" crumb={{ to: '/murid', label: 'Data Murid' }} />
+      <main className="mx-auto max-w-xl px-4 py-10 text-center">
+        <p className="text-slate-600">Catatan setoran ini tidak ada atau bukan milik akun Anda.</p>
+        <Link to="/murid" className="mt-4 inline-block font-semibold text-emerald-700 hover:underline">
+          ← Kembali ke daftar murid
+        </Link>
+      </main>
+    </div>
+  )
+}

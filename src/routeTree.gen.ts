@@ -9,15 +9,95 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as IndexRouteImport } from './routes/index'
+import { Route as AppRouteImport } from './routes/_app'
+import { Route as AturUlangKataSandiRouteImport } from './routes/atur-ulang-kata-sandi'
+import { Route as DaftarRouteImport } from './routes/daftar'
+import { Route as LupaKataSandiRouteImport } from './routes/lupa-kata-sandi'
+import { Route as MasukRouteImport } from './routes/masuk'
+import { Route as AppIndexRouteImport } from './routes/_app/index'
+import { Route as AppPengaturanRouteImport } from './routes/_app/pengaturan'
+import { Route as AppRekapRouteImport } from './routes/_app/rekap'
+import { Route as AppRekapBulananRouteImport } from './routes/_app/rekap-bulanan'
+import { Route as ApiExportRouteImport } from './routes/api/export'
+import { Route as ApiProgressRouteImport } from './routes/api/progress'
 import { Route as ApiSessionsRouteImport } from './routes/api/sessions'
+import { Route as ApiSettingsRouteImport } from './routes/api/settings'
 import { Route as ApiStudentsRouteImport } from './routes/api/students'
+import { Route as AppMuridIndexRouteImport } from './routes/_app/murid/index'
+import { Route as AppMuridArsipRouteImport } from './routes/_app/murid/arsip'
+import { Route as AppMuridTambahRouteImport } from './routes/_app/murid/tambah'
+import { Route as AppProgresIndexRouteImport } from './routes/_app/progres/index'
+import { Route as AppProgresIdRouteImport } from './routes/_app/progres/$id'
+import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
 import { Route as ApiSessionsIdRouteImport } from './routes/api/sessions.$id'
+import { Route as ApiSettingsProfileRouteImport } from './routes/api/settings.profile'
+import { Route as ApiSettingsThemeRouteImport } from './routes/api/settings.theme'
+import { Route as ApiStudentsIdRouteImport } from './routes/api/students.$id'
+import { Route as ApiStudentsArchivedRouteImport } from './routes/api/students.archived'
+import { Route as AppMuridIdIndexRouteImport } from './routes/_app/murid/$id/index'
+import { Route as AppMuridIdUbahRouteImport } from './routes/_app/murid/$id/ubah'
+import { Route as AppRekapBulananLaporanIdRouteImport } from './routes/_app/rekap-bulanan_.laporan.$id'
+import { Route as ApiStudentsIdArchiveRouteImport } from './routes/api/students.$id.archive'
+import { Route as ApiStudentsIdMonthlySummaryRouteImport } from './routes/api/students.$id.monthly-summary'
+import { Route as ApiStudentsIdMonthlyTrendRouteImport } from './routes/api/students.$id.monthly-trend'
+import { Route as ApiStudentsIdProgressRouteImport } from './routes/api/students.$id.progress'
+import { Route as ApiStudentsIdRestoreRouteImport } from './routes/api/students.$id.restore'
 import { Route as ApiStudentsIdSessionsRouteImport } from './routes/api/students.$id.sessions'
+import { Route as ApiStudentsIdWeeklyRecapRouteImport } from './routes/api/students.$id.weekly-recap'
+import { Route as AppMuridIdSesiSesiIdRouteImport } from './routes/_app/murid/$id/sesi/$sesiId'
 
-const IndexRoute = IndexRouteImport.update({
+const AppRoute = AppRouteImport.update({
+  id: '/_app',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AturUlangKataSandiRoute = AturUlangKataSandiRouteImport.update({
+  id: '/atur-ulang-kata-sandi',
+  path: '/atur-ulang-kata-sandi',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DaftarRoute = DaftarRouteImport.update({
+  id: '/daftar',
+  path: '/daftar',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LupaKataSandiRoute = LupaKataSandiRouteImport.update({
+  id: '/lupa-kata-sandi',
+  path: '/lupa-kata-sandi',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MasukRoute = MasukRouteImport.update({
+  id: '/masuk',
+  path: '/masuk',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AppIndexRoute = AppIndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppPengaturanRoute = AppPengaturanRouteImport.update({
+  id: '/pengaturan',
+  path: '/pengaturan',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppRekapRoute = AppRekapRouteImport.update({
+  id: '/rekap',
+  path: '/rekap',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppRekapBulananRoute = AppRekapBulananRouteImport.update({
+  id: '/rekap-bulanan',
+  path: '/rekap-bulanan',
+  getParentRoute: () => AppRoute,
+} as any)
+const ApiExportRoute = ApiExportRouteImport.update({
+  id: '/api/export',
+  path: '/api/export',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiProgressRoute = ApiProgressRouteImport.update({
+  id: '/api/progress',
+  path: '/api/progress',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiSessionsRoute = ApiSessionsRouteImport.update({
@@ -25,9 +105,44 @@ const ApiSessionsRoute = ApiSessionsRouteImport.update({
   path: '/api/sessions',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiSettingsRoute = ApiSettingsRouteImport.update({
+  id: '/api/settings',
+  path: '/api/settings',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiStudentsRoute = ApiStudentsRouteImport.update({
   id: '/api/students',
   path: '/api/students',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AppMuridIndexRoute = AppMuridIndexRouteImport.update({
+  id: '/murid/',
+  path: '/murid/',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppMuridArsipRoute = AppMuridArsipRouteImport.update({
+  id: '/murid/arsip',
+  path: '/murid/arsip',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppMuridTambahRoute = AppMuridTambahRouteImport.update({
+  id: '/murid/tambah',
+  path: '/murid/tambah',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppProgresIndexRoute = AppProgresIndexRouteImport.update({
+  id: '/progres/',
+  path: '/progres/',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppProgresIdRoute = AppProgresIdRouteImport.update({
+  id: '/progres/$id',
+  path: '/progres/$id',
+  getParentRoute: () => AppRoute,
+} as any)
+const ApiAuthSplatRoute = ApiAuthSplatRouteImport.update({
+  id: '/api/auth/$',
+  path: '/api/auth/$',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiSessionsIdRoute = ApiSessionsIdRouteImport.update({
@@ -35,71 +150,405 @@ const ApiSessionsIdRoute = ApiSessionsIdRouteImport.update({
   path: '/$id',
   getParentRoute: () => ApiSessionsRoute,
 } as any)
-const ApiStudentsIdSessionsRoute = ApiStudentsIdSessionsRouteImport.update({
-  id: '/$id/sessions',
-  path: '/$id/sessions',
+const ApiSettingsProfileRoute = ApiSettingsProfileRouteImport.update({
+  id: '/profile',
+  path: '/profile',
+  getParentRoute: () => ApiSettingsRoute,
+} as any)
+const ApiSettingsThemeRoute = ApiSettingsThemeRouteImport.update({
+  id: '/theme',
+  path: '/theme',
+  getParentRoute: () => ApiSettingsRoute,
+} as any)
+const ApiStudentsIdRoute = ApiStudentsIdRouteImport.update({
+  id: '/$id',
+  path: '/$id',
   getParentRoute: () => ApiStudentsRoute,
+} as any)
+const ApiStudentsArchivedRoute = ApiStudentsArchivedRouteImport.update({
+  id: '/archived',
+  path: '/archived',
+  getParentRoute: () => ApiStudentsRoute,
+} as any)
+const AppMuridIdIndexRoute = AppMuridIdIndexRouteImport.update({
+  id: '/murid/$id/',
+  path: '/murid/$id/',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppMuridIdUbahRoute = AppMuridIdUbahRouteImport.update({
+  id: '/murid/$id/ubah',
+  path: '/murid/$id/ubah',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppRekapBulananLaporanIdRoute =
+  AppRekapBulananLaporanIdRouteImport.update({
+    id: '/rekap-bulanan_/laporan/$id',
+    path: '/rekap-bulanan/laporan/$id',
+    getParentRoute: () => AppRoute,
+  } as any)
+const ApiStudentsIdArchiveRoute = ApiStudentsIdArchiveRouteImport.update({
+  id: '/archive',
+  path: '/archive',
+  getParentRoute: () => ApiStudentsIdRoute,
+} as any)
+const ApiStudentsIdMonthlySummaryRoute =
+  ApiStudentsIdMonthlySummaryRouteImport.update({
+    id: '/monthly-summary',
+    path: '/monthly-summary',
+    getParentRoute: () => ApiStudentsIdRoute,
+  } as any)
+const ApiStudentsIdMonthlyTrendRoute =
+  ApiStudentsIdMonthlyTrendRouteImport.update({
+    id: '/monthly-trend',
+    path: '/monthly-trend',
+    getParentRoute: () => ApiStudentsIdRoute,
+  } as any)
+const ApiStudentsIdProgressRoute = ApiStudentsIdProgressRouteImport.update({
+  id: '/progress',
+  path: '/progress',
+  getParentRoute: () => ApiStudentsIdRoute,
+} as any)
+const ApiStudentsIdRestoreRoute = ApiStudentsIdRestoreRouteImport.update({
+  id: '/restore',
+  path: '/restore',
+  getParentRoute: () => ApiStudentsIdRoute,
+} as any)
+const ApiStudentsIdSessionsRoute = ApiStudentsIdSessionsRouteImport.update({
+  id: '/sessions',
+  path: '/sessions',
+  getParentRoute: () => ApiStudentsIdRoute,
+} as any)
+const ApiStudentsIdWeeklyRecapRoute =
+  ApiStudentsIdWeeklyRecapRouteImport.update({
+    id: '/weekly-recap',
+    path: '/weekly-recap',
+    getParentRoute: () => ApiStudentsIdRoute,
+  } as any)
+const AppMuridIdSesiSesiIdRoute = AppMuridIdSesiSesiIdRouteImport.update({
+  id: '/murid/$id/sesi/$sesiId',
+  path: '/murid/$id/sesi/$sesiId',
+  getParentRoute: () => AppRoute,
 } as any)
 
 export interface FileRoutesByFullPath {
-  '/': typeof IndexRoute
+  '/': typeof AppIndexRoute
+  '/atur-ulang-kata-sandi': typeof AturUlangKataSandiRoute
+  '/daftar': typeof DaftarRoute
+  '/lupa-kata-sandi': typeof LupaKataSandiRoute
+  '/masuk': typeof MasukRoute
+  '/pengaturan': typeof AppPengaturanRoute
+  '/rekap': typeof AppRekapRoute
+  '/rekap-bulanan': typeof AppRekapBulananRoute
+  '/api/export': typeof ApiExportRoute
+  '/api/progress': typeof ApiProgressRoute
   '/api/sessions': typeof ApiSessionsRouteWithChildren
+  '/api/settings': typeof ApiSettingsRouteWithChildren
   '/api/students': typeof ApiStudentsRouteWithChildren
+  '/murid/arsip': typeof AppMuridArsipRoute
+  '/murid/tambah': typeof AppMuridTambahRoute
+  '/progres/$id': typeof AppProgresIdRoute
+  '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/sessions/$id': typeof ApiSessionsIdRoute
+  '/api/settings/profile': typeof ApiSettingsProfileRoute
+  '/api/settings/theme': typeof ApiSettingsThemeRoute
+  '/api/students/$id': typeof ApiStudentsIdRouteWithChildren
+  '/api/students/archived': typeof ApiStudentsArchivedRoute
+  '/murid/': typeof AppMuridIndexRoute
+  '/progres/': typeof AppProgresIndexRoute
+  '/murid/$id/ubah': typeof AppMuridIdUbahRoute
+  '/rekap-bulanan/laporan/$id': typeof AppRekapBulananLaporanIdRoute
+  '/api/students/$id/archive': typeof ApiStudentsIdArchiveRoute
+  '/api/students/$id/monthly-summary': typeof ApiStudentsIdMonthlySummaryRoute
+  '/api/students/$id/monthly-trend': typeof ApiStudentsIdMonthlyTrendRoute
+  '/api/students/$id/progress': typeof ApiStudentsIdProgressRoute
+  '/api/students/$id/restore': typeof ApiStudentsIdRestoreRoute
   '/api/students/$id/sessions': typeof ApiStudentsIdSessionsRoute
+  '/api/students/$id/weekly-recap': typeof ApiStudentsIdWeeklyRecapRoute
+  '/murid/$id/': typeof AppMuridIdIndexRoute
+  '/murid/$id/sesi/$sesiId': typeof AppMuridIdSesiSesiIdRoute
 }
 export interface FileRoutesByTo {
-  '/': typeof IndexRoute
+  '/atur-ulang-kata-sandi': typeof AturUlangKataSandiRoute
+  '/daftar': typeof DaftarRoute
+  '/lupa-kata-sandi': typeof LupaKataSandiRoute
+  '/masuk': typeof MasukRoute
+  '/pengaturan': typeof AppPengaturanRoute
+  '/rekap': typeof AppRekapRoute
+  '/rekap-bulanan': typeof AppRekapBulananRoute
+  '/api/export': typeof ApiExportRoute
+  '/api/progress': typeof ApiProgressRoute
   '/api/sessions': typeof ApiSessionsRouteWithChildren
+  '/api/settings': typeof ApiSettingsRouteWithChildren
   '/api/students': typeof ApiStudentsRouteWithChildren
+  '/': typeof AppIndexRoute
+  '/murid/arsip': typeof AppMuridArsipRoute
+  '/murid/tambah': typeof AppMuridTambahRoute
+  '/progres/$id': typeof AppProgresIdRoute
+  '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/sessions/$id': typeof ApiSessionsIdRoute
+  '/api/settings/profile': typeof ApiSettingsProfileRoute
+  '/api/settings/theme': typeof ApiSettingsThemeRoute
+  '/api/students/$id': typeof ApiStudentsIdRouteWithChildren
+  '/api/students/archived': typeof ApiStudentsArchivedRoute
+  '/murid': typeof AppMuridIndexRoute
+  '/progres': typeof AppProgresIndexRoute
+  '/murid/$id/ubah': typeof AppMuridIdUbahRoute
+  '/rekap-bulanan/laporan/$id': typeof AppRekapBulananLaporanIdRoute
+  '/api/students/$id/archive': typeof ApiStudentsIdArchiveRoute
+  '/api/students/$id/monthly-summary': typeof ApiStudentsIdMonthlySummaryRoute
+  '/api/students/$id/monthly-trend': typeof ApiStudentsIdMonthlyTrendRoute
+  '/api/students/$id/progress': typeof ApiStudentsIdProgressRoute
+  '/api/students/$id/restore': typeof ApiStudentsIdRestoreRoute
   '/api/students/$id/sessions': typeof ApiStudentsIdSessionsRoute
+  '/api/students/$id/weekly-recap': typeof ApiStudentsIdWeeklyRecapRoute
+  '/murid/$id': typeof AppMuridIdIndexRoute
+  '/murid/$id/sesi/$sesiId': typeof AppMuridIdSesiSesiIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
-  '/': typeof IndexRoute
+  '/_app': typeof AppRouteWithChildren
+  '/atur-ulang-kata-sandi': typeof AturUlangKataSandiRoute
+  '/daftar': typeof DaftarRoute
+  '/lupa-kata-sandi': typeof LupaKataSandiRoute
+  '/masuk': typeof MasukRoute
+  '/_app/pengaturan': typeof AppPengaturanRoute
+  '/_app/rekap': typeof AppRekapRoute
+  '/_app/rekap-bulanan': typeof AppRekapBulananRoute
+  '/api/export': typeof ApiExportRoute
+  '/api/progress': typeof ApiProgressRoute
   '/api/sessions': typeof ApiSessionsRouteWithChildren
+  '/api/settings': typeof ApiSettingsRouteWithChildren
   '/api/students': typeof ApiStudentsRouteWithChildren
+  '/_app/': typeof AppIndexRoute
+  '/_app/murid/arsip': typeof AppMuridArsipRoute
+  '/_app/murid/tambah': typeof AppMuridTambahRoute
+  '/_app/progres/$id': typeof AppProgresIdRoute
+  '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/sessions/$id': typeof ApiSessionsIdRoute
+  '/api/settings/profile': typeof ApiSettingsProfileRoute
+  '/api/settings/theme': typeof ApiSettingsThemeRoute
+  '/api/students/$id': typeof ApiStudentsIdRouteWithChildren
+  '/api/students/archived': typeof ApiStudentsArchivedRoute
+  '/_app/murid/': typeof AppMuridIndexRoute
+  '/_app/progres/': typeof AppProgresIndexRoute
+  '/_app/murid/$id/ubah': typeof AppMuridIdUbahRoute
+  '/_app/rekap-bulanan_/laporan/$id': typeof AppRekapBulananLaporanIdRoute
+  '/api/students/$id/archive': typeof ApiStudentsIdArchiveRoute
+  '/api/students/$id/monthly-summary': typeof ApiStudentsIdMonthlySummaryRoute
+  '/api/students/$id/monthly-trend': typeof ApiStudentsIdMonthlyTrendRoute
+  '/api/students/$id/progress': typeof ApiStudentsIdProgressRoute
+  '/api/students/$id/restore': typeof ApiStudentsIdRestoreRoute
   '/api/students/$id/sessions': typeof ApiStudentsIdSessionsRoute
+  '/api/students/$id/weekly-recap': typeof ApiStudentsIdWeeklyRecapRoute
+  '/_app/murid/$id/': typeof AppMuridIdIndexRoute
+  '/_app/murid/$id/sesi/$sesiId': typeof AppMuridIdSesiSesiIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/atur-ulang-kata-sandi'
+    | '/daftar'
+    | '/lupa-kata-sandi'
+    | '/masuk'
+    | '/pengaturan'
+    | '/rekap'
+    | '/rekap-bulanan'
+    | '/api/export'
+    | '/api/progress'
     | '/api/sessions'
+    | '/api/settings'
     | '/api/students'
+    | '/murid/arsip'
+    | '/murid/tambah'
+    | '/progres/$id'
+    | '/api/auth/$'
     | '/api/sessions/$id'
+    | '/api/settings/profile'
+    | '/api/settings/theme'
+    | '/api/students/$id'
+    | '/api/students/archived'
+    | '/murid/'
+    | '/progres/'
+    | '/murid/$id/ubah'
+    | '/rekap-bulanan/laporan/$id'
+    | '/api/students/$id/archive'
+    | '/api/students/$id/monthly-summary'
+    | '/api/students/$id/monthly-trend'
+    | '/api/students/$id/progress'
+    | '/api/students/$id/restore'
     | '/api/students/$id/sessions'
+    | '/api/students/$id/weekly-recap'
+    | '/murid/$id/'
+    | '/murid/$id/sesi/$sesiId'
   fileRoutesByTo: FileRoutesByTo
   to:
-    | '/'
+    | '/atur-ulang-kata-sandi'
+    | '/daftar'
+    | '/lupa-kata-sandi'
+    | '/masuk'
+    | '/pengaturan'
+    | '/rekap'
+    | '/rekap-bulanan'
+    | '/api/export'
+    | '/api/progress'
     | '/api/sessions'
+    | '/api/settings'
     | '/api/students'
+    | '/'
+    | '/murid/arsip'
+    | '/murid/tambah'
+    | '/progres/$id'
+    | '/api/auth/$'
     | '/api/sessions/$id'
+    | '/api/settings/profile'
+    | '/api/settings/theme'
+    | '/api/students/$id'
+    | '/api/students/archived'
+    | '/murid'
+    | '/progres'
+    | '/murid/$id/ubah'
+    | '/rekap-bulanan/laporan/$id'
+    | '/api/students/$id/archive'
+    | '/api/students/$id/monthly-summary'
+    | '/api/students/$id/monthly-trend'
+    | '/api/students/$id/progress'
+    | '/api/students/$id/restore'
     | '/api/students/$id/sessions'
+    | '/api/students/$id/weekly-recap'
+    | '/murid/$id'
+    | '/murid/$id/sesi/$sesiId'
   id:
     | '__root__'
-    | '/'
+    | '/_app'
+    | '/atur-ulang-kata-sandi'
+    | '/daftar'
+    | '/lupa-kata-sandi'
+    | '/masuk'
+    | '/_app/pengaturan'
+    | '/_app/rekap'
+    | '/_app/rekap-bulanan'
+    | '/api/export'
+    | '/api/progress'
     | '/api/sessions'
+    | '/api/settings'
     | '/api/students'
+    | '/_app/'
+    | '/_app/murid/arsip'
+    | '/_app/murid/tambah'
+    | '/_app/progres/$id'
+    | '/api/auth/$'
     | '/api/sessions/$id'
+    | '/api/settings/profile'
+    | '/api/settings/theme'
+    | '/api/students/$id'
+    | '/api/students/archived'
+    | '/_app/murid/'
+    | '/_app/progres/'
+    | '/_app/murid/$id/ubah'
+    | '/_app/rekap-bulanan_/laporan/$id'
+    | '/api/students/$id/archive'
+    | '/api/students/$id/monthly-summary'
+    | '/api/students/$id/monthly-trend'
+    | '/api/students/$id/progress'
+    | '/api/students/$id/restore'
     | '/api/students/$id/sessions'
+    | '/api/students/$id/weekly-recap'
+    | '/_app/murid/$id/'
+    | '/_app/murid/$id/sesi/$sesiId'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
-  IndexRoute: typeof IndexRoute
+  AppRoute: typeof AppRouteWithChildren
+  AturUlangKataSandiRoute: typeof AturUlangKataSandiRoute
+  DaftarRoute: typeof DaftarRoute
+  LupaKataSandiRoute: typeof LupaKataSandiRoute
+  MasukRoute: typeof MasukRoute
+  ApiExportRoute: typeof ApiExportRoute
+  ApiProgressRoute: typeof ApiProgressRoute
   ApiSessionsRoute: typeof ApiSessionsRouteWithChildren
+  ApiSettingsRoute: typeof ApiSettingsRouteWithChildren
   ApiStudentsRoute: typeof ApiStudentsRouteWithChildren
+  ApiAuthSplatRoute: typeof ApiAuthSplatRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/': {
-      id: '/'
+    '/_app': {
+      id: '/_app'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof AppRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/atur-ulang-kata-sandi': {
+      id: '/atur-ulang-kata-sandi'
+      path: '/atur-ulang-kata-sandi'
+      fullPath: '/atur-ulang-kata-sandi'
+      preLoaderRoute: typeof AturUlangKataSandiRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/daftar': {
+      id: '/daftar'
+      path: '/daftar'
+      fullPath: '/daftar'
+      preLoaderRoute: typeof DaftarRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/lupa-kata-sandi': {
+      id: '/lupa-kata-sandi'
+      path: '/lupa-kata-sandi'
+      fullPath: '/lupa-kata-sandi'
+      preLoaderRoute: typeof LupaKataSandiRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/masuk': {
+      id: '/masuk'
+      path: '/masuk'
+      fullPath: '/masuk'
+      preLoaderRoute: typeof MasukRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_app/': {
+      id: '/_app/'
       path: '/'
       fullPath: '/'
-      preLoaderRoute: typeof IndexRouteImport
+      preLoaderRoute: typeof AppIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/pengaturan': {
+      id: '/_app/pengaturan'
+      path: '/pengaturan'
+      fullPath: '/pengaturan'
+      preLoaderRoute: typeof AppPengaturanRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/rekap': {
+      id: '/_app/rekap'
+      path: '/rekap'
+      fullPath: '/rekap'
+      preLoaderRoute: typeof AppRekapRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/rekap-bulanan': {
+      id: '/_app/rekap-bulanan'
+      path: '/rekap-bulanan'
+      fullPath: '/rekap-bulanan'
+      preLoaderRoute: typeof AppRekapBulananRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/api/export': {
+      id: '/api/export'
+      path: '/api/export'
+      fullPath: '/api/export'
+      preLoaderRoute: typeof ApiExportRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/progress': {
+      id: '/api/progress'
+      path: '/api/progress'
+      fullPath: '/api/progress'
+      preLoaderRoute: typeof ApiProgressRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/sessions': {
@@ -109,11 +558,60 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiSessionsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/settings': {
+      id: '/api/settings'
+      path: '/api/settings'
+      fullPath: '/api/settings'
+      preLoaderRoute: typeof ApiSettingsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/students': {
       id: '/api/students'
       path: '/api/students'
       fullPath: '/api/students'
       preLoaderRoute: typeof ApiStudentsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_app/murid/': {
+      id: '/_app/murid/'
+      path: '/murid'
+      fullPath: '/murid/'
+      preLoaderRoute: typeof AppMuridIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/murid/arsip': {
+      id: '/_app/murid/arsip'
+      path: '/murid/arsip'
+      fullPath: '/murid/arsip'
+      preLoaderRoute: typeof AppMuridArsipRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/murid/tambah': {
+      id: '/_app/murid/tambah'
+      path: '/murid/tambah'
+      fullPath: '/murid/tambah'
+      preLoaderRoute: typeof AppMuridTambahRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/progres/': {
+      id: '/_app/progres/'
+      path: '/progres'
+      fullPath: '/progres/'
+      preLoaderRoute: typeof AppProgresIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/progres/$id': {
+      id: '/_app/progres/$id'
+      path: '/progres/$id'
+      fullPath: '/progres/$id'
+      preLoaderRoute: typeof AppProgresIdRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/api/auth/$': {
+      id: '/api/auth/$'
+      path: '/api/auth/$'
+      fullPath: '/api/auth/$'
+      preLoaderRoute: typeof ApiAuthSplatRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/sessions/$id': {
@@ -123,15 +621,147 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiSessionsIdRouteImport
       parentRoute: typeof ApiSessionsRoute
     }
+    '/api/settings/profile': {
+      id: '/api/settings/profile'
+      path: '/profile'
+      fullPath: '/api/settings/profile'
+      preLoaderRoute: typeof ApiSettingsProfileRouteImport
+      parentRoute: typeof ApiSettingsRoute
+    }
+    '/api/settings/theme': {
+      id: '/api/settings/theme'
+      path: '/theme'
+      fullPath: '/api/settings/theme'
+      preLoaderRoute: typeof ApiSettingsThemeRouteImport
+      parentRoute: typeof ApiSettingsRoute
+    }
+    '/api/students/$id': {
+      id: '/api/students/$id'
+      path: '/$id'
+      fullPath: '/api/students/$id'
+      preLoaderRoute: typeof ApiStudentsIdRouteImport
+      parentRoute: typeof ApiStudentsRoute
+    }
+    '/api/students/archived': {
+      id: '/api/students/archived'
+      path: '/archived'
+      fullPath: '/api/students/archived'
+      preLoaderRoute: typeof ApiStudentsArchivedRouteImport
+      parentRoute: typeof ApiStudentsRoute
+    }
+    '/_app/murid/$id/': {
+      id: '/_app/murid/$id/'
+      path: '/murid/$id'
+      fullPath: '/murid/$id/'
+      preLoaderRoute: typeof AppMuridIdIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/murid/$id/ubah': {
+      id: '/_app/murid/$id/ubah'
+      path: '/murid/$id/ubah'
+      fullPath: '/murid/$id/ubah'
+      preLoaderRoute: typeof AppMuridIdUbahRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/rekap-bulanan_/laporan/$id': {
+      id: '/_app/rekap-bulanan_/laporan/$id'
+      path: '/rekap-bulanan/laporan/$id'
+      fullPath: '/rekap-bulanan/laporan/$id'
+      preLoaderRoute: typeof AppRekapBulananLaporanIdRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/api/students/$id/archive': {
+      id: '/api/students/$id/archive'
+      path: '/archive'
+      fullPath: '/api/students/$id/archive'
+      preLoaderRoute: typeof ApiStudentsIdArchiveRouteImport
+      parentRoute: typeof ApiStudentsIdRoute
+    }
+    '/api/students/$id/monthly-summary': {
+      id: '/api/students/$id/monthly-summary'
+      path: '/monthly-summary'
+      fullPath: '/api/students/$id/monthly-summary'
+      preLoaderRoute: typeof ApiStudentsIdMonthlySummaryRouteImport
+      parentRoute: typeof ApiStudentsIdRoute
+    }
+    '/api/students/$id/monthly-trend': {
+      id: '/api/students/$id/monthly-trend'
+      path: '/monthly-trend'
+      fullPath: '/api/students/$id/monthly-trend'
+      preLoaderRoute: typeof ApiStudentsIdMonthlyTrendRouteImport
+      parentRoute: typeof ApiStudentsIdRoute
+    }
+    '/api/students/$id/progress': {
+      id: '/api/students/$id/progress'
+      path: '/progress'
+      fullPath: '/api/students/$id/progress'
+      preLoaderRoute: typeof ApiStudentsIdProgressRouteImport
+      parentRoute: typeof ApiStudentsIdRoute
+    }
+    '/api/students/$id/restore': {
+      id: '/api/students/$id/restore'
+      path: '/restore'
+      fullPath: '/api/students/$id/restore'
+      preLoaderRoute: typeof ApiStudentsIdRestoreRouteImport
+      parentRoute: typeof ApiStudentsIdRoute
+    }
     '/api/students/$id/sessions': {
       id: '/api/students/$id/sessions'
-      path: '/$id/sessions'
+      path: '/sessions'
       fullPath: '/api/students/$id/sessions'
       preLoaderRoute: typeof ApiStudentsIdSessionsRouteImport
-      parentRoute: typeof ApiStudentsRoute
+      parentRoute: typeof ApiStudentsIdRoute
+    }
+    '/api/students/$id/weekly-recap': {
+      id: '/api/students/$id/weekly-recap'
+      path: '/weekly-recap'
+      fullPath: '/api/students/$id/weekly-recap'
+      preLoaderRoute: typeof ApiStudentsIdWeeklyRecapRouteImport
+      parentRoute: typeof ApiStudentsIdRoute
+    }
+    '/_app/murid/$id/sesi/$sesiId': {
+      id: '/_app/murid/$id/sesi/$sesiId'
+      path: '/murid/$id/sesi/$sesiId'
+      fullPath: '/murid/$id/sesi/$sesiId'
+      preLoaderRoute: typeof AppMuridIdSesiSesiIdRouteImport
+      parentRoute: typeof AppRoute
     }
   }
 }
+
+interface AppRouteChildren {
+  AppPengaturanRoute: typeof AppPengaturanRoute
+  AppRekapRoute: typeof AppRekapRoute
+  AppRekapBulananRoute: typeof AppRekapBulananRoute
+  AppIndexRoute: typeof AppIndexRoute
+  AppMuridArsipRoute: typeof AppMuridArsipRoute
+  AppMuridTambahRoute: typeof AppMuridTambahRoute
+  AppProgresIdRoute: typeof AppProgresIdRoute
+  AppMuridIndexRoute: typeof AppMuridIndexRoute
+  AppProgresIndexRoute: typeof AppProgresIndexRoute
+  AppMuridIdUbahRoute: typeof AppMuridIdUbahRoute
+  AppRekapBulananLaporanIdRoute: typeof AppRekapBulananLaporanIdRoute
+  AppMuridIdIndexRoute: typeof AppMuridIdIndexRoute
+  AppMuridIdSesiSesiIdRoute: typeof AppMuridIdSesiSesiIdRoute
+}
+
+const AppRouteChildren: AppRouteChildren = {
+  AppPengaturanRoute: AppPengaturanRoute,
+  AppRekapRoute: AppRekapRoute,
+  AppRekapBulananRoute: AppRekapBulananRoute,
+  AppIndexRoute: AppIndexRoute,
+  AppMuridArsipRoute: AppMuridArsipRoute,
+  AppMuridTambahRoute: AppMuridTambahRoute,
+  AppProgresIdRoute: AppProgresIdRoute,
+  AppMuridIndexRoute: AppMuridIndexRoute,
+  AppProgresIndexRoute: AppProgresIndexRoute,
+  AppMuridIdUbahRoute: AppMuridIdUbahRoute,
+  AppRekapBulananLaporanIdRoute: AppRekapBulananLaporanIdRoute,
+  AppMuridIdIndexRoute: AppMuridIdIndexRoute,
+  AppMuridIdSesiSesiIdRoute: AppMuridIdSesiSesiIdRoute,
+}
+
+const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)
 
 interface ApiSessionsRouteChildren {
   ApiSessionsIdRoute: typeof ApiSessionsIdRoute
@@ -145,12 +775,52 @@ const ApiSessionsRouteWithChildren = ApiSessionsRoute._addFileChildren(
   ApiSessionsRouteChildren,
 )
 
-interface ApiStudentsRouteChildren {
+interface ApiSettingsRouteChildren {
+  ApiSettingsProfileRoute: typeof ApiSettingsProfileRoute
+  ApiSettingsThemeRoute: typeof ApiSettingsThemeRoute
+}
+
+const ApiSettingsRouteChildren: ApiSettingsRouteChildren = {
+  ApiSettingsProfileRoute: ApiSettingsProfileRoute,
+  ApiSettingsThemeRoute: ApiSettingsThemeRoute,
+}
+
+const ApiSettingsRouteWithChildren = ApiSettingsRoute._addFileChildren(
+  ApiSettingsRouteChildren,
+)
+
+interface ApiStudentsIdRouteChildren {
+  ApiStudentsIdArchiveRoute: typeof ApiStudentsIdArchiveRoute
+  ApiStudentsIdMonthlySummaryRoute: typeof ApiStudentsIdMonthlySummaryRoute
+  ApiStudentsIdMonthlyTrendRoute: typeof ApiStudentsIdMonthlyTrendRoute
+  ApiStudentsIdProgressRoute: typeof ApiStudentsIdProgressRoute
+  ApiStudentsIdRestoreRoute: typeof ApiStudentsIdRestoreRoute
   ApiStudentsIdSessionsRoute: typeof ApiStudentsIdSessionsRoute
+  ApiStudentsIdWeeklyRecapRoute: typeof ApiStudentsIdWeeklyRecapRoute
+}
+
+const ApiStudentsIdRouteChildren: ApiStudentsIdRouteChildren = {
+  ApiStudentsIdArchiveRoute: ApiStudentsIdArchiveRoute,
+  ApiStudentsIdMonthlySummaryRoute: ApiStudentsIdMonthlySummaryRoute,
+  ApiStudentsIdMonthlyTrendRoute: ApiStudentsIdMonthlyTrendRoute,
+  ApiStudentsIdProgressRoute: ApiStudentsIdProgressRoute,
+  ApiStudentsIdRestoreRoute: ApiStudentsIdRestoreRoute,
+  ApiStudentsIdSessionsRoute: ApiStudentsIdSessionsRoute,
+  ApiStudentsIdWeeklyRecapRoute: ApiStudentsIdWeeklyRecapRoute,
+}
+
+const ApiStudentsIdRouteWithChildren = ApiStudentsIdRoute._addFileChildren(
+  ApiStudentsIdRouteChildren,
+)
+
+interface ApiStudentsRouteChildren {
+  ApiStudentsIdRoute: typeof ApiStudentsIdRouteWithChildren
+  ApiStudentsArchivedRoute: typeof ApiStudentsArchivedRoute
 }
 
 const ApiStudentsRouteChildren: ApiStudentsRouteChildren = {
-  ApiStudentsIdSessionsRoute: ApiStudentsIdSessionsRoute,
+  ApiStudentsIdRoute: ApiStudentsIdRouteWithChildren,
+  ApiStudentsArchivedRoute: ApiStudentsArchivedRoute,
 }
 
 const ApiStudentsRouteWithChildren = ApiStudentsRoute._addFileChildren(
@@ -158,9 +828,17 @@ const ApiStudentsRouteWithChildren = ApiStudentsRoute._addFileChildren(
 )
 
 const rootRouteChildren: RootRouteChildren = {
-  IndexRoute: IndexRoute,
+  AppRoute: AppRouteWithChildren,
+  AturUlangKataSandiRoute: AturUlangKataSandiRoute,
+  DaftarRoute: DaftarRoute,
+  LupaKataSandiRoute: LupaKataSandiRoute,
+  MasukRoute: MasukRoute,
+  ApiExportRoute: ApiExportRoute,
+  ApiProgressRoute: ApiProgressRoute,
   ApiSessionsRoute: ApiSessionsRouteWithChildren,
+  ApiSettingsRoute: ApiSettingsRouteWithChildren,
   ApiStudentsRoute: ApiStudentsRouteWithChildren,
+  ApiAuthSplatRoute: ApiAuthSplatRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

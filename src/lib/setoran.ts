@@ -1,7 +1,15 @@
-// Tipe & stub API untuk Catat Setoran Harian.
-// Bentuknya mengikuti tabel `students` dan `sessions` di PRD; untuk sementara
-// semua data adalah data tiruan di memori. Backend (Node.js + Supabase) nanti
-// cukup menggantikan isi fungsi di bawah tanpa mengubah halaman.
+// Tipe & akses data untuk Catat Setoran Harian.
+//
+// TIDAK ADA data contoh/tiruan di sini. Semua data berasal dari Neon lewat Drizzle dan
+// selalu tersaring guru yang sedang login:
+// - Muat halaman: server function `loadSetoranHarian` → requireSession → #/server/students
+//   & #/server/sessions dengan session.user.id.
+// - Simpan / urungkan: memanggil API /api/sessions (juga dijaga requireSession).
+import { createServerFn } from '@tanstack/react-start'
+import { getRequestHeaders } from '@tanstack/react-start/server'
+import { requireSession } from '#/server/require-session'
+import { listStudents } from '#/server/students'
+import { isValidDate, listSessionsByDate } from '#/server/sessions'
 
 export type MaterialType = 'surah' | 'jilid' | 'halaman'
 export type Attendance = 'hadir' | 'izin' | 'alpha'
@@ -9,9 +17,14 @@ export type Attendance = 'hadir' | 'izin' | 'alpha'
 export interface Student {
   id: string
   name: string
+  // Kolom opsional dikirim sebagai string kosong bila belum diisi.
   level: string
   target: string
+  phone: string
+  notes: string
   status: 'active' | 'archived'
+  archivedAt: string | null // ISO
+  createdAt: string // ISO
 }
 
 export interface SessionInput {
@@ -23,25 +36,33 @@ export interface SessionInput {
   readingScore: number | null
   memorizationScore: number | null
   attendance: Attendance
+  // Catatan Bacaan & Tajwid — semuanya opsional (null = tidak diisi).
+  readingNotes: string | null
+  tajwidMakhraj: number | null
+  tajwidHukum: number | null
+  homework: string | null
 }
 
 export interface Session extends SessionInput {
   id: string
+  /** Gabungan makhraj & hukum, dihitung server (lihat combineTajwid). */
+  tajwidScore: number | null
   createdAt: string
 }
 
-const MOCK_STUDENTS: Student[] = [
-  { id: 's1', name: 'Aisyah Putri', level: 'Iqro 4', target: 'Lulus Iqro 6', status: 'active' },
-  { id: 's2', name: 'Muhammad Fatih', level: 'Juz 30', target: 'Hafal An-Naba', status: 'active' },
-  { id: 's3', name: 'Zahra Nabila', level: 'Iqro 2', target: 'Lancar Iqro 3', status: 'active' },
-  { id: 's4', name: 'Umar Abdullah', level: 'Al-Qur’an', target: 'Tajwid mad', status: 'active' },
-  { id: 's5', name: 'Khadijah Salsabila', level: 'Juz 30', target: 'Hafal Al-Mulk', status: 'active' },
-  { id: 's6', name: 'Hasan Ali', level: 'Iqro 5', target: 'Masuk Al-Qur’an', status: 'archived' },
-]
+export type SessionField = keyof SessionInput
+export type SessionFieldErrors = Partial<Record<SessionField, string>>
 
-const sessions: Session[] = []
-
-const delay = (ms = 150) => new Promise((r) => setTimeout(r, ms))
+/** Gagal simpan dari API; `fields` berisi pesan per kolom bila server menolak isian (422). */
+export class SessionApiError extends Error {
+  constructor(
+    message: string,
+    public status: number,
+    public fields: SessionFieldErrors = {},
+  ) {
+    super(message)
+  }
+}
 
 export function todayISO(): string {
   const d = new Date()
@@ -49,33 +70,49 @@ export function todayISO(): string {
   return new Date(d.getTime() - off).toISOString().slice(0, 10)
 }
 
-/** GET /api/students?status=active */
-export async function listActiveStudents(): Promise<Student[]> {
-  await delay()
-  return MOCK_STUDENTS.filter((s) => s.status === 'active')
+/** Data halaman Catat Setoran: murid aktif + setoran pada `date`, milik guru yang login. */
+export const loadSetoranHarian = createServerFn({ method: 'GET' })
+  .validator((date: unknown) => {
+    if (!isValidDate(date)) throw new Error('Tanggal harus berformat YYYY-MM-DD.')
+    return date
+  })
+  .handler(async ({ data: date }): Promise<{ students: Student[]; sessions: Session[] }> => {
+    const { user } = await requireSession(getRequestHeaders())
+    const [students, sessions] = await Promise.all([
+      listStudents(user.id, 'active'),
+      listSessionsByDate(user.id, date),
+    ])
+    return { students, sessions }
+  })
+
+async function apiError(res: Response): Promise<SessionApiError> {
+  const body = (await res.json().catch(() => null)) as { error?: string; fields?: SessionFieldErrors } | null
+  return new SessionApiError(body?.error ?? `Permintaan gagal (${res.status}).`, res.status, body?.fields ?? {})
 }
 
-/** GET /api/sessions?date=YYYY-MM-DD */
-export async function listSessionsByDate(date: string): Promise<Session[]> {
-  await delay()
-  return sessions.filter((s) => s.sessionDate === date)
-}
-
-/** POST /api/sessions */
+/** POST /api/sessions — guru pemilik diambil server dari sesi, bukan dari body. */
 export async function createSession(input: SessionInput): Promise<Session> {
-  await delay()
-  const session: Session = {
-    ...input,
-    id: `sess_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
-    createdAt: new Date().toISOString(),
-  }
-  sessions.push(session)
-  return session
+  const res = await fetch('/api/sessions', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify(input),
+  })
+  if (!res.ok) throw await apiError(res)
+  return ((await res.json()) as { session: Session }).session
+}
+
+/**
+ * GET /api/sessions/:id — satu setoran lengkap (dipakai panel detail sesi di halaman progres).
+ * Server mencari dengan id sesi + teacher_id dari sesi login; milik guru lain → 404.
+ */
+export async function getSession(id: string, signal?: AbortSignal): Promise<Session> {
+  const res = await fetch(`/api/sessions/${encodeURIComponent(id)}`, { signal, cache: 'no-store' })
+  if (!res.ok) throw await apiError(res)
+  return ((await res.json()) as { session: Session }).session
 }
 
 /** DELETE /api/sessions/:id — dipakai untuk "Urungkan" tepat setelah menyimpan. */
 export async function deleteSession(id: string): Promise<void> {
-  await delay()
-  const idx = sessions.findIndex((s) => s.id === id)
-  if (idx >= 0) sessions.splice(idx, 1)
+  const res = await fetch(`/api/sessions/${encodeURIComponent(id)}`, { method: 'DELETE' })
+  if (!res.ok) throw await apiError(res)
 }

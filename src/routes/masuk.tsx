@@ -1,0 +1,111 @@
+// /masuk — guru masuk dengan username ATAU email, plus kata sandi.
+import { Link, createFileRoute, redirect, useRouter } from '@tanstack/react-router'
+import { useState } from 'react'
+import type { FormEvent } from 'react'
+import { AuthCard } from '#/components/AuthCard'
+import { Field, FormError, SubmitButton } from '#/components/FormField'
+import { authClient, authErrorMessage, safeRedirect } from '#/lib/auth-client'
+import { getCurrentTeacher } from '#/lib/session'
+
+export const Route = createFileRoute('/masuk')({
+  // ?sandi=diperbarui → datang dari /atur-ulang-kata-sandi setelah kata sandi baru tersimpan.
+  validateSearch: (s: Record<string, unknown>): { redirect?: string; sandi?: 'diperbarui' } => ({
+    ...(typeof s.redirect === 'string' ? { redirect: s.redirect } : {}),
+    ...(s.sandi === 'diperbarui' ? { sandi: 'diperbarui' as const } : {}),
+  }),
+  beforeLoad: async ({ search }) => {
+    if (await getCurrentTeacher()) throw redirect({ href: safeRedirect(search.redirect) })
+  },
+  head: () => ({ meta: [{ title: 'Masuk — Ngaji Progress' }] }),
+  component: MasukPage,
+})
+
+function MasukPage() {
+  const search = Route.useSearch()
+  const router = useRouter()
+  const [identifier, setIdentifier] = useState('')
+  const [password, setPassword] = useState('')
+  const [errors, setErrors] = useState<{ identifier?: string; password?: string }>({})
+  const [formError, setFormError] = useState<string | null>(null)
+  const [busy, setBusy] = useState(false)
+
+  async function onSubmit(e: FormEvent) {
+    e.preventDefault()
+    const id = identifier.trim()
+    const next: typeof errors = {}
+    if (id === '') next.identifier = 'Username atau email wajib diisi.'
+    if (password === '') next.password = 'Kata sandi wajib diisi.'
+    setErrors(next)
+    setFormError(null)
+    if (Object.keys(next).length > 0) return
+
+    setBusy(true)
+    const isEmail = id.includes('@')
+    const { error } = isEmail
+      ? await authClient.signIn.email({ email: id, password })
+      : await authClient.signIn.username({ username: id.toLowerCase(), password })
+    if (error) {
+      // Untuk salah ketik username/email/sandi, pesannya sengaja umum agar tidak membocorkan akun mana yang ada.
+      const credentialError =
+        error.status === 401 ||
+        ['INVALID_USERNAME_OR_PASSWORD', 'INVALID_EMAIL_OR_PASSWORD', 'INVALID_USERNAME', 'USERNAME_TOO_SHORT', 'USERNAME_TOO_LONG', 'INVALID_EMAIL'].includes(error.code ?? '')
+      setFormError(
+        credentialError
+          ? isEmail
+            ? 'Email atau kata sandi salah.'
+            : 'Username atau kata sandi salah.'
+          : authErrorMessage(error),
+      )
+      setBusy(false)
+      return
+    }
+    await router.invalidate()
+    await router.navigate({ href: safeRedirect(search.redirect), replace: true })
+  }
+
+  return (
+    <AuthCard title="Masuk" subtitle="Masuk untuk mencatat setoran murid.">
+      <form onSubmit={onSubmit} noValidate className="space-y-4">
+        {search.sandi === 'diperbarui' && !formError && (
+          <p role="status" className="rounded-lg bg-emerald-50 px-3 py-2 text-sm text-emerald-800">
+            Kata sandi berhasil diperbarui. Silakan masuk dengan kata sandi baru.
+          </p>
+        )}
+        <FormError message={formError} />
+        <Field
+          id="identifier"
+          label="Username atau email"
+          autoComplete="username"
+          autoCapitalize="none"
+          spellCheck={false}
+          value={identifier}
+          onChange={(e) => setIdentifier(e.target.value)}
+          error={errors.identifier}
+        />
+        <Field
+          id="password"
+          label="Kata sandi"
+          type="password"
+          autoComplete="current-password"
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+          error={errors.password}
+        />
+        <p className="-mt-2 text-right text-sm">
+          <Link to="/lupa-kata-sandi" className="font-semibold text-emerald-700 hover:underline">
+            Lupa kata sandi?
+          </Link>
+        </p>
+        <SubmitButton busy={busy} busyText="Memeriksa…">
+          Masuk
+        </SubmitButton>
+      </form>
+      <p className="mt-4 text-center text-sm text-slate-600">
+        Belum punya akun?{' '}
+        <Link to="/daftar" search={search.redirect ? { redirect: search.redirect } : {}} className="font-semibold text-emerald-700 hover:underline">
+          Daftar
+        </Link>
+      </p>
+    </AuthCard>
+  )
+}

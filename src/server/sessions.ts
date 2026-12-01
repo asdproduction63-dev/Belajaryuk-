@@ -1,9 +1,17 @@
-// Validasi & query sesi setoran untuk guru yang sedang login.
-// Aturan validasi disamakan dengan constraint di migrasi
-// supabase/migrations/20261128000000_create_students_and_sessions.sql.
-import type { Attendance, MaterialType, Session, SessionInput } from '#/lib/setoran'
-import { HttpError } from '#/server/supabase'
-import type { TeacherContext } from '#/server/supabase'
+// Validasi & query sesi setoran (Neon + Drizzle) untuk guru yang sedang login.
+//
+// Neon TIDAK punya Row Level Security: isolasi antar guru dijaga di sini. Setiap fungsi
+// menerima teacherId (dari sesi Better Auth) dan SETIAP query/mutasi memfilter
+// `sessions.teacher_id = teacherId`. Sebelum insert, kepemilikan murid dicek ke tabel
+// `students` dengan filter teacherId yang sama.
+// Aturan validasi disamakan dengan constraint tabel `sessions` di #/server/schema.
+import { and, asc, desc, eq, gte, lte } from 'drizzle-orm'
+import { SESSION_NOTES_MAX, combineTajwid } from '#/lib/score'
+import type { Attendance, MaterialType, Session, SessionInput, Student } from '#/lib/setoran'
+import { db } from '#/server/db'
+import { HttpError } from '#/server/http'
+import { sessions, students } from '#/server/schema'
+import { getStudent } from '#/server/students'
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/
@@ -66,6 +74,13 @@ export function validateSessionInput(body: unknown, today: string): SessionInput
   const readingScore = checkScore(b.readingScore, hadir, 'Nilai bacaan', errors, 'readingScore')
   const memorizationScore = checkScore(b.memorizationScore, hadir, 'Nilai hafalan', errors, 'memorizationScore')
 
+  // Catatan Bacaan & Tajwid — semuanya opsional. `tajwidScore` dari body diabaikan:
+  // nilai gabungan selalu dihitung server dari makhraj & hukum (lihat createSession).
+  const tajwidMakhraj = checkScore(b.tajwidMakhraj, false, 'Nilai makhraj', errors, 'tajwidMakhraj')
+  const tajwidHukum = checkScore(b.tajwidHukum, false, 'Nilai hukum bacaan', errors, 'tajwidHukum')
+  const readingNotes = checkText(b.readingNotes, 'Catatan kesalahan bacaan', SESSION_NOTES_MAX, errors, 'readingNotes')
+  const homework = checkText(b.homework, 'PR / tugas rumah', SESSION_NOTES_MAX, errors, 'homework')
+
   if (Object.keys(errors).length > 0) throw new ValidationError(errors)
 
   return {
@@ -76,7 +91,32 @@ export function validateSessionInput(body: unknown, today: string): SessionInput
     materialDetail: (materialDetail || null) as string | null,
     readingScore,
     memorizationScore,
+    readingNotes,
+    tajwidMakhraj,
+    tajwidHukum,
+    homework,
   }
+}
+
+/** Teks panjang opsional: dipangkas; kosong → null. */
+function checkText(
+  v: unknown,
+  label: string,
+  max: number,
+  errors: FieldErrors,
+  key: keyof SessionInput,
+): string | null {
+  if (v === undefined || v === null) return null
+  if (typeof v !== 'string') {
+    errors[key] = `${label} harus berupa teks.`
+    return null
+  }
+  const text = v.trim()
+  if (text.length > max) {
+    errors[key] = `${label} maksimal ${max} karakter.`
+    return null
+  }
+  return text || null
 }
 
 function checkScore(
@@ -91,7 +131,7 @@ function checkScore(
     return null
   }
   if (typeof v !== 'number' || !Number.isInteger(v)) {
-    errors[key] = `${label} harus bilangan bulat.`
+    errors[key] = `${label} harus bilangan bulat 0–100.`
     return null
   }
   if (v < 0 || v > 100) {
@@ -108,101 +148,113 @@ function addDays(iso: string, n: number) {
 }
 
 // ---------------------------------------------------------------------------
-// Query
+// Query — semuanya tersaring teacherId
 // ---------------------------------------------------------------------------
-const SESSION_COLUMNS =
-  'id, student_id, session_date, material_type, material_detail, reading_score, memorization_score, attendance, created_at'
-
-interface SessionRow {
-  id: string
-  student_id: string
-  session_date: string
-  material_type: MaterialType | null
-  material_detail: string | null
-  reading_score: number | null
-  memorization_score: number | null
-  attendance: Attendance
-  created_at: string
+const columns = {
+  id: sessions.id,
+  studentId: sessions.studentId,
+  sessionDate: sessions.sessionDate,
+  materialType: sessions.materialType,
+  materialDetail: sessions.materialDetail,
+  readingScore: sessions.readingScore,
+  memorizationScore: sessions.memorizationScore,
+  attendance: sessions.attendance,
+  readingNotes: sessions.readingNotes,
+  tajwidMakhraj: sessions.tajwidMakhraj,
+  tajwidHukum: sessions.tajwidHukum,
+  tajwidScore: sessions.tajwidScore,
+  homework: sessions.homework,
+  createdAt: sessions.createdAt,
 }
 
-function toSession(r: SessionRow): Session {
-  return {
-    id: r.id,
-    studentId: r.student_id,
-    sessionDate: r.session_date,
-    materialType: r.material_type,
-    materialDetail: r.material_detail,
-    readingScore: r.reading_score,
-    memorizationScore: r.memorization_score,
-    attendance: r.attendance,
-    createdAt: r.created_at,
-  }
+type Row = Omit<Session, 'createdAt'> & { createdAt: Date }
+
+function toSession(r: Row): Session {
+  return { ...r, createdAt: r.createdAt.toISOString() }
 }
 
-export async function createSession(
-  { supabase, teacherId }: TeacherContext,
-  input: SessionInput,
-): Promise<Session> {
+/** Kode error Postgres, baik langsung maupun dibungkus DrizzleQueryError (`cause`). */
+function pgCode(err: unknown): string | undefined {
+  const e = err as { code?: unknown; cause?: { code?: unknown } }
+  const code = e?.code ?? e?.cause?.code
+  return typeof code === 'string' ? code : undefined
+}
+
+export async function createSession(teacherId: string, input: SessionInput): Promise<Session> {
   // Pastikan murid ada, milik guru ini, dan masih aktif.
-  const { data: student, error: sErr } = await supabase
-    .from('students')
-    .select('id, status')
-    .eq('id', input.studentId)
-    .eq('teacher_id', teacherId)
-    .maybeSingle()
-  if (sErr) throw new Error(`createSession/student: ${sErr.message}`)
+  const [student] = await db
+    .select({ status: students.status })
+    .from(students)
+    .where(and(eq(students.id, input.studentId), eq(students.teacherId, teacherId)))
+    .limit(1)
   if (!student) throw new HttpError(404, 'Murid tidak ditemukan.')
   if (student.status !== 'active') {
     throw new ValidationError({ studentId: 'Murid sudah diarsipkan.' })
   }
 
-  const { data, error } = await supabase
-    .from('sessions')
-    .insert({
-      teacher_id: teacherId,
-      student_id: input.studentId,
-      session_date: input.sessionDate,
-      material_type: input.materialType,
-      material_detail: input.materialDetail,
-      reading_score: input.readingScore,
-      memorization_score: input.memorizationScore,
-      attendance: input.attendance,
-    })
-    .select(SESSION_COLUMNS)
-    .single()
-
-  if (error) {
+  try {
+    const [row] = await db
+      .insert(sessions)
+      .values({
+        teacherId,
+        studentId: input.studentId,
+        sessionDate: input.sessionDate,
+        materialType: input.materialType,
+        materialDetail: input.materialDetail,
+        readingScore: input.readingScore,
+        memorizationScore: input.memorizationScore,
+        attendance: input.attendance,
+        // Catatan Bacaan & Tajwid disimpan dalam INSERT yang sama dengan data setoran.
+        readingNotes: input.readingNotes,
+        tajwidMakhraj: input.tajwidMakhraj,
+        tajwidHukum: input.tajwidHukum,
+        tajwidScore: combineTajwid(input.tajwidMakhraj, input.tajwidHukum),
+        homework: input.homework,
+      })
+      .returning(columns)
+    return toSession(row)
+  } catch (err) {
     // 23503 FK / 23514 check: data lolos validasi tapi ditolak DB (mis. murid baru dihapus)
-    if (error.code === '23503') throw new HttpError(404, 'Murid tidak ditemukan.')
-    if (error.code === '23514') throw new HttpError(422, 'Data setoran ditolak database.')
-    throw new Error(`createSession/insert: ${error.message}`)
+    if (pgCode(err) === '23503') throw new HttpError(404, 'Murid tidak ditemukan.')
+    if (pgCode(err) === '23514') throw new HttpError(422, 'Data setoran ditolak database.')
+    throw err
   }
-  return toSession(data as SessionRow)
 }
 
-export async function listSessionsByDate(
-  { supabase, teacherId }: TeacherContext,
-  date: string,
-): Promise<Session[]> {
-  const { data, error } = await supabase
-    .from('sessions')
-    .select(SESSION_COLUMNS)
-    .eq('teacher_id', teacherId)
-    .eq('session_date', date)
-    .order('created_at', { ascending: true })
-  if (error) throw new Error(`listSessionsByDate: ${error.message}`)
-  return (data as SessionRow[]).map(toSession)
+export async function listSessionsByDate(teacherId: string, date: string): Promise<Session[]> {
+  const rows = await db
+    .select(columns)
+    .from(sessions)
+    .where(and(eq(sessions.teacherId, teacherId), eq(sessions.sessionDate, date)))
+    .orderBy(asc(sessions.createdAt))
+  return rows.map(toSession)
 }
 
-export async function deleteSession({ supabase, teacherId }: TeacherContext, id: string): Promise<void> {
-  const { data, error } = await supabase
-    .from('sessions')
-    .delete()
-    .eq('id', id)
-    .eq('teacher_id', teacherId)
-    .select('id')
-  if (error) throw new Error(`deleteSession: ${error.message}`)
-  if (!data || data.length === 0) throw new HttpError(404, 'Setoran tidak ditemukan.')
+/**
+ * Satu setoran milik guru ini. Bila `studentId` diberikan, setoran juga harus milik murid
+ * itu (dipakai halaman detail /murid/:id/sesi/:sesiId). Selain itu → 404.
+ */
+export async function getSessionById(teacherId: string, id: string, studentId?: string): Promise<Session> {
+  if (!isUuid(id) || (studentId !== undefined && !isUuid(studentId))) {
+    throw new HttpError(404, 'Setoran tidak ditemukan.')
+  }
+  const conditions = [eq(sessions.id, id), eq(sessions.teacherId, teacherId)]
+  if (studentId !== undefined) conditions.push(eq(sessions.studentId, studentId))
+  const [row] = await db
+    .select(columns)
+    .from(sessions)
+    .where(and(...conditions))
+    .limit(1)
+  if (!row) throw new HttpError(404, 'Setoran tidak ditemukan.')
+  return toSession(row)
+}
+
+export async function deleteSession(teacherId: string, id: string): Promise<void> {
+  const deleted = await db
+    .delete(sessions)
+    .where(and(eq(sessions.id, id), eq(sessions.teacherId, teacherId)))
+    .returning({ id: sessions.id })
+  if (deleted.length === 0) throw new HttpError(404, 'Setoran tidak ditemukan.')
 }
 
 // ---------------------------------------------------------------------------
@@ -240,7 +292,7 @@ function parseIntParam(raw: string | null, fallback: number, name: string): numb
 }
 
 export interface StudentHistory {
-  student: { id: string; name: string; level: string; target: string; status: 'active' | 'archived' }
+  student: Student
   sessions: Session[]
   hasMore: boolean
   nextOffset: number | null
@@ -248,38 +300,28 @@ export interface StudentHistory {
 
 /** Riwayat setoran satu murid, terbaru dulu. Termasuk murid yang sudah diarsipkan. */
 export async function listStudentHistory(
-  { supabase, teacherId }: TeacherContext,
+  teacherId: string,
   studentId: string,
   q: HistoryQuery,
 ): Promise<StudentHistory> {
-  const { data: student, error: sErr } = await supabase
-    .from('students')
-    .select('id, name, level, target, status')
-    .eq('id', studentId)
-    .eq('teacher_id', teacherId)
-    .maybeSingle()
-  if (sErr) throw new Error(`listStudentHistory/student: ${sErr.message}`)
-  if (!student) throw new HttpError(404, 'Murid tidak ditemukan.')
+  const student = await getStudent(teacherId, studentId) // 404 bila bukan milik guru ini
 
-  let query = supabase
-    .from('sessions')
-    .select(SESSION_COLUMNS)
-    .eq('teacher_id', teacherId)
-    .eq('student_id', studentId)
-  if (q.from) query = query.gte('session_date', q.from)
-  if (q.to) query = query.lte('session_date', q.to)
+  const conditions = [eq(sessions.teacherId, teacherId), eq(sessions.studentId, studentId)]
+  if (q.from) conditions.push(gte(sessions.sessionDate, q.from))
+  if (q.to) conditions.push(lte(sessions.sessionDate, q.to))
 
   // Ambil satu baris ekstra untuk tahu apakah masih ada halaman berikutnya.
-  const { data, error } = await query
-    .order('session_date', { ascending: false })
-    .order('created_at', { ascending: false })
-    .range(q.offset, q.offset + q.limit)
-  if (error) throw new Error(`listStudentHistory/sessions: ${error.message}`)
+  const rows = await db
+    .select(columns)
+    .from(sessions)
+    .where(and(...conditions))
+    .orderBy(desc(sessions.sessionDate), desc(sessions.createdAt))
+    .limit(q.limit + 1)
+    .offset(q.offset)
 
-  const rows = data as SessionRow[]
   const hasMore = rows.length > q.limit
   return {
-    student: student as StudentHistory['student'],
+    student,
     sessions: rows.slice(0, q.limit).map(toSession),
     hasMore,
     nextOffset: hasMore ? q.offset + q.limit : null,

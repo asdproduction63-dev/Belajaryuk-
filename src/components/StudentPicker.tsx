@@ -57,7 +57,7 @@ export function StudentPicker({ students, selectedId, doneIds, onSelect }: Stude
 
       {filtered.length === 0 ? (
         <p className="rounded-lg bg-slate-50 px-3 py-6 text-center text-sm text-slate-500">
-          Tidak ada murid yang cocok.
+          {students.length === 0 ? 'Belum ada murid di akun ini.' : 'Tidak ada murid yang cocok.'}
         </p>
       ) : (
         <ul
