@@ -38,9 +38,9 @@ export function PageHeader({
 export function Notice({ children, tone = 'success' }: { children: ReactNode; tone?: 'success' | 'error' }) {
   return (
     <p
-      role={tone === 'error' ? 'border-l-4 border-emas bg-waspada text-teks' : 'border-l-4 border-biru bg-info text-teks'}
-      className={`rounded-md px-4 py-3 text-sm ${
-        tone === 'error' ? 'bg-waspada text-teks' : 'bg-info text-teks'
+      role={tone === 'error' ? 'alert' : 'status'}
+      className={`rounded-md border-l-4 px-4 py-3 text-sm text-teks ${
+        tone === 'error' ? 'border-emas bg-waspada' : 'border-biru bg-info'
       }`}
     >
       {children}

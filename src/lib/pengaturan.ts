@@ -31,15 +31,35 @@ export class PengaturanApiError extends Error {
   }
 }
 
+/** Pesan yang bisa dimengerti guru untuk setiap jenis kegagalan — tanpa kode kesalahan. */
+function pesanStatus(status: number): string {
+  if (status === 401) return 'Sesi Anda sudah berakhir. Silakan masuk lagi, lalu coba sekali lagi.'
+  if (status === 403) return 'Anda tidak punya izin untuk tindakan ini.'
+  if (status === 429) return 'Terlalu banyak percobaan. Tunggu sebentar lalu coba lagi.'
+  if (status >= 500) return 'Server sedang bermasalah. Coba lagi beberapa saat lagi.'
+  return 'Permintaan tidak bisa diproses. Muat ulang halaman lalu coba lagi.'
+}
+
+export const PESAN_TANPA_KONEKSI = 'Tidak tersambung ke server. Periksa koneksi internet lalu coba lagi.'
+
 async function apiError(res: Response): Promise<PengaturanApiError> {
   const body = (await res.json().catch(() => null)) as { error?: string; fields?: Record<string, string> } | null
-  const fallback =
-    res.status === 401 ? 'Sesi Anda sudah berakhir. Silakan masuk lagi.' : `Permintaan gagal (kode ${res.status}).`
-  return new PengaturanApiError(body?.error ?? fallback, res.status, body?.fields ?? {})
+  // Pesan validasi (422) dari server sudah berbahasa Indonesia & spesifik; selain itu pakai pesan umum.
+  const message = res.status === 422 && body?.error ? body.error : pesanStatus(res.status)
+  return new PengaturanApiError(message, res.status, body?.fields ?? {})
+}
+
+/** fetch yang mengubah kegagalan jaringan menjadi PengaturanApiError berbahasa Indonesia. */
+async function ambil(path: string, init?: RequestInit): Promise<Response> {
+  try {
+    return await fetch(path, init)
+  } catch {
+    throw new PengaturanApiError(PESAN_TANPA_KONEKSI, 0)
+  }
 }
 
 async function put(path: string, body: unknown): Promise<PengaturanGuru> {
-  const res = await fetch(path, { method: 'PUT', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) })
+  const res = await ambil(path, { method: 'PUT', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) })
   if (!res.ok) throw await apiError(res)
   return ((await res.json()) as { settings: PengaturanGuru }).settings
 }
@@ -51,15 +71,22 @@ export const simpanNamaTampilan = (displayName: string) => put('/api/settings/pr
 export const simpanTema = (theme: Theme) => put('/api/settings/theme', { theme })
 
 /**
- * GET /api/export → unduh berkas JSON langsung ke perangkat (blob lokal, bukan tautan publik).
- * Mengembalikan waktu cadangan yang dicatat server.
+ * Unduh cadangan: GET /api/export → berkas JSON diterima utuh sebagai blob lokal lalu disimpan ke
+ * perangkat (bukan tautan publik; blob URL hanya berlaku di tab ini & dicabut sesudahnya). Setelah
+ * itu POST /api/settings/backup mencatat waktunya. Mengembalikan waktu tercatat (null bila berkas
+ * sudah terunduh tetapi pencatatan waktunya gagal).
  */
-export async function unduhSalinanData(): Promise<{ backupAt: string; filename: string }> {
-  const res = await fetch('/api/export', { cache: 'no-store' })
+export async function unduhCadangan(): Promise<{ filename: string; backupAt: string | null }> {
+  const res = await ambil('/api/export', { cache: 'no-store' })
   if (!res.ok) throw await apiError(res)
-  const blob = await res.blob()
+  let blob: Blob
+  try {
+    blob = await res.blob() // menunggu seluruh isi berkas; putus di tengah → gagal, tidak dicatat
+  } catch {
+    throw new PengaturanApiError(PESAN_TANPA_KONEKSI, 0)
+  }
   const filename =
-    /filename="([^"]+)"/.exec(res.headers.get('content-disposition') ?? '')?.[1] ?? 'cadangan-data.json'
+    /filename="([^"]+)"/.exec(res.headers.get('content-disposition') ?? '')?.[1] ?? 'cadangan-ngaji.json'
   const url = URL.createObjectURL(blob)
   try {
     const a = document.createElement('a')
@@ -71,5 +98,11 @@ export async function unduhSalinanData(): Promise<{ backupAt: string; filename: 
   } finally {
     setTimeout(() => URL.revokeObjectURL(url), 10_000)
   }
-  return { backupAt: res.headers.get('x-backup-at') ?? new Date().toISOString(), filename }
+  try {
+    const tanda = await ambil('/api/settings/backup', { method: 'POST' })
+    if (!tanda.ok) return { filename, backupAt: null }
+    return { filename, backupAt: ((await tanda.json()) as { settings: PengaturanGuru }).settings.lastBackupAt }
+  } catch {
+    return { filename, backupAt: null }
+  }
 }

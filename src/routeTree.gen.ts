@@ -30,6 +30,7 @@ import { Route as AppProgresIndexRouteImport } from './routes/_app/progres/index
 import { Route as AppProgresIdRouteImport } from './routes/_app/progres/$id'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
 import { Route as ApiSessionsIdRouteImport } from './routes/api/sessions.$id'
+import { Route as ApiSettingsBackupRouteImport } from './routes/api/settings.backup'
 import { Route as ApiSettingsProfileRouteImport } from './routes/api/settings.profile'
 import { Route as ApiSettingsThemeRouteImport } from './routes/api/settings.theme'
 import { Route as ApiStudentsIdRouteImport } from './routes/api/students.$id'
@@ -150,6 +151,11 @@ const ApiSessionsIdRoute = ApiSessionsIdRouteImport.update({
   path: '/$id',
   getParentRoute: () => ApiSessionsRoute,
 } as any)
+const ApiSettingsBackupRoute = ApiSettingsBackupRouteImport.update({
+  id: '/backup',
+  path: '/backup',
+  getParentRoute: () => ApiSettingsRoute,
+} as any)
 const ApiSettingsProfileRoute = ApiSettingsProfileRouteImport.update({
   id: '/profile',
   path: '/profile',
@@ -249,6 +255,7 @@ export interface FileRoutesByFullPath {
   '/progres/$id': typeof AppProgresIdRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/sessions/$id': typeof ApiSessionsIdRoute
+  '/api/settings/backup': typeof ApiSettingsBackupRoute
   '/api/settings/profile': typeof ApiSettingsProfileRoute
   '/api/settings/theme': typeof ApiSettingsThemeRoute
   '/api/students/$id': typeof ApiStudentsIdRouteWithChildren
@@ -286,6 +293,7 @@ export interface FileRoutesByTo {
   '/progres/$id': typeof AppProgresIdRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/sessions/$id': typeof ApiSessionsIdRoute
+  '/api/settings/backup': typeof ApiSettingsBackupRoute
   '/api/settings/profile': typeof ApiSettingsProfileRoute
   '/api/settings/theme': typeof ApiSettingsThemeRoute
   '/api/students/$id': typeof ApiStudentsIdRouteWithChildren
@@ -325,6 +333,7 @@ export interface FileRoutesById {
   '/_app/progres/$id': typeof AppProgresIdRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/sessions/$id': typeof ApiSessionsIdRoute
+  '/api/settings/backup': typeof ApiSettingsBackupRoute
   '/api/settings/profile': typeof ApiSettingsProfileRoute
   '/api/settings/theme': typeof ApiSettingsThemeRoute
   '/api/students/$id': typeof ApiStudentsIdRouteWithChildren
@@ -364,6 +373,7 @@ export interface FileRouteTypes {
     | '/progres/$id'
     | '/api/auth/$'
     | '/api/sessions/$id'
+    | '/api/settings/backup'
     | '/api/settings/profile'
     | '/api/settings/theme'
     | '/api/students/$id'
@@ -401,6 +411,7 @@ export interface FileRouteTypes {
     | '/progres/$id'
     | '/api/auth/$'
     | '/api/sessions/$id'
+    | '/api/settings/backup'
     | '/api/settings/profile'
     | '/api/settings/theme'
     | '/api/students/$id'
@@ -439,6 +450,7 @@ export interface FileRouteTypes {
     | '/_app/progres/$id'
     | '/api/auth/$'
     | '/api/sessions/$id'
+    | '/api/settings/backup'
     | '/api/settings/profile'
     | '/api/settings/theme'
     | '/api/students/$id'
@@ -621,6 +633,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiSessionsIdRouteImport
       parentRoute: typeof ApiSessionsRoute
     }
+    '/api/settings/backup': {
+      id: '/api/settings/backup'
+      path: '/backup'
+      fullPath: '/api/settings/backup'
+      preLoaderRoute: typeof ApiSettingsBackupRouteImport
+      parentRoute: typeof ApiSettingsRoute
+    }
     '/api/settings/profile': {
       id: '/api/settings/profile'
       path: '/profile'
@@ -776,11 +795,13 @@ const ApiSessionsRouteWithChildren = ApiSessionsRoute._addFileChildren(
 )
 
 interface ApiSettingsRouteChildren {
+  ApiSettingsBackupRoute: typeof ApiSettingsBackupRoute
   ApiSettingsProfileRoute: typeof ApiSettingsProfileRoute
   ApiSettingsThemeRoute: typeof ApiSettingsThemeRoute
 }
 
 const ApiSettingsRouteChildren: ApiSettingsRouteChildren = {
+  ApiSettingsBackupRoute: ApiSettingsBackupRoute,
   ApiSettingsProfileRoute: ApiSettingsProfileRoute,
   ApiSettingsThemeRoute: ApiSettingsThemeRoute,
 }

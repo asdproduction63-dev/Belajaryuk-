@@ -1,11 +1,14 @@
 // Ekspor seluruh data milik guru yang sedang masuk menjadi satu objek JSON (salinan cadangan).
 // Isi: semua murid (aktif DAN terarsip), semua setoran beserta semua nilainya, dan pengaturan.
-// Semua query difilter teacher_id dari sesi. Tidak ada unggahan ke mana pun: hasilnya langsung
-// dikirim sebagai unduhan ke perangkat guru oleh GET /api/export.
+// Semua query difilter teacher_id dari sesi (tidak pernah dari body/query/URL). Sebagai lapis kedua,
+// setoran hanya ikut bila murid pemiliknya juga milik guru ini. Tidak ada unggahan ke mana pun:
+// hasilnya langsung dikirim sebagai unduhan ke perangkat guru oleh GET /api/export. Waktu cadangan
+// terakhir TIDAK dicatat di sini, melainkan oleh POST /api/settings/backup setelah browser selesai
+// menerima berkas (jadi unduhan yang putus di tengah jalan tidak dihitung sebagai cadangan).
 import { asc, eq } from 'drizzle-orm'
 import { db } from '#/server/db'
 import { sessions, students, user } from '#/server/schema'
-import { getOrCreateSettings, markBackup } from '#/server/settings'
+import { getOrCreateSettings } from '#/server/settings'
 import { WEEK_TIME_ZONE, jakartaDate } from '#/server/week'
 
 export const BACKUP_FORMAT = 'ngaji-progress-cadangan'
@@ -30,6 +33,10 @@ export async function exportTeacherData(teacherId: string) {
       .orderBy(asc(sessions.sessionDate), asc(sessions.createdAt), asc(sessions.id)),
   ])
 
+  const muridMilik = murid.filter((s) => s.teacherId === teacherId)
+  const muridIds = new Set(muridMilik.map((s) => s.id))
+  const setoranMilik = setoran.filter((s) => s.teacherId === teacherId && muridIds.has(s.studentId))
+
   const data = {
     format: BACKUP_FORMAT,
     version: BACKUP_VERSION,
@@ -41,28 +48,26 @@ export async function exportTeacherData(teacherId: string) {
     settings: {
       displayName: setelan.displayName,
       theme: setelan.theme,
-      lastBackupAt: exportedAt.toISOString(), // ekspor ini sendiri adalah cadangan terakhir
+      lastBackupAt: iso(setelan.lastBackupAt), // cadangan sebelum berkas ini
     },
     counts: {
-      students: murid.length,
-      activeStudents: murid.filter((s) => s.archivedAt === null).length,
-      archivedStudents: murid.filter((s) => s.archivedAt !== null).length,
-      sessions: setoran.length,
+      students: muridMilik.length,
+      activeStudents: muridMilik.filter((s) => s.archivedAt === null).length,
+      archivedStudents: muridMilik.filter((s) => s.archivedAt !== null).length,
+      sessions: setoranMilik.length,
     },
-    students: murid.map(({ teacherId: _t, ...s }) => ({
+    students: muridMilik.map(({ teacherId: _t, ...s }) => ({
       ...s,
       archivedAt: iso(s.archivedAt),
       createdAt: iso(s.createdAt),
       updatedAt: iso(s.updatedAt),
     })),
-    sessions: setoran.map(({ teacherId: _t, ...s }) => ({
+    sessions: setoranMilik.map(({ teacherId: _t, ...s }) => ({
       ...s,
       createdAt: iso(s.createdAt),
       updatedAt: iso(s.updatedAt),
     })),
   }
 
-  // Berkas sudah lengkap tersusun → catat waktu cadangan terakhir.
-  await markBackup(teacherId, exportedAt)
-  return { data, exportedAt, filename: `cadangan-data-${data.exportedOn}.json` }
+  return { data, exportedAt, filename: `cadangan-ngaji-${data.exportedOn}.json` }
 }

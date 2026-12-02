@@ -1,13 +1,14 @@
 // /pengaturan — Profil Guru (nama tampilan), Preferensi Tampilan (tema), Kelola Data & Cadangan.
 // Data dari loadPengaturan (tabel settings, baris dibuat otomatis bila belum ada). Simpan lewat
-// PUT /api/settings/profile & /api/settings/theme; unduh salinan lewat GET /api/export.
+// PUT /api/settings/profile & /api/settings/theme; unduh cadangan lewat GET /api/export, lalu
+// POST /api/settings/backup mencatat "Cadangan terakhir".
 import { createFileRoute, useRouter } from '@tanstack/react-router'
 import { MemuatTertunda } from '#/components/TandaMemuat'
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import type { FormEvent, ReactNode } from 'react'
 import { Field, SubmitButton } from '#/components/FormField'
 import { Notice, PageHeader } from '#/components/PageHeader'
-import { PengaturanApiError, loadPengaturan, simpanNamaTampilan, simpanTema, unduhSalinanData } from '#/lib/pengaturan'
+import { PengaturanApiError, loadPengaturan, simpanNamaTampilan, simpanTema, unduhCadangan } from '#/lib/pengaturan'
 import {
   DISPLAY_NAME_MAX,
   THEMES,
@@ -29,12 +30,12 @@ type Pesan = { tone: 'success' | 'error'; text: string } | null
 const pesanGagal = (err: unknown, umum: string) =>
   err instanceof PengaturanApiError ? err.message : `${umum} Periksa koneksi internet lalu coba lagi.`
 
-/** Tanggal & jam WIB, mis. "Selasa, 1 Desember 2026 pukul 14.05 WIB". */
-function formatWaktuCadangan(iso: string): string {
+/** Tanggal WIB, mis. "12 Mei 2025"; null bila kosong/tidak valid (ditampilkan "Belum pernah mencadangkan"). */
+function formatTanggalCadangan(iso: string | null): string | null {
+  if (!iso) return null
   const d = new Date(iso)
-  const tgl = d.toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Asia/Jakarta' })
-  const jam = d.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Jakarta' })
-  return `${tgl} pukul ${jam} WIB`
+  if (Number.isNaN(d.getTime())) return null
+  return d.toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Asia/Jakarta' })
 }
 
 function PengaturanPage() {
@@ -215,18 +216,31 @@ function KelolaData({ lastBackupAt }: { lastBackupAt: string | null }) {
   const [terakhir, setTerakhir] = useState(lastBackupAt)
   const [pesan, setPesan] = useState<Pesan>(null)
   const [busy, setBusy] = useState(false)
+  // Kunci sinkron: dua ketukan cepat sebelum React sempat menonaktifkan tombol tetap satu unduhan.
+  const sedangJalan = useRef(false)
+  const tanggal = formatTanggalCadangan(terakhir)
 
   async function unduh() {
+    if (sedangJalan.current) return
+    sedangJalan.current = true
     setPesan(null)
     setBusy(true)
     try {
-      const { backupAt, filename } = await unduhSalinanData()
-      setTerakhir(backupAt)
-      setPesan({ tone: 'success', text: `Salinan data berhasil dibuat dan diunduh sebagai ${filename}.` })
+      const { filename, backupAt } = await unduhCadangan()
+      if (backupAt) {
+        setTerakhir(backupAt)
+        setPesan({ tone: 'success', text: `Cadangan berhasil diunduh sebagai ${filename}. Simpan berkas itu di tempat yang aman.` })
+      } else {
+        setPesan({
+          tone: 'error',
+          text: `Berkas ${filename} sudah terunduh, tetapi waktu cadangannya belum tercatat. Muat ulang halaman, lalu unduh sekali lagi bila perlu.`,
+        })
+      }
       void router.invalidate()
     } catch (err) {
-      setPesan({ tone: 'error', text: `Salinan data gagal diunduh. ${pesanGagal(err, '')}`.trim() })
+      setPesan({ tone: 'error', text: `Cadangan belum terunduh. ${pesanGagal(err, '')}`.trim() })
     } finally {
+      sedangJalan.current = false
       setBusy(false)
     }
   }
@@ -235,15 +249,16 @@ function KelolaData({ lastBackupAt }: { lastBackupAt: string | null }) {
     <Bagian
       id="data-title"
       judul="Kelola Data & Cadangan"
-      keterangan="Unduh seluruh data Anda — murid aktif dan terarsip, semua setoran beserta nilainya, dan pengaturan — dalam satu berkas JSON."
+      keterangan="Berkas cadangan berisi seluruh catatan murid Anda — data murid, semua setoran, dan nilainya — untuk Anda simpan sendiri."
     >
-      <dl className="grid gap-1 text-sm sm:grid-cols-[10rem_1fr]">
-        <dt className="text-redup">Cadangan terakhir</dt>
-        <dd className="font-semibold">{terakhir ? formatWaktuCadangan(terakhir) : 'Belum pernah'}</dd>
-      </dl>
-      <p className="mt-3 rounded-lg bg-sorot px-3 py-2 text-sm text-teks">
-        Berkas ini adalah salinan untuk Anda simpan sendiri — aplikasi tidak menyimpannya di tempat lain, jadi simpan di
-        tempat yang aman.
+      <p className="rounded-lg bg-permukaan px-3 py-2 text-sm">
+        {tanggal ? (
+          <>
+            <span className="text-redup">Cadangan terakhir:</span> <span className="font-semibold">{tanggal}</span>
+          </>
+        ) : (
+          <span className="font-semibold">Belum pernah mencadangkan</span>
+        )}
       </p>
       {pesan && (
         <div className="mt-3">
@@ -258,7 +273,7 @@ function KelolaData({ lastBackupAt }: { lastBackupAt: string | null }) {
         className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-lg bg-aksen px-4 py-2.5 font-semibold text-aksen-teks hover:bg-aksen-hover disabled:cursor-wait sm:w-auto"
       >
         <MemuatTertunda aktif={busy} />
-        {busy ? 'Menyiapkan berkas…' : 'Unduh salinan data'}
+        {busy ? 'Menyiapkan berkas…' : 'Unduh Cadangan'}
       </button>
     </Bagian>
   )
