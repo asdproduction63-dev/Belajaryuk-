@@ -29,6 +29,7 @@ import { Route as AppMuridTambahRouteImport } from './routes/_app/murid/tambah'
 import { Route as AppProgresIndexRouteImport } from './routes/_app/progres/index'
 import { Route as AppProgresIdRouteImport } from './routes/_app/progres/$id'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
+import { Route as ApiPengaturanCadanganRouteImport } from './routes/api/pengaturan.cadangan'
 import { Route as ApiSessionsIdRouteImport } from './routes/api/sessions.$id'
 import { Route as ApiSettingsBackupRouteImport } from './routes/api/settings.backup'
 import { Route as ApiSettingsProfileRouteImport } from './routes/api/settings.profile'
@@ -146,6 +147,11 @@ const ApiAuthSplatRoute = ApiAuthSplatRouteImport.update({
   path: '/api/auth/$',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPengaturanCadanganRoute = ApiPengaturanCadanganRouteImport.update({
+  id: '/api/pengaturan/cadangan',
+  path: '/api/pengaturan/cadangan',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiSessionsIdRoute = ApiSessionsIdRouteImport.update({
   id: '/$id',
   path: '/$id',
@@ -254,6 +260,7 @@ export interface FileRoutesByFullPath {
   '/murid/tambah': typeof AppMuridTambahRoute
   '/progres/$id': typeof AppProgresIdRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
+  '/api/pengaturan/cadangan': typeof ApiPengaturanCadanganRoute
   '/api/sessions/$id': typeof ApiSessionsIdRoute
   '/api/settings/backup': typeof ApiSettingsBackupRoute
   '/api/settings/profile': typeof ApiSettingsProfileRoute
@@ -292,6 +299,7 @@ export interface FileRoutesByTo {
   '/murid/tambah': typeof AppMuridTambahRoute
   '/progres/$id': typeof AppProgresIdRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
+  '/api/pengaturan/cadangan': typeof ApiPengaturanCadanganRoute
   '/api/sessions/$id': typeof ApiSessionsIdRoute
   '/api/settings/backup': typeof ApiSettingsBackupRoute
   '/api/settings/profile': typeof ApiSettingsProfileRoute
@@ -332,6 +340,7 @@ export interface FileRoutesById {
   '/_app/murid/tambah': typeof AppMuridTambahRoute
   '/_app/progres/$id': typeof AppProgresIdRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
+  '/api/pengaturan/cadangan': typeof ApiPengaturanCadanganRoute
   '/api/sessions/$id': typeof ApiSessionsIdRoute
   '/api/settings/backup': typeof ApiSettingsBackupRoute
   '/api/settings/profile': typeof ApiSettingsProfileRoute
@@ -372,6 +381,7 @@ export interface FileRouteTypes {
     | '/murid/tambah'
     | '/progres/$id'
     | '/api/auth/$'
+    | '/api/pengaturan/cadangan'
     | '/api/sessions/$id'
     | '/api/settings/backup'
     | '/api/settings/profile'
@@ -410,6 +420,7 @@ export interface FileRouteTypes {
     | '/murid/tambah'
     | '/progres/$id'
     | '/api/auth/$'
+    | '/api/pengaturan/cadangan'
     | '/api/sessions/$id'
     | '/api/settings/backup'
     | '/api/settings/profile'
@@ -449,6 +460,7 @@ export interface FileRouteTypes {
     | '/_app/murid/tambah'
     | '/_app/progres/$id'
     | '/api/auth/$'
+    | '/api/pengaturan/cadangan'
     | '/api/sessions/$id'
     | '/api/settings/backup'
     | '/api/settings/profile'
@@ -482,6 +494,7 @@ export interface RootRouteChildren {
   ApiSettingsRoute: typeof ApiSettingsRouteWithChildren
   ApiStudentsRoute: typeof ApiStudentsRouteWithChildren
   ApiAuthSplatRoute: typeof ApiAuthSplatRoute
+  ApiPengaturanCadanganRoute: typeof ApiPengaturanCadanganRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -624,6 +637,13 @@ declare module '@tanstack/react-router' {
       path: '/api/auth/$'
       fullPath: '/api/auth/$'
       preLoaderRoute: typeof ApiAuthSplatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/pengaturan/cadangan': {
+      id: '/api/pengaturan/cadangan'
+      path: '/api/pengaturan/cadangan'
+      fullPath: '/api/pengaturan/cadangan'
+      preLoaderRoute: typeof ApiPengaturanCadanganRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/sessions/$id': {
@@ -860,6 +880,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiSettingsRoute: ApiSettingsRouteWithChildren,
   ApiStudentsRoute: ApiStudentsRouteWithChildren,
   ApiAuthSplatRoute: ApiAuthSplatRoute,
+  ApiPengaturanCadanganRoute: ApiPengaturanCadanganRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
