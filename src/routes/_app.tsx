@@ -12,6 +12,7 @@ import { useLayoutEffect, useRef, useState } from 'react'
 import { Ikon } from '#/components/Ikon'
 import type { NamaIkon } from '#/components/Ikon'
 import { Logo } from '#/components/Logo'
+import { LatarSidebar } from '#/components/LatarSidebar'
 import { authClient } from '#/lib/auth-client'
 import { getCurrentTeacher } from '#/lib/session'
 import { useSidebarCiut } from '#/lib/sidebar'
@@ -104,8 +105,9 @@ function AppLayout() {
   return (
     <>
       {/* ── Sidebar desktop ─────────────────────────────────────────────── */}
-      <aside className="sidebar fixed inset-y-0 left-0 z-30 hidden w-[var(--lebar-sidebar)] flex-col bg-punggung text-punggung-teks md:flex print:hidden">
-        <div className="flex h-16 shrink-0 items-center border-b border-punggung-garis px-4">
+      <aside className="sidebar fixed inset-y-0 left-0 z-30 hidden w-[var(--lebar-sidebar)] flex-col isolate overflow-hidden bg-punggung text-punggung-teks md:flex print:hidden">
+        <LatarSidebar />
+        <div className="relative flex h-16 shrink-0 items-center border-b border-punggung-garis px-4">
           <Link to="/" aria-label="Belajar Yuk!!, ke halaman Catat Setoran" className="flex min-w-0 items-center">
             <span className="hanya-lebar">
               <Logo varian="ringkas" latar="gelap" className="h-9" />
@@ -120,7 +122,7 @@ function AppLayout() {
           </Link>
         </div>
 
-        <nav aria-label="Menu utama" className="flex-1 overflow-y-auto px-3 py-4">
+        <nav aria-label="Menu utama" className="relative flex-1 overflow-y-auto px-3 py-4">
           <ul className="space-y-1">
             {MENU.map((m) => (
               <li key={m.to}>
@@ -146,7 +148,7 @@ function AppLayout() {
           </ul>
         </nav>
 
-        <div className="shrink-0 space-y-1 border-t border-punggung-garis px-3 py-3">
+        <div className="relative shrink-0 space-y-1 border-t border-punggung-garis px-3 py-3">
           <p className="hanya-lebar truncate px-3 pb-1 text-xs text-punggung-redup" title={nama}>
             <span className="block truncate text-sm font-semibold text-punggung-teks">{nama}</span>
             {teacher.username && <span>@{teacher.username}</span>}
