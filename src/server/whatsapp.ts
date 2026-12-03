@@ -35,7 +35,13 @@ async function kirimWhatsApp(nomor: string, pesan: string, keteranganUji: string
     body.set('target', nomor)
     body.set('message', pesan)
     body.set('countryCode', '62')
-    const res = await fetch(FONNTE_URL, { method: 'POST', headers: { authorization: token }, body })
+    // Batas 10 detik supaya Fonnte yang lambat tidak membuat halaman ikut menggantung.
+    const res = await fetch(FONNTE_URL, {
+      method: 'POST',
+      headers: { authorization: token },
+      body,
+      signal: AbortSignal.timeout(10_000),
+    })
     const hasil = (await res.json().catch(() => null)) as { status?: boolean; reason?: string } | null
     if (!res.ok || !hasil?.status) {
       // Jangan cetak token atau kode; cukup status & alasan dari Fonnte.

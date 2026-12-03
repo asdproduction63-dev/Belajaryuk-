@@ -97,14 +97,12 @@ export const auth = betterAuth({
       // Pemulihan kata sandi hanya untuk nomor yang sudah terverifikasi.
       requireVerification: true,
       phoneNumberValidator: (nomor) => NOMOR_WA_RE.test(nomor),
-      // Pengiriman sengaja TIDAK ditunggu (sama seperti email): waktu respons tetap sama, terdaftar
-      // atau tidak. Fungsi kirim tidak pernah melempar error.
-      sendOTP: ({ phoneNumber: nomor, code }) => {
-        void kirimKodeVerifikasiWa(nomor, code, WA_OTP_EXPIRES_MINUTES)
-      },
-      sendPasswordResetOTP: ({ phoneNumber: nomor, code }) => {
-        void kirimKodePemulihanWa(nomor, code, WA_OTP_EXPIRES_MINUTES)
-      },
+      // Pengiriman WAJIB ditunggu (promise dikembalikan ke plugin): di Vercel fungsi server dibekukan
+      // begitu respons terkirim, jadi panggilan ke Fonnte yang tidak ditunggu bisa tidak pernah jalan.
+      // Fungsi kirim tidak pernah melempar error, jadi respons ke browser tetap sama.
+      sendOTP: ({ phoneNumber: nomor, code }) => kirimKodeVerifikasiWa(nomor, code, WA_OTP_EXPIRES_MINUTES),
+      sendPasswordResetOTP: ({ phoneNumber: nomor, code }) =>
+        kirimKodePemulihanWa(nomor, code, WA_OTP_EXPIRES_MINUTES),
     }),
     // Harus paling akhir: meneruskan cookie yang diperbarui Better Auth (termasuk cookie cache sesi
     // di atas) ketika getSession dipanggil dari server function / loader TanStack Start.
