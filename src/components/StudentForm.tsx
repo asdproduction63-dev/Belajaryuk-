@@ -92,14 +92,13 @@ export function StudentForm({ initial, submitLabel, cancel, onSubmit, onSaved }:
         onChange={set('name')}
         error={errors.name}
       />
-      <Field
-        id="murid-level"
-        label="Level"
-        requiredMark={false}
-        placeholder="mis. Iqro 4, Juz 30"
+      <PilihLevel
         value={values.level}
-        onChange={set('level')}
         error={errors.level}
+        onChange={(level) => {
+          setValues((v) => ({ ...v, level }))
+          if (errors.level) setErrors((prev) => ({ ...prev, level: undefined }))
+        }}
       />
       <Field
         id="murid-target"
@@ -140,6 +139,64 @@ export function StudentForm({ initial, submitLabel, cancel, onSubmit, onSaved }:
         </SubmitButton>
       </div>
     </form>
+  )
+}
+
+/** Pilihan level murid, dari tahap awal (1) sampai paling lanjut (5). */
+export const LEVEL_OPTIONS = ['Level 1', 'Level 2', 'Level 3', 'Level 4', 'Level 5']
+
+/** Level murid: pilih salah satu Level 1–5 (opsional; ketuk lagi untuk mengosongkan). */
+function PilihLevel({
+  value,
+  error,
+  onChange,
+}: {
+  value: string
+  error?: string
+  onChange: (level: string) => void
+}) {
+  // Level lama yang dulu diketik bebas tetap tampil sebagai pilihan, agar tidak hilang diam-diam.
+  const lama = value !== '' && !LEVEL_OPTIONS.includes(value) ? value : null
+  const pilihan = lama ? [...LEVEL_OPTIONS, lama] : LEVEL_OPTIONS
+  return (
+    <fieldset id="murid-level" tabIndex={-1} aria-invalid={error ? true : undefined}>
+      <legend className="block text-sm font-medium">
+        Level<span className="ml-1 text-xs font-normal text-redup">(opsional)</span>
+      </legend>
+      <div className="mt-1 flex flex-wrap gap-2">
+        {pilihan.map((lv) => {
+          const aktif = value === lv
+          return (
+            <label
+              key={lv}
+              className={`cursor-pointer rounded-lg border px-3 py-2 text-sm font-medium transition has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-aksen ${
+                aktif ? 'border-aksen bg-aksen text-aksen-teks' : 'border-garis-kuat hover:bg-permukaan'
+              }`}
+            >
+              <input
+                type="radio"
+                name="murid-level"
+                value={lv}
+                checked={aktif}
+                onChange={() => onChange(lv)}
+                onClick={() => aktif && onChange('')}
+                className="sr-only"
+              />
+              {lv}
+            </label>
+          )
+        })}
+      </div>
+      {error ? (
+        <p className="mt-1 text-xs font-medium text-teks">{error}</p>
+      ) : (
+        <p className="mt-1 text-xs text-redup">
+          {lama
+            ? `"${lama}" adalah level lama. Pilih Level 1–5 untuk menggantinya.`
+            : 'Ketuk level yang sedang dipilih untuk mengosongkannya.'}
+        </p>
+      )}
+    </fieldset>
   )
 }
 

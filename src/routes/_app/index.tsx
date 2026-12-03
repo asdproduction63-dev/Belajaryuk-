@@ -266,14 +266,14 @@ function CatatSetoranPage() {
                 )}
               </div>
 
+              <MaterialPicker value={material} onChange={setMaterial} showErrors={showErrors} />
+
               <ScoreForm
                 key={selected.id}
                 values={scores}
                 onChange={setScores}
                 showErrors={showErrors}
               />
-
-              <MaterialPicker value={material} onChange={setMaterial} showErrors={showErrors} />
 
               <TajwidNotesForm
                 key={`catatan-${selected.id}`}
