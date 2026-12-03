@@ -6,6 +6,7 @@
 import { betterAuth } from 'better-auth'
 import { drizzleAdapter } from 'better-auth/adapters/drizzle'
 import { username } from 'better-auth/plugins'
+import { tanstackStartCookies } from 'better-auth/tanstack-start'
 import { db } from '#/server/db'
 import { sendPasswordResetEmail } from '#/server/email'
 import * as schema from '#/server/schema'
@@ -15,6 +16,16 @@ export const RESET_PASSWORD_EXPIRES_MINUTES = 60
 
 export const auth = betterAuth({
   database: drizzleAdapter(db, { provider: 'pg', schema }),
+  // Sesi disalin ke cookie bertanda tangan selama 5 menit, jadi cek login di setiap pindah halaman
+  // (beforeLoad + loader) tidak perlu bertanya ke database (Neon jauh: ±300 ms per query).
+  // Konsekuensi: sesi yang dicabut dari perangkat lain (mis. setelah reset sandi) baru ikut
+  // berakhir di perangkat ini paling lambat 5 menit kemudian. Keluar di perangkat ini tetap seketika.
+  session: {
+    cookieCache: {
+      enabled: true,
+      maxAge: 5 * 60, // detik
+    },
+  },
   emailAndPassword: {
     enabled: true,
     minPasswordLength: 8,
@@ -41,5 +52,8 @@ export const auth = betterAuth({
       maxUsernameLength: 20,
       usernameValidator: (value) => /^[a-z0-9_]+$/.test(value),
     }),
+    // Harus paling akhir: meneruskan cookie yang diperbarui Better Auth (termasuk cookie cache sesi
+    // di atas) ketika getSession dipanggil dari server function / loader TanStack Start.
+    tanstackStartCookies(),
   ],
 })

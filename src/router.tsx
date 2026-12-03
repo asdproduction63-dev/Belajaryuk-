@@ -6,7 +6,9 @@ export function getRouter() {
     routeTree,
     scrollRestoration: true,
     defaultPreload: 'intent',
-    defaultPreloadStaleTime: 0,
+    // Data yang dimuat saat kursor diarahkan ke menu dipakai ulang bila diklik dalam 10 detik,
+    // jadi halaman bisa langsung tampil tanpa menunggu database lagi.
+    defaultPreloadStaleTime: 10_000,
   })
 
   return router
