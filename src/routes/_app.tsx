@@ -4,7 +4,7 @@
 // Navigasi (hanya tampilan; rute tidak berubah):
 // - Layar ≥ 768px (md): sidebar navy ("punggung buku") di kiri: logo, menu berikon, penanda aktif emas, tombol
 //   ciutkan (ikon saja; pilihan disimpan di perangkat, lihat #/lib/sidebar).
-// - Layar < 768px: bilah menu di bawah (Setoran, Murid, Rekap, Pengaturan) + bilah atas tipis
+// - Layar < 768px: bilah menu di bawah (Setoran, Murid, Rekap, Qur'an, Pengaturan) + bilah atas tipis
 //   berisi logo & tombol Keluar. Perpindahan murni lewat CSS breakpoint, jadi ikut lebar layar
 //   seketika tanpa muat ulang. Ruang di akhir halaman = tinggi bilah bawah (+ jarak aman poni).
 import { Link, Outlet, createFileRoute, redirect, useRouter, useRouterState } from '@tanstack/react-router'
@@ -28,7 +28,7 @@ export const Route = createFileRoute('/_app')({
   component: AppLayout,
 })
 
-type Tujuan = '/' | '/murid' | '/progres' | '/rekap' | '/rekap-bulanan' | '/pengaturan'
+type Tujuan = '/' | '/murid' | '/progres' | '/rekap' | '/rekap-bulanan' | '/quran' | '/pengaturan'
 
 const MENU: { to: Tujuan; label: string; ikon: NamaIkon }[] = [
   { to: '/', label: 'Catat Setoran', ikon: 'catat' },
@@ -36,14 +36,16 @@ const MENU: { to: Tujuan; label: string; ikon: NamaIkon }[] = [
   { to: '/progres', label: 'Progres Murid', ikon: 'progres' },
   { to: '/rekap', label: 'Rekap Pertemuan', ikon: 'mingguan' },
   { to: '/rekap-bulanan', label: 'Rekap Bulanan', ikon: 'bulanan' },
+  { to: '/quran', label: "Al-Qur'an", ikon: 'mushaf' },
   { to: '/pengaturan', label: 'Pengaturan', ikon: 'pengaturan' },
 ]
 
-/** Bilah bawah ponsel: empat menu. "Rekap" mencakup rekap pertemuan, bulanan, dan progres. */
+/** Bilah bawah ponsel: lima menu. "Rekap" mencakup rekap pertemuan, bulanan, dan progres. */
 const MENU_PONSEL: { to: Tujuan; label: string; ikon: NamaIkon; aktif: (p: string) => boolean }[] = [
   { to: '/', label: 'Setoran', ikon: 'catat', aktif: (p) => p === '/' },
   { to: '/murid', label: 'Murid', ikon: 'murid', aktif: (p) => p.startsWith('/murid') },
   { to: '/rekap', label: 'Rekap', ikon: 'rekap', aktif: (p) => p.startsWith('/rekap') || p.startsWith('/progres') },
+  { to: '/quran', label: "Qur'an", ikon: 'mushaf', aktif: (p) => p.startsWith('/quran') },
   { to: '/pengaturan', label: 'Pengaturan', ikon: 'pengaturan', aktif: (p) => p.startsWith('/pengaturan') },
 ]
 
@@ -223,7 +225,7 @@ function AppLayout() {
         aria-label="Menu utama"
         className="fixed inset-x-0 bottom-0 z-30 border-t border-garis bg-kartu pb-[env(safe-area-inset-bottom)] md:hidden print:hidden"
       >
-        <ul className="grid h-16 grid-cols-4">
+        <ul className="grid h-16 grid-cols-5">
           {MENU_PONSEL.map((m) => {
             const aktif = m.aktif(path)
             return (

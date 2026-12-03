@@ -3,6 +3,7 @@ import type { KeyboardEvent } from 'react'
 import { JILID_OPTIONS, MUSHAF_PAGES, SURAHS, resolveMaterial } from '#/lib/materi'
 import type { MaterialValue, Surah } from '#/lib/materi'
 import type { MaterialType } from '#/lib/setoran'
+import { Link } from '@tanstack/react-router'
 import { Ikon } from '#/components/Ikon'
 
 /** Guru sudah mengetik angka di jenis materi yang aktif (dipakai agar error tampil langsung). */
@@ -73,6 +74,21 @@ export function MaterialPicker({ value, onChange, showErrors }: MaterialPickerPr
             placeholder={surah ? `s/d ${surah.ayat}` : 's/d'}
           />
         </div>
+      )}
+
+      {value.type === 'surah' && surah && (
+        // Tab baru: isian setoran di tab ini tetap utuh.
+        <Link
+          to="/quran/$nomor"
+          params={{ nomor: String(surah.number) }}
+          search={/^\d+$/.test(value.ayatFrom) ? { ayat: Number(value.ayatFrom) } : {}}
+          target="_blank"
+          className="inline-flex items-center gap-1.5 text-sm font-semibold text-tautan hover:underline"
+        >
+          <Ikon nama="mushaf" className="h-4 w-4" />
+          Buka {surah.name}
+          {/^\d+$/.test(value.ayatFrom) ? ` ayat ${value.ayatFrom}` : ''} di Al-Qur'an (tab baru)
+        </Link>
       )}
 
       {value.type === 'jilid' && (
@@ -167,7 +183,9 @@ function CariSurah({ value, onChange }: { value: number; onChange: (n: number) =
   const hasil = useMemo(() => {
     if (cari === null || cari.trim() === '') return SURAHS
     const q = ringkas(cari)
-    if (/^\d+$/.test(q)) return SURAHS.filter((s) => String(s.number).startsWith(q))
+    // Nomor dicek dari ketikan asli: ringkas() merapatkan angka kembar ("11" → "1").
+    const angka = cari.trim()
+    if (/^\d+$/.test(angka)) return SURAHS.filter((s) => String(s.number).startsWith(angka))
     // Cocok di awal nama (tanpa "Al-", "An-", dst.) didahulukan.
     const tanpaSandang = (n: string) => ringkas(n.replace(/^(al|an|ar|as|asy|at|az|ad|ali)[-' ]/i, ''))
     const cocok = SURAHS.filter((s) => ringkas(s.name).includes(q))

@@ -28,6 +28,8 @@ import { Route as AppMuridArsipRouteImport } from './routes/_app/murid/arsip'
 import { Route as AppMuridTambahRouteImport } from './routes/_app/murid/tambah'
 import { Route as AppProgresIndexRouteImport } from './routes/_app/progres/index'
 import { Route as AppProgresIdRouteImport } from './routes/_app/progres/$id'
+import { Route as AppQuranIndexRouteImport } from './routes/_app/quran/index'
+import { Route as AppQuranNomorRouteImport } from './routes/_app/quran/$nomor'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
 import { Route as ApiPengaturanCadanganRouteImport } from './routes/api/pengaturan.cadangan'
 import { Route as ApiSessionsIdRouteImport } from './routes/api/sessions.$id'
@@ -140,6 +142,16 @@ const AppProgresIndexRoute = AppProgresIndexRouteImport.update({
 const AppProgresIdRoute = AppProgresIdRouteImport.update({
   id: '/progres/$id',
   path: '/progres/$id',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppQuranIndexRoute = AppQuranIndexRouteImport.update({
+  id: '/quran/',
+  path: '/quran/',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppQuranNomorRoute = AppQuranNomorRouteImport.update({
+  id: '/quran/$nomor',
+  path: '/quran/$nomor',
   getParentRoute: () => AppRoute,
 } as any)
 const ApiAuthSplatRoute = ApiAuthSplatRouteImport.update({
@@ -259,6 +271,7 @@ export interface FileRoutesByFullPath {
   '/murid/arsip': typeof AppMuridArsipRoute
   '/murid/tambah': typeof AppMuridTambahRoute
   '/progres/$id': typeof AppProgresIdRoute
+  '/quran/$nomor': typeof AppQuranNomorRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/pengaturan/cadangan': typeof ApiPengaturanCadanganRoute
   '/api/sessions/$id': typeof ApiSessionsIdRoute
@@ -269,6 +282,7 @@ export interface FileRoutesByFullPath {
   '/api/students/archived': typeof ApiStudentsArchivedRoute
   '/murid/': typeof AppMuridIndexRoute
   '/progres/': typeof AppProgresIndexRoute
+  '/quran/': typeof AppQuranIndexRoute
   '/murid/$id/ubah': typeof AppMuridIdUbahRoute
   '/rekap-bulanan/laporan/$id': typeof AppRekapBulananLaporanIdRoute
   '/api/students/$id/archive': typeof ApiStudentsIdArchiveRoute
@@ -298,6 +312,7 @@ export interface FileRoutesByTo {
   '/murid/arsip': typeof AppMuridArsipRoute
   '/murid/tambah': typeof AppMuridTambahRoute
   '/progres/$id': typeof AppProgresIdRoute
+  '/quran/$nomor': typeof AppQuranNomorRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/pengaturan/cadangan': typeof ApiPengaturanCadanganRoute
   '/api/sessions/$id': typeof ApiSessionsIdRoute
@@ -308,6 +323,7 @@ export interface FileRoutesByTo {
   '/api/students/archived': typeof ApiStudentsArchivedRoute
   '/murid': typeof AppMuridIndexRoute
   '/progres': typeof AppProgresIndexRoute
+  '/quran': typeof AppQuranIndexRoute
   '/murid/$id/ubah': typeof AppMuridIdUbahRoute
   '/rekap-bulanan/laporan/$id': typeof AppRekapBulananLaporanIdRoute
   '/api/students/$id/archive': typeof ApiStudentsIdArchiveRoute
@@ -339,6 +355,7 @@ export interface FileRoutesById {
   '/_app/murid/arsip': typeof AppMuridArsipRoute
   '/_app/murid/tambah': typeof AppMuridTambahRoute
   '/_app/progres/$id': typeof AppProgresIdRoute
+  '/_app/quran/$nomor': typeof AppQuranNomorRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/pengaturan/cadangan': typeof ApiPengaturanCadanganRoute
   '/api/sessions/$id': typeof ApiSessionsIdRoute
@@ -349,6 +366,7 @@ export interface FileRoutesById {
   '/api/students/archived': typeof ApiStudentsArchivedRoute
   '/_app/murid/': typeof AppMuridIndexRoute
   '/_app/progres/': typeof AppProgresIndexRoute
+  '/_app/quran/': typeof AppQuranIndexRoute
   '/_app/murid/$id/ubah': typeof AppMuridIdUbahRoute
   '/_app/rekap-bulanan_/laporan/$id': typeof AppRekapBulananLaporanIdRoute
   '/api/students/$id/archive': typeof ApiStudentsIdArchiveRoute
@@ -380,6 +398,7 @@ export interface FileRouteTypes {
     | '/murid/arsip'
     | '/murid/tambah'
     | '/progres/$id'
+    | '/quran/$nomor'
     | '/api/auth/$'
     | '/api/pengaturan/cadangan'
     | '/api/sessions/$id'
@@ -390,6 +409,7 @@ export interface FileRouteTypes {
     | '/api/students/archived'
     | '/murid/'
     | '/progres/'
+    | '/quran/'
     | '/murid/$id/ubah'
     | '/rekap-bulanan/laporan/$id'
     | '/api/students/$id/archive'
@@ -419,6 +439,7 @@ export interface FileRouteTypes {
     | '/murid/arsip'
     | '/murid/tambah'
     | '/progres/$id'
+    | '/quran/$nomor'
     | '/api/auth/$'
     | '/api/pengaturan/cadangan'
     | '/api/sessions/$id'
@@ -429,6 +450,7 @@ export interface FileRouteTypes {
     | '/api/students/archived'
     | '/murid'
     | '/progres'
+    | '/quran'
     | '/murid/$id/ubah'
     | '/rekap-bulanan/laporan/$id'
     | '/api/students/$id/archive'
@@ -459,6 +481,7 @@ export interface FileRouteTypes {
     | '/_app/murid/arsip'
     | '/_app/murid/tambah'
     | '/_app/progres/$id'
+    | '/_app/quran/$nomor'
     | '/api/auth/$'
     | '/api/pengaturan/cadangan'
     | '/api/sessions/$id'
@@ -469,6 +492,7 @@ export interface FileRouteTypes {
     | '/api/students/archived'
     | '/_app/murid/'
     | '/_app/progres/'
+    | '/_app/quran/'
     | '/_app/murid/$id/ubah'
     | '/_app/rekap-bulanan_/laporan/$id'
     | '/api/students/$id/archive'
@@ -632,6 +656,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppProgresIdRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/quran/': {
+      id: '/_app/quran/'
+      path: '/quran'
+      fullPath: '/quran/'
+      preLoaderRoute: typeof AppQuranIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/quran/$nomor': {
+      id: '/_app/quran/$nomor'
+      path: '/quran/$nomor'
+      fullPath: '/quran/$nomor'
+      preLoaderRoute: typeof AppQuranNomorRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/api/auth/$': {
       id: '/api/auth/$'
       path: '/api/auth/$'
@@ -776,8 +814,10 @@ interface AppRouteChildren {
   AppMuridArsipRoute: typeof AppMuridArsipRoute
   AppMuridTambahRoute: typeof AppMuridTambahRoute
   AppProgresIdRoute: typeof AppProgresIdRoute
+  AppQuranNomorRoute: typeof AppQuranNomorRoute
   AppMuridIndexRoute: typeof AppMuridIndexRoute
   AppProgresIndexRoute: typeof AppProgresIndexRoute
+  AppQuranIndexRoute: typeof AppQuranIndexRoute
   AppMuridIdUbahRoute: typeof AppMuridIdUbahRoute
   AppRekapBulananLaporanIdRoute: typeof AppRekapBulananLaporanIdRoute
   AppMuridIdIndexRoute: typeof AppMuridIdIndexRoute
@@ -792,8 +832,10 @@ const AppRouteChildren: AppRouteChildren = {
   AppMuridArsipRoute: AppMuridArsipRoute,
   AppMuridTambahRoute: AppMuridTambahRoute,
   AppProgresIdRoute: AppProgresIdRoute,
+  AppQuranNomorRoute: AppQuranNomorRoute,
   AppMuridIndexRoute: AppMuridIndexRoute,
   AppProgresIndexRoute: AppProgresIndexRoute,
+  AppQuranIndexRoute: AppQuranIndexRoute,
   AppMuridIdUbahRoute: AppMuridIdUbahRoute,
   AppRekapBulananLaporanIdRoute: AppRekapBulananLaporanIdRoute,
   AppMuridIdIndexRoute: AppMuridIdIndexRoute,

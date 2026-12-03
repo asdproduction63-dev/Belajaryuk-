@@ -79,6 +79,16 @@ const BENTUK = {
     </>
   ),
   tunas:<path d="M12 21v-8M12 13c0-4-3-6.5-7.5-6.5 0 4.2 3 6.5 7.5 6.5ZM12 11c.4-3.6 3.2-6 7.5-6 0 4-3 6-7.5 6Z" />,
+  /** Mushaf terbuka di atas rehal (halaman Al-Qur'an). */
+  mushaf: (
+    <>
+      <path d="M12 6.5C10 5 7 4.5 3.5 5v11.5C7 16 10 16.5 12 18c2-1.5 5-2 8.5-1.5V5C17 4.5 14 5 12 6.5ZM12 6.5V18" />
+      <path d="m5 20.5 7-2.5 7 2.5" />
+    </>
+  ),
+  putar: <path d="M7.5 5v14L19 12z" />,
+  jeda: <path d="M8 5v14M16 5v14" />,
+  suara: <path d="M4 9.5v5h3.5L12 18V6L7.5 9.5zM15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11" />,
 } satisfies Record<string, ReactNode>
 
 export type NamaIkon = keyof typeof BENTUK

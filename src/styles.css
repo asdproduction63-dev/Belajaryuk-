@@ -5,6 +5,9 @@
      "buku setoran" tercetak, bukan dasbor. */
 @import "@fontsource-variable/plus-jakarta-sans/wght.css";
 @import "@fontsource-variable/literata/opsz.css";
+/* Amiri Quran: huruf naskh untuk teks ayat (halaman Al-Qur'an); harakat & tanda waqaf terbaca jelas.
+   Hanya subset Arab, dan baru diunduh peramban saat ada teks Arab di layar. */
+@import "@fontsource/amiri-quran/arabic-400.css";
 
 /* ════════════════════════════════════════════════════════════════════════════
    PALET RESMI GURU — satu-satunya sumber warna aplikasi.
@@ -28,6 +31,7 @@
 
   --font-sans: 'Plus Jakarta Sans Variable', ui-sans-serif, system-ui, sans-serif;
   --font-serif: 'Literata Variable', Georgia, 'Times New Roman', serif;
+  --font-arab: 'Amiri Quran', 'Noto Naskh Arabic', 'Traditional Arabic', serif;
 
   /* Sudut lebih tegas: kertas, bukan kapsul. lg dipakai kartu & tombol, md untuk isian kecil. */
   --radius-md: 0.25rem;

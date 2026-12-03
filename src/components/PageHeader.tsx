@@ -3,7 +3,7 @@ import { Link } from '@tanstack/react-router'
 import type { ReactNode } from 'react'
 import { Ikon } from '#/components/Ikon'
 
-type CrumbTo = '/murid' | '/murid/arsip' | '/progres'
+type CrumbTo = '/murid' | '/murid/arsip' | '/progres' | '/quran'
 
 export function PageHeader({
   title,
