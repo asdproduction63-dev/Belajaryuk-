@@ -46,7 +46,7 @@ export function ConfirmDialog({
       className="m-auto w-[calc(100%-2rem)] max-w-md rounded-lg border border-garis-kuat bg-kartu p-0 text-teks backdrop:bg-navy/50"
     >
       <div className="space-y-3 p-5">
-        <h2 id="confirm-title" className="text-lg font-bold">
+        <h2 id="confirm-title" className="font-serif text-xl font-semibold">
           {title}
         </h2>
         <div className="space-y-2 text-sm text-redup">{children}</div>

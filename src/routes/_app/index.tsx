@@ -1,4 +1,4 @@
-import { createFileRoute } from '@tanstack/react-router'
+import { createFileRoute, useNavigate, useRouterState } from '@tanstack/react-router'
 import { Ikon } from '#/components/Ikon'
 import { MemuatTertunda } from '#/components/TandaMemuat'
 import { PageHeader } from '#/components/PageHeader'
@@ -18,15 +18,28 @@ import { SaveToast } from '#/components/SaveToast'
 import type { SaveToastData } from '#/components/SaveToast'
 import type { Session, Student } from '#/lib/setoran'
 
+// ?tanggal=YYYY-MM-DD → tanggal pertemuan yang dicatat (bawaan: hari ini). Satu tanggal = satu
+// pertemuan (lihat #/server/meetings). Tanggal di masa depan dikembalikan ke hari ini; server juga
+// menolaknya saat menyimpan.
+const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/
+
 export const Route = createFileRoute('/_app/')({
+  validateSearch: (s: Record<string, unknown>): { tanggal?: string } =>
+    typeof s.tanggal === 'string' && ISO_DATE.test(s.tanggal) ? { tanggal: s.tanggal } : {},
+  loaderDeps: ({ search }) => ({ tanggal: search.tanggal }),
   head: () => ({ meta: [{ title: 'Catat Setoran' }] }),
   // Data dari Neon, tersaring guru yang login (lihat loadSetoranHarian → requireSession).
-  loader: async () => {
-    const date = todayISO()
+  loader: async ({ deps }) => {
+    const today = todayISO()
+    const date = deps.tanggal && deps.tanggal <= today ? deps.tanggal : today
     const { students, sessions } = await loadSetoranHarian({ data: date })
-    return { date, students, sessions }
+    return { date, today, students, sessions }
   },
-  component: CatatSetoranPage,
+  // Form dibuat ulang saat tanggal diganti, agar daftar "sudah tercatat" mengikuti tanggal baru.
+  component: function CatatSetoranRoute() {
+    const { date } = Route.useLoaderData()
+    return <CatatSetoranPage key={date} />
+  },
 })
 
 const EMPTY_SCORES: ScoreValues = { reading: '', memorization: '' }
@@ -40,8 +53,50 @@ function formatDate(iso: string) {
   })
 }
 
+/** Pilih tanggal pertemuan (kalender bawaan peramban), maksimal hari ini. */
+function PilihTanggal({ date, today }: { date: string; today: string }) {
+  const navigate = useNavigate({ from: '/' })
+  const loading = useRouterState({ select: (s) => s.isLoading })
+  const hariIni = date === today
+  return (
+    <div className="text-left md:text-right">
+      <label htmlFor="tanggal-pertemuan" className="block text-sm font-medium text-redup">
+        Tanggal pertemuan
+      </label>
+      <div className="mt-1 flex items-center gap-2 md:justify-end">
+        <input
+          id="tanggal-pertemuan"
+          type="date"
+          value={date}
+          max={today}
+          required
+          onChange={(e) => {
+            const v = e.target.value
+            if (!ISO_DATE.test(v) || v > today) return
+            navigate({ search: v === today ? {} : { tanggal: v }, resetScroll: false })
+          }}
+          className="h-11 rounded-lg border border-garis-kuat bg-kartu px-3 text-base focus:border-aksen md:h-10"
+        />
+        {!hariIni && (
+          <button
+            type="button"
+            onClick={() => navigate({ search: {}, resetScroll: false })}
+            className="h-11 shrink-0 rounded-lg px-3 text-sm font-semibold text-teks ring-1 ring-garis-kuat hover:bg-permukaan md:h-10"
+          >
+            Hari ini
+          </button>
+        )}
+      </div>
+      <p className="mt-1 text-xs text-redup" aria-live="polite">
+        {loading ? 'Memuat…' : `${formatDate(date)}${hariIni ? ' (hari ini)' : ''}`}
+      </p>
+    </div>
+  )
+}
+
 function CatatSetoranPage() {
-  const { date, students, sessions: initialSessions } = Route.useLoaderData()
+  const { date, today, students, sessions: initialSessions } = Route.useLoaderData()
+  const hariIni = date === today
   const [sessions, setSessions] = useState<Session[]>(initialSessions)
   const [selectedId, setSelectedId] = useState<string | null>(students[0]?.id ?? null)
   const [scores, setScores] = useState<ScoreValues>(EMPTY_SCORES)
@@ -165,12 +220,15 @@ function CatatSetoranPage() {
   return (
     <div className="min-h-screen bg-latar text-teks">
       <PageHeader
-        title="Catat Setoran Harian"
+        title="Catat Setoran"
         actions={
-          <div className="text-right text-xs text-redup md:text-sm">
-            <p>{formatDate(date)}</p>
-            <p className="font-medium text-teks">
-              {doneIds.size}/{students.length} murid tercatat
+          <div className="flex flex-wrap items-end gap-x-6 gap-y-2">
+            <PilihTanggal date={date} today={today} />
+            <p className="pb-5 text-sm font-medium text-teks">
+              <span className="angka text-lg">
+                {doneIds.size}/{students.length}
+              </span>{' '}
+              murid tercatat
             </p>
           </div>
         }
@@ -191,14 +249,18 @@ function CatatSetoranPage() {
           {selected ? (
             <div className="space-y-6">
               <div>
-                <p className="text-xs text-redup">Murid</p>
-                <p className="text-lg font-semibold">{selected.name}</p>
-                <p className="text-sm text-redup">
+                <p className="text-sm text-redup">Setoran untuk</p>
+                <p className="font-serif text-2xl leading-tight font-semibold md:text-3xl">{selected.name}</p>
+                <p className="mt-1 text-sm text-redup">
                   {selected.level} · Target: {selected.target}
                 </p>
                 {alreadyRecorded && (
-                  <p className="mt-2 rounded-lg bg-sorot px-3 py-2 text-xs text-teks">
-                    Murid ini sudah tercatat hari ini. Menyimpan lagi akan menambah catatan baru.
+                  <p className="pesan mt-3 bg-sorot">
+                    <Ikon nama="peringatan" className="mt-px h-4 w-4" />
+                    <span>
+                      Murid ini sudah tercatat {hariIni ? 'hari ini' : 'pada tanggal ini'}. Menyimpan lagi akan menambah
+                      setoran di pertemuan yang sama, dan nilainya dirata-rata di rekap.
+                    </span>
                   </p>
                 )}
               </div>
@@ -248,14 +310,14 @@ function CatatSetoranPage() {
                 <p className="text-center text-xs text-redup">
                   {nextStudent
                     ? `Berikutnya: ${nextStudent.name}`
-                    : 'Ini murid terakhir yang belum tercatat hari ini'}
+                    : `Ini murid terakhir yang belum tercatat ${hariIni ? 'hari ini' : 'pada tanggal ini'}`}
                 </p>
               </div>
             </div>
           ) : (
             <div className="py-16 text-center">
               <Ikon nama="selesai" className="h-10 w-10 text-emas" />
-              <p className="mt-2 font-semibold">Semua murid sudah tercatat hari ini</p>
+              <p className="mt-3 font-serif text-xl font-semibold">Semua murid sudah tercatat {hariIni ? 'hari ini' : 'pada tanggal ini'}</p>
               <p className="text-sm text-redup">Pilih murid di kiri bila ingin menambah catatan.</p>
             </div>
           )}
@@ -267,7 +329,7 @@ function CatatSetoranPage() {
   )
 }
 
-/** Murid aktif berikutnya (setelah `currentId`, memutar ke awal) yang belum tercatat hari ini. */
+/** Murid aktif berikutnya (setelah `currentId`, memutar ke awal) yang belum tercatat pada tanggal ini. */
 function findNextStudent(students: Student[], currentId: string, doneIds: Set<string>) {
   const idx = students.findIndex((s) => s.id === currentId)
   const ordered = [...students.slice(idx + 1), ...students.slice(0, idx)]

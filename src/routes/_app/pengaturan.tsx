@@ -55,7 +55,7 @@ function PengaturanPage() {
 function Bagian({ id, judul, keterangan, children }: { id: string; judul: string; keterangan: string; children: ReactNode }) {
   return (
     <section aria-labelledby={id} className="rounded-lg border border-garis bg-kartu p-4 md:p-6">
-      <h2 id={id} className="text-xl font-bold text-judul">
+      <h2 id={id} className="font-serif text-xl font-semibold text-judul">
         {judul}
       </h2>
       <p className="mt-0.5 text-sm text-redup">{keterangan}</p>
@@ -112,7 +112,7 @@ function ProfilGuru({ displayName, username }: { displayName: string | null; use
         />
         <dl className="grid gap-1 rounded-lg bg-permukaan px-3 py-2 text-sm sm:grid-cols-[8rem_1fr]">
           <dt className="text-redup">Username akun</dt>
-          <dd className="font-medium">{username ? `@${username}` : '—'}</dd>
+          <dd className="font-medium">{username ? `@${username}` : '–'}</dd>
           <dt className="text-redup">Catatan</dt>
           <dd className="text-redup">Username dan email akun tidak berubah saat nama tampilan disimpan.</dd>
         </dl>
@@ -249,7 +249,7 @@ function KelolaData({ lastBackupAt }: { lastBackupAt: string | null }) {
     <Bagian
       id="data-title"
       judul="Kelola Data & Cadangan"
-      keterangan="Berkas cadangan berisi seluruh catatan murid Anda — data murid, semua setoran, dan nilainya — untuk Anda simpan sendiri."
+      keterangan="Berkas cadangan berisi seluruh catatan murid Anda (data murid, semua setoran, dan nilainya) untuk Anda simpan sendiri."
     >
       <p className="rounded-lg bg-permukaan px-3 py-2 text-sm">
         {tanggal ? (

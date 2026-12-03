@@ -77,7 +77,7 @@ function ProgresPage() {
                       onChange={(e) =>
                         navigate({ search: (s) => ({ ...s, urut: e.target.value === 'za' ? 'za' : undefined }) })
                       }
-                      className="rounded-lg border border-garis-kuat bg-kartu px-2 py-1.5 text-sm outline-none focus:border-aksen focus:ring-2 focus:ring-emas-terang/60"
+                      className="rounded-lg border border-garis-kuat bg-kartu px-2 py-1.5 text-sm focus:border-aksen"
                     >
                       <option value="az">Nama A–Z</option>
                       <option value="za">Nama Z–A</option>
@@ -180,7 +180,7 @@ function ProgresRow({ student: s }: { student: StudentProgress }) {
       </div>
       <div className="w-20 shrink-0 text-right">
         <p className="text-xs text-redup">Nilai terakhir</p>
-        <p className="text-lg font-bold leading-tight">{p.lastScore ?? '—'}</p>
+        <p className="angka text-xl leading-tight">{p.lastScore ?? '–'}</p>
         {p.delta !== null && <p className="text-xs text-redup">{formatSelisih(p.delta)} poin</p>}
       </div>
       <div className="hidden w-[8.5rem] shrink-0 text-right sm:block">

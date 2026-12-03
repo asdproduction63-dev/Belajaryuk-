@@ -19,7 +19,7 @@ interface ScoreFormProps {
 export function ScoreForm({ values, onChange, showErrors }: ScoreFormProps) {
   return (
     <div className="space-y-4">
-      <h2 className="text-sm font-semibold text-redup">2. Isi Nilai Harian</h2>
+      <h2 className="langkah"><span className="langkah-no">2.</span> Isi Nilai Harian</h2>
       <ScoreField
         label="Nilai Bacaan"
         value={values.reading}
@@ -85,8 +85,8 @@ function ScoreField({
           placeholder={`${SCORE_MIN}–${SCORE_MAX}`}
           aria-invalid={!!error}
           aria-describedby={error ? `${id}-err` : undefined}
-          className={`h-12 w-24 shrink-0 rounded-lg border px-3 text-right text-lg font-semibold tabular-nums outline-none md:h-auto md:w-20 md:px-2 md:py-1 md:text-sm md:font-normal ${
-            error ? 'border-emas focus:border-emas' : 'border-garis focus:border-aksen'
+          className={`h-12 w-24 shrink-0 rounded-lg border bg-kartu px-3 text-right text-lg font-semibold tabular-nums md:h-auto md:w-20 md:px-2 md:py-1 md:text-sm md:font-normal ${
+            error ? 'border-emas focus:border-emas' : 'border-garis-kuat focus:border-aksen'
           }`}
         />
       </div>

@@ -75,7 +75,7 @@ function MasukPage() {
     <AuthCard title="Masuk" subtitle="Masuk untuk mencatat setoran murid." hias>
       <form onSubmit={onSubmit} noValidate className="space-y-4">
         {search.sandi === 'diperbarui' && !formError && (
-          <p role="status" className="rounded-lg border-l-4 border-biru bg-info px-3 py-2 text-sm text-teks">
+          <p role="status" className="pesan bg-info">
             Kata sandi berhasil diperbarui. Silakan masuk dengan kata sandi baru.
           </p>
         )}

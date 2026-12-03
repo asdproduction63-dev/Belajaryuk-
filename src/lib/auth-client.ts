@@ -23,8 +23,8 @@ export function validateEmail(v: string): string | null {
 /** Kata sandi baru — aturan sama dengan pendaftaran (minimal PASSWORD_MIN karakter). */
 export function validateNewPassword(v: string): string | null {
   if (v === '') return 'Kata sandi baru wajib diisi.'
-  if (v.length < PASSWORD_MIN) return `Kata sandi terlalu pendek — minimal ${PASSWORD_MIN} karakter.`
-  if (v.length > 128) return 'Kata sandi terlalu panjang — maksimal 128 karakter.'
+  if (v.length < PASSWORD_MIN) return `Kata sandi terlalu pendek, minimal ${PASSWORD_MIN} karakter.`
+  if (v.length > 128) return 'Kata sandi terlalu panjang, maksimal 128 karakter.'
   return null
 }
 

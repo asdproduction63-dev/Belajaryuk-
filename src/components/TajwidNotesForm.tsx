@@ -87,7 +87,7 @@ export function TajwidNotesForm({
 
   return (
     <fieldset className="space-y-4">
-      <legend className="text-sm font-semibold text-redup">4. Catatan Bacaan &amp; Tajwid</legend>
+      <legend className="langkah"><span className="langkah-no">4.</span> Catatan Bacaan &amp; Tajwid</legend>
       <p className="-mt-2 text-xs text-redup">Semua isian di bagian ini boleh dikosongkan.</p>
 
       <TextAreaField
@@ -123,7 +123,7 @@ export function TajwidNotesForm({
       </div>
       <p className="text-xs text-redup" aria-live="polite">
         {combined === null ? (
-          'Nilai tajwid gabungan: — (isi salah satu atau kedua nilai)'
+          'Nilai tajwid gabungan: belum ada (isi salah satu atau kedua nilai)'
         ) : (
           <>
             Nilai tajwid gabungan: <span className="font-semibold text-tautan">{combined}</span>

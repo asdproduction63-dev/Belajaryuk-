@@ -58,7 +58,7 @@ function LupaSandiPage() {
   if (terkirim) {
     return (
       <AuthCard title="Periksa email Anda" subtitle="Permintaan pemulihan kata sandi sudah kami terima.">
-        <div role="status" className="rounded-lg border-l-4 border-biru bg-info px-4 py-3 text-sm text-teks">
+        <div role="status" className="pesan block bg-info">
           Bila <span className="break-all font-semibold">{terkirim}</span> terdaftar, petunjuk untuk mengatur ulang kata
           sandi sudah dikirim ke email tersebut. Tautannya berlaku 60 menit.
         </div>

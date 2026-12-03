@@ -1,5 +1,6 @@
 import { HeadContent, Scripts, createRootRoute, useRouterState } from '@tanstack/react-router'
-import { LayarMemuatAwal, LogoMemuat, useTertunda } from '#/components/TandaMemuat'
+import { useEffect, useState } from 'react'
+import { LayarMemuatAwal } from '#/components/TandaMemuat'
 import { useMemuatAwal } from '#/lib/memuat-awal'
 import { DEFAULT_THEME } from '#/lib/pengaturan-validation'
 import type { Theme } from '#/lib/pengaturan-validation'
@@ -42,26 +43,42 @@ export const Route = createRootRoute({
 })
 
 /**
- * Animasi tunggu global: logo guru kecil di pojok atas, tampil saat router memeriksa sesi
- * (beforeLoad) atau memuat data halaman berikutnya — hanya bila lebih lama dari 300 ms.
+ * Bilah progres global di tepi atas layar: muncul setiap kali router memeriksa sesi (beforeLoad)
+ * atau memuat data halaman berikutnya, termasuk saat ganti pekan/bulan di Rekap. Bilah maju
+ * cepat lalu melambat mendekati 90% selama menunggu, dan penuh lalu memudar begitu halaman siap.
+ * Lebar bilah tidak bisa menebak waktu sebenarnya, jadi ini hanya tanda "sedang memuat".
  */
 function IndikatorMemuat() {
   const sibuk = useRouterState({ select: (s) => s.status === 'pending' || s.isLoading })
   const layarPenuh = useMemuatAwal() // setelah masuk, logo besar di tengah layar yang dipakai
-  const tampil = useTertunda(sibuk && !layarPenuh)
+  const aktif = sibuk && !layarPenuh
+  const [lebar, setLebar] = useState(0) // persen
+  const [tampak, setTampak] = useState(false)
+
+  useEffect(() => {
+    if (aktif) {
+      setTampak(true)
+      setLebar(12)
+      const t = window.setInterval(() => setLebar((w) => w + (90 - w) * 0.12), 250)
+      return () => window.clearInterval(t)
+    }
+    setLebar((w) => (w === 0 ? 0 : 100))
+    const t = window.setTimeout(() => {
+      setTampak(false)
+      setLebar(0)
+    }, 350)
+    return () => window.clearTimeout(t)
+  }, [aktif])
+
   return (
-    <div
-      role="status"
-      aria-live="polite"
-      className="pointer-events-none fixed right-3 top-3 z-50 print:hidden"
-    >
-      {tampil && (
-        <span className="flex items-center gap-2 rounded-md border border-garis bg-kartu px-2.5 py-1.5 text-xs font-medium text-teks">
-          <LogoMemuat ukuran="h-5 w-5" />
-          Memuat…
-        </span>
-      )}
-    </div>
+    <>
+      <div aria-hidden="true" className={`bilah-progres print:hidden ${tampak ? 'bilah-progres-tampak' : ''}`}>
+        <div className="bilah-progres-isi" style={{ width: `${lebar}%` }} />
+      </div>
+      <div role="status" aria-live="polite" className="sr-only">
+        {aktif ? 'Memuat halaman…' : ''}
+      </div>
+    </>
   )
 }
 

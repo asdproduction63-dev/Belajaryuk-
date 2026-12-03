@@ -44,8 +44,8 @@ function FieldMessage({ id, error, hint }: { id: string; error?: string | null; 
 }
 
 const controlClass = (error?: string | null) =>
-  `mt-1 block w-full rounded-lg border px-3 py-2 text-base outline-none focus:ring-2 ${
-    error ? 'border-emas focus:ring-emas-terang' : 'border-garis-kuat focus:border-aksen focus:ring-emas-terang/60'
+  `mt-1 block w-full rounded-lg border bg-kartu px-3 py-2 text-base ${
+    error ? 'border-emas' : 'border-garis-kuat focus:border-aksen'
   }`
 
 interface FieldProps extends InputHTMLAttributes<HTMLInputElement> {
@@ -110,7 +110,7 @@ export function TextAreaField({ label, error, hint, id, requiredMark = false, ..
 export function FormError({ message }: { message: string | null }) {
   if (!message) return null
   return (
-    <p role="alert" className="rounded-lg border-l-4 border-emas bg-waspada px-3 py-2 text-sm text-teks">
+    <p role="alert" className="pesan bg-waspada">
       {message}
     </p>
   )

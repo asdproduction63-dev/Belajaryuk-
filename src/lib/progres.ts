@@ -65,7 +65,7 @@ export const STATUS_LABEL: Record<ProgressStatus, string> = {
 }
 
 export function formatSelisih(delta: number | null): string {
-  if (delta === null) return '—'
+  if (delta === null) return '–'
   return delta > 0 ? `+${delta}` : String(delta)
 }
 
