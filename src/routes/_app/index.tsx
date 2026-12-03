@@ -20,8 +20,8 @@ import type { SaveToastData } from '#/components/SaveToast'
 import type { Session, Student } from '#/lib/setoran'
 
 // ?tanggal=YYYY-MM-DD → tanggal pertemuan yang dicatat (bawaan: hari ini). Satu tanggal = satu
-// pertemuan (lihat #/server/meetings). Tanggal di masa depan dikembalikan ke hari ini; server juga
-// menolaknya saat menyimpan.
+// pertemuan (lihat #/server/meetings). Tanggal sebelum maupun sesudah hari ini boleh dipilih
+// (mis. mencatat pertemuan yang sudah dijadwalkan).
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/
 
 export const Route = createFileRoute('/_app/')({
@@ -32,7 +32,7 @@ export const Route = createFileRoute('/_app/')({
   // Data dari Neon, tersaring guru yang login (lihat loadSetoranHarian → requireSession).
   loader: async ({ deps }) => {
     const today = todayISO()
-    const date = deps.tanggal && deps.tanggal <= today ? deps.tanggal : today
+    const date = deps.tanggal ?? today
     const { students, sessions } = await loadSetoranHarian({ data: date })
     return { date, today, students, sessions }
   },
@@ -55,7 +55,7 @@ function formatDate(iso: string) {
   })
 }
 
-/** Pilih tanggal pertemuan (kalender bawaan peramban), maksimal hari ini. */
+/** Pilih tanggal pertemuan (kalender bawaan peramban), sebelum maupun sesudah hari ini. */
 function PilihTanggal({ date, today }: { date: string; today: string }) {
   const navigate = useNavigate({ from: '/' })
   const loading = useRouterState({ select: (s) => s.isLoading })
@@ -70,11 +70,10 @@ function PilihTanggal({ date, today }: { date: string; today: string }) {
           id="tanggal-pertemuan"
           type="date"
           value={date}
-          max={today}
           required
           onChange={(e) => {
             const v = e.target.value
-            if (!ISO_DATE.test(v) || v > today) return
+            if (!ISO_DATE.test(v)) return
             navigate({ search: v === today ? {} : { tanggal: v }, resetScroll: false })
           }}
           className="h-11 rounded-lg border border-garis-kuat bg-kartu px-3 text-base focus:border-aksen md:h-10"

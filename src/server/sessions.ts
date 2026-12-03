@@ -49,7 +49,6 @@ export function validateSessionInput(body: unknown, today: string): SessionInput
 
   const sessionDate = b.sessionDate ?? today
   if (!isValidDate(sessionDate)) errors.sessionDate = 'Tanggal harus berformat YYYY-MM-DD.'
-  else if (sessionDate > addDays(today, 1)) errors.sessionDate = 'Tanggal sesi tidak boleh di masa depan.'
 
   const attendance = (b.attendance ?? 'hadir') as Attendance
   if (!ATTENDANCES.includes(attendance)) errors.attendance = "Kehadiran harus 'hadir', 'izin', atau 'alpha'."
@@ -139,12 +138,6 @@ function checkScore(
     return null
   }
   return v
-}
-
-function addDays(iso: string, n: number) {
-  const d = new Date(`${iso}T00:00:00Z`)
-  d.setUTCDate(d.getUTCDate() + n)
-  return d.toISOString().slice(0, 10)
 }
 
 // ---------------------------------------------------------------------------
