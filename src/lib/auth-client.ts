@@ -1,10 +1,10 @@
 // Klien Better Auth untuk browser. Endpoint-nya di /api/auth/* (src/routes/api/auth/$.ts),
 // satu origin dengan aplikasi sehingga cookie sesi terkirim otomatis.
 import { createAuthClient } from 'better-auth/react'
-import { usernameClient } from 'better-auth/client/plugins'
+import { phoneNumberClient, usernameClient } from 'better-auth/client/plugins'
 
 export const authClient = createAuthClient({
-  plugins: [usernameClient()],
+  plugins: [usernameClient(), phoneNumberClient()],
 })
 
 // ---------------------------------------------------------------------------
@@ -19,6 +19,38 @@ export function validateEmail(v: string): string | null {
   if (v.length > 254 || !EMAIL_RE.test(v)) return 'Format email tidak valid. Contoh: nama@contoh.com'
   return null
 }
+
+// ---------------------------------------------------------------------------
+// Nomor WhatsApp
+// ---------------------------------------------------------------------------
+
+/**
+ * Ubah nomor ketikan guru ke format simpanan 628…: buang spasi/tanda hubung/titik/kurung,
+ * lalu "+62…" / "62…" / "08…" / "8…" → "628…". Hasil belum tentu valid; cek dengan validateNomorWa.
+ */
+export function normalisasiNomorWa(v: string): string {
+  const d = v.replace(/[\s.\-()]/g, '').replace(/^\+/, '')
+  if (d.startsWith('62')) return d
+  if (d.startsWith('0')) return `62${d.slice(1)}`
+  if (d.startsWith('8')) return `62${d}`
+  return d
+}
+
+export function validateNomorWa(v: string): string | null {
+  if (v.trim() === '') return 'Nomor WhatsApp wajib diisi.'
+  if (!/^628\d{7,12}$/.test(normalisasiNomorWa(v)))
+    return 'Nomor WhatsApp tidak valid. Contoh: 0812 3456 7890'
+  return null
+}
+
+/** Tampilan nomor simpanan untuk dibaca, mis. 6281234567890 → 0812-3456-7890. */
+export function tampilNomorWa(nomor: string): string {
+  const lokal = nomor.startsWith('62') ? `0${nomor.slice(2)}` : nomor
+  return lokal.replace(/^(\d{4})(\d{4})(\d+)$/, '$1-$2-$3')
+}
+
+export const validateKodeOtp = (v: string): string | null =>
+  /^\d{6}$/.test(v.trim()) ? null : 'Masukkan 6 angka kode dari WhatsApp.'
 
 /** Kata sandi baru — aturan sama dengan pendaftaran (minimal PASSWORD_MIN karakter). */
 export function validateNewPassword(v: string): string | null {
@@ -63,6 +95,17 @@ export function authErrorMessage(err: { code?: string; status?: number } | null 
       return `Kata sandi minimal ${PASSWORD_MIN} karakter.`
     case 'PASSWORD_TOO_LONG':
       return 'Kata sandi terlalu panjang.'
+    case 'INVALID_OTP':
+      return 'Kode salah. Periksa lagi pesan WhatsApp Anda.'
+    case 'OTP_EXPIRED':
+    case 'OTP_NOT_FOUND':
+      return 'Kode sudah tidak berlaku. Minta kode baru.'
+    case 'TOO_MANY_ATTEMPTS':
+      return 'Kode salah 3 kali, jadi kode itu sudah hangus. Minta kode baru.'
+    case 'PHONE_NUMBER_EXIST':
+      return 'Nomor WhatsApp ini sudah dipakai akun lain.'
+    case 'INVALID_PHONE_NUMBER':
+      return 'Nomor WhatsApp tidak valid. Contoh: 0812 3456 7890'
   }
   if (err?.status === 429) return 'Terlalu banyak percobaan. Tunggu sebentar lalu coba lagi.'
   return 'Terjadi kesalahan. Periksa koneksi lalu coba lagi.'

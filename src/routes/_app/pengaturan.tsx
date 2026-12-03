@@ -1,4 +1,4 @@
-// /pengaturan — Profil (nama tampilan + pilihan tema berupa ikon), Kelola Data & Cadangan.
+// /pengaturan — Profil (nama tampilan, nomor WhatsApp untuk pemulihan kata sandi, + pilihan tema berupa ikon), Kelola Data & Cadangan.
 // Data dari loadPengaturan (tabel settings, baris dibuat otomatis bila belum ada). Simpan lewat
 // PUT /api/settings/profile & /api/settings/theme; unduh cadangan lewat GET /api/export, lalu
 // POST /api/settings/backup mencatat "Cadangan terakhir".
@@ -21,6 +21,8 @@ import {
 } from '#/lib/pengaturan-validation'
 import type { Theme } from '#/lib/pengaturan-validation'
 import { setTemaLokal } from '#/lib/tema'
+import { TautkanWa } from '#/components/TautkanWa'
+import { tampilNomorWa } from '#/lib/auth-client'
 
 export const Route = createFileRoute('/_app/pengaturan')({
   loader: () => loadPengaturan(),
@@ -48,7 +50,12 @@ function PengaturanPage() {
     <div className="min-h-screen bg-latar text-teks">
       <PageHeader title="Pengaturan" />
       <main className="mx-auto max-w-3xl space-y-4 px-4 py-4 md:py-6">
-        <ProfilGuru displayName={data.displayName} username={data.username} theme={data.theme} />
+        <ProfilGuru
+          displayName={data.displayName}
+          username={data.username}
+          theme={data.theme}
+          phoneNumber={data.phoneNumber}
+        />
         <KelolaData lastBackupAt={data.lastBackupAt} />
       </main>
     </div>
@@ -70,7 +77,17 @@ function Bagian({ id, judul, keterangan, children }: { id: string; judul: string
 // ---------------------------------------------------------------------------
 // 1. Profil Guru
 // ---------------------------------------------------------------------------
-function ProfilGuru({ displayName, username, theme }: { displayName: string | null; username: string | null; theme: Theme }) {
+function ProfilGuru({
+  displayName,
+  username,
+  theme,
+  phoneNumber,
+}: {
+  displayName: string | null
+  username: string | null
+  theme: Theme
+  phoneNumber: string | null
+}) {
   const router = useRouter()
   const [nama, setNama] = useState(displayName ?? '')
   const [error, setError] = useState<string | null>(null)
@@ -126,6 +143,8 @@ function ProfilGuru({ displayName, username, theme }: { displayName: string | nu
         )}
       </form>
 
+      <NomorWa phoneNumber={phoneNumber} />
+
       <div className="mt-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-3 border-t border-garis pt-3">
         <p className="text-sm text-redup">
           Akun <span className="font-medium text-teks">{username ? `@${username}` : '–'}</span>
@@ -134,6 +153,60 @@ function ProfilGuru({ displayName, username, theme }: { displayName: string | nu
       </div>
     </Bagian>
 
+  )
+}
+
+// ---------------------------------------------------------------------------
+// Nomor WhatsApp (pemulihan kata sandi lewat kode WA)
+// ---------------------------------------------------------------------------
+function NomorWa({ phoneNumber }: { phoneNumber: string | null }) {
+  const router = useRouter()
+  const [buka, setBuka] = useState(false)
+  const [pesan, setPesan] = useState<Pesan>(null)
+
+  return (
+    <div className="mt-4 border-t border-garis pt-3">
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+        <p className="text-sm">
+          <span className="text-redup">WhatsApp </span>
+          {phoneNumber ? (
+            <span className="font-medium text-teks">{tampilNomorWa(phoneNumber)}</span>
+          ) : (
+            <span className="font-medium text-teks">belum ditautkan</span>
+          )}
+          <span className="block text-xs text-redup">Dipakai untuk menerima kode bila lupa kata sandi.</span>
+        </p>
+        {!buka && (
+          <button
+            type="button"
+            onClick={() => {
+              setBuka(true)
+              setPesan(null)
+            }}
+            className="rounded-lg px-3 py-2 text-sm font-semibold text-tautan ring-1 ring-garis-kuat hover:bg-permukaan"
+          >
+            {phoneNumber ? 'Ganti nomor' : 'Tautkan nomor'}
+          </button>
+        )}
+      </div>
+      {buka && (
+        <div className="mt-3 max-w-sm">
+          <TautkanWa
+            onSelesai={(nomor) => {
+              setBuka(false)
+              setPesan({ tone: 'success', text: `Nomor WhatsApp ${tampilNomorWa(nomor)} sudah tertaut.` })
+              void router.invalidate()
+            }}
+            aksiLain={{ label: 'Batal', onClick: () => setBuka(false) }}
+          />
+        </div>
+      )}
+      {pesan && (
+        <div className="mt-3">
+          <Notice tone={pesan.tone}>{pesan.text}</Notice>
+        </div>
+      )}
+    </div>
   )
 }
 

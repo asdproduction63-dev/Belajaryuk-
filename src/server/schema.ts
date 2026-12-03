@@ -27,6 +27,10 @@ export const user = pgTable('user', {
     .notNull(),
   username: text('username').unique(),
   displayUsername: text('display_username'),
+  // Nomor WhatsApp (format 628…), hanya tersimpan setelah pemiliknya memasukkan kode OTP yang
+  // dikirim ke nomor itu (plugin phoneNumber Better Auth). Dipakai untuk pemulihan kata sandi.
+  phoneNumber: text('phone_number').unique(),
+  phoneNumberVerified: boolean('phone_number_verified'),
 })
 
 export const session = pgTable(
