@@ -43,7 +43,8 @@ export const DEFAULT_MATERIAL: MaterialValue = {
 }
 
 export type MaterialResult =
-  | { ok: true; type: MaterialType; detail: string }
+  /** `ditukar`: pemberitahuan bila rentang diketik terbalik lalu diurutkan otomatis. */
+  | { ok: true; type: MaterialType; detail: string; ditukar?: string }
   | { ok: false; error: string }
 
 function parseInt0(raw: string): number | null {
@@ -65,7 +66,8 @@ export function resolveMaterial(v: MaterialValue): MaterialResult {
     if (awal < 1 || akhir > surah.ayat)
       return { ok: false, error: `Surah ${surah.name} hanya ${surah.ayat} ayat.` }
     const range = awal === akhir ? `ayat ${awal}` : `ayat ${awal}–${akhir}`
-    return { ok: true, type: 'surah', detail: `${surah.name} ${range}` }
+    const ditukar = from > to ? `Ayat ${from} ke ${to} terbalik, jadi diurutkan menjadi ayat ${awal}–${akhir}.` : undefined
+    return { ok: true, type: 'surah', detail: `${surah.name} ${range}`, ditukar }
   }
 
   if (v.type === 'jilid') {
@@ -85,5 +87,6 @@ export function resolveMaterial(v: MaterialValue): MaterialResult {
   const [awal, akhir] = from <= to ? [from, to] : [to, from]
   if (awal < 1 || akhir > MUSHAF_PAGES)
     return { ok: false, error: `Halaman mushaf harus 1–${MUSHAF_PAGES}.` }
-  return { ok: true, type: 'halaman', detail: awal === akhir ? `Hal. ${awal}` : `Hal. ${awal}–${akhir}` }
+  const ditukar = from > to ? `Halaman ${from} ke ${to} terbalik, jadi diurutkan menjadi hal. ${awal}–${akhir}.` : undefined
+  return { ok: true, type: 'halaman', detail: awal === akhir ? `Hal. ${awal}` : `Hal. ${awal}–${akhir}`, ditukar }
 }

@@ -3,6 +3,14 @@ import type { KeyboardEvent } from 'react'
 import { JILID_OPTIONS, MUSHAF_PAGES, SURAHS, resolveMaterial } from '#/lib/materi'
 import type { MaterialValue, Surah } from '#/lib/materi'
 import type { MaterialType } from '#/lib/setoran'
+import { Ikon } from '#/components/Ikon'
+
+/** Guru sudah mengetik angka di jenis materi yang aktif (dipakai agar error tampil langsung). */
+function sudahDiisi(v: MaterialValue): boolean {
+  if (v.type === 'surah') return v.ayatFrom !== '' || v.ayatTo !== ''
+  if (v.type === 'jilid') return v.jilidPage !== ''
+  return v.mushafFrom !== '' || v.mushafTo !== ''
+}
 
 const TABS: { value: MaterialType; label: string }[] = [
   { value: 'surah', label: 'Surah' },
@@ -113,13 +121,24 @@ export function MaterialPicker({ value, onChange, showErrors }: MaterialPickerPr
       )}
 
       {result.ok ? (
-        <p className="text-xs text-redup">
-          Tercatat sebagai: <span className="font-medium text-tautan">{result.detail}</span>
-        </p>
+        <>
+          {result.ditukar && (
+            <p role="status" className="pesan bg-sorot">
+              <Ikon nama="peringatan" className="mt-px h-4 w-4 shrink-0" />
+              <span>{result.ditukar}</span>
+            </p>
+          )}
+          <p className="text-xs text-redup">
+            Tercatat sebagai: <span className="font-medium text-tautan">{result.detail}</span>
+          </p>
+        </>
       ) : (
-        showErrors && (
-          <p role="alert" className="text-xs text-teks">
-            {result.error}
+        // Kesalahan isian (mis. ayat melebihi jumlah ayat surah) langsung diberitahukan begitu guru
+        // mulai mengetik, tidak menunggu tombol Simpan.
+        (showErrors || sudahDiisi(value)) && (
+          <p role="alert" className="pesan bg-waspada">
+            <Ikon nama="peringatan" className="mt-px h-4 w-4 shrink-0" />
+            <span>{result.error}</span>
           </p>
         )
       )}
