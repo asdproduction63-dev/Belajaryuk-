@@ -60,10 +60,11 @@ export function resolveMaterial(v: MaterialValue): MaterialResult {
     const to = v.ayatTo.trim() === '' ? from : parseInt0(v.ayatTo)
     if (from === null) return { ok: false, error: 'Isi ayat awal.' }
     if (to === null) return { ok: false, error: 'Ayat akhir harus berupa angka.' }
-    if (from < 1 || to > surah.ayat)
+    // Urutan terbalik (mis. ayat 3 ke 2) dibaca sebagai rentang yang sama: ayat 2–3.
+    const [awal, akhir] = from <= to ? [from, to] : [to, from]
+    if (awal < 1 || akhir > surah.ayat)
       return { ok: false, error: `Surah ${surah.name} hanya ${surah.ayat} ayat.` }
-    if (to < from) return { ok: false, error: 'Ayat akhir tidak boleh lebih kecil dari ayat awal.' }
-    const range = from === to ? `ayat ${from}` : `ayat ${from}–${to}`
+    const range = awal === akhir ? `ayat ${awal}` : `ayat ${awal}–${akhir}`
     return { ok: true, type: 'surah', detail: `${surah.name} ${range}` }
   }
 
@@ -80,8 +81,9 @@ export function resolveMaterial(v: MaterialValue): MaterialResult {
   const to = v.mushafTo.trim() === '' ? from : parseInt0(v.mushafTo)
   if (from === null) return { ok: false, error: 'Isi halaman mushaf.' }
   if (to === null) return { ok: false, error: 'Halaman akhir harus berupa angka.' }
-  if (from < 1 || to > MUSHAF_PAGES)
+  // Urutan terbalik dibaca sebagai rentang yang sama, seperti ayat.
+  const [awal, akhir] = from <= to ? [from, to] : [to, from]
+  if (awal < 1 || akhir > MUSHAF_PAGES)
     return { ok: false, error: `Halaman mushaf harus 1–${MUSHAF_PAGES}.` }
-  if (to < from) return { ok: false, error: 'Halaman akhir tidak boleh lebih kecil dari halaman awal.' }
-  return { ok: true, type: 'halaman', detail: from === to ? `Hal. ${from}` : `Hal. ${from}–${to}` }
+  return { ok: true, type: 'halaman', detail: awal === akhir ? `Hal. ${awal}` : `Hal. ${awal}–${akhir}` }
 }
