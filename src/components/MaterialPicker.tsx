@@ -15,7 +15,7 @@ interface MaterialPickerProps {
 }
 
 const inputCls =
-  'w-full rounded-lg border border-garis px-3 py-2 text-sm outline-none focus:border-aksen'
+  'w-full rounded-lg border border-garis-kuat bg-kartu px-3 py-2 text-sm focus:border-aksen'
 
 /** Pemilih materi hari ini: surah + rentang ayat, jilid Iqro + halaman, atau halaman mushaf. */
 export function MaterialPicker({ value, onChange, showErrors }: MaterialPickerProps) {
@@ -25,7 +25,7 @@ export function MaterialPicker({ value, onChange, showErrors }: MaterialPickerPr
 
   return (
     <div className="space-y-3">
-      <h2 className="text-sm font-semibold text-redup">3. Pilih Materi</h2>
+      <h2 className="langkah"><span className="langkah-no">3.</span> Pilih Materi</h2>
 
       <div role="tablist" aria-label="Jenis materi" className="flex w-full rounded-lg bg-permukaan p-1 sm:inline-flex sm:w-auto">
         {TABS.map((t) => (
@@ -36,7 +36,7 @@ export function MaterialPicker({ value, onChange, showErrors }: MaterialPickerPr
             aria-selected={value.type === t.value}
             onClick={() => set({ type: t.value })}
             className={`flex-1 rounded-md px-4 py-1.5 text-sm font-medium transition sm:flex-none ${
-              value.type === t.value ? 'bg-kartu text-tautan' : 'text-redup'
+              value.type === t.value ? 'bg-kartu font-semibold text-teks ring-1 ring-garis-kuat' : 'text-redup hover:text-teks'
             }`}
           >
             {t.label}

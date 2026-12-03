@@ -2,7 +2,7 @@
 // (alamat tujuan disimpan di ?redirect= supaya setelah masuk kembali ke halaman semula).
 //
 // Navigasi (hanya tampilan; rute tidak berubah):
-// - Layar ≥ 768px (md): sidebar tetap di kiri — logo, menu berikon, penanda aktif emas tua, tombol
+// - Layar ≥ 768px (md): sidebar navy ("punggung buku") di kiri: logo, menu berikon, penanda aktif emas, tombol
 //   ciutkan (ikon saja; pilihan disimpan di perangkat, lihat #/lib/sidebar).
 // - Layar < 768px: bilah menu di bawah (Setoran, Murid, Rekap, Pengaturan) + bilah atas tipis
 //   berisi logo & tombol Keluar. Perpindahan murni lewat CSS breakpoint, jadi ikut lebar layar
@@ -12,6 +12,7 @@ import { useLayoutEffect, useRef, useState } from 'react'
 import { Ikon } from '#/components/Ikon'
 import type { NamaIkon } from '#/components/Ikon'
 import { Logo } from '#/components/Logo'
+import { LatarSidebar } from '#/components/LatarSidebar'
 import { authClient } from '#/lib/auth-client'
 import { getCurrentTeacher } from '#/lib/session'
 import { useSidebarCiut } from '#/lib/sidebar'
@@ -33,12 +34,12 @@ const MENU: { to: Tujuan; label: string; ikon: NamaIkon }[] = [
   { to: '/', label: 'Catat Setoran', ikon: 'catat' },
   { to: '/murid', label: 'Data Murid', ikon: 'murid' },
   { to: '/progres', label: 'Progres Murid', ikon: 'progres' },
-  { to: '/rekap', label: 'Rekap Mingguan', ikon: 'mingguan' },
+  { to: '/rekap', label: 'Rekap Pertemuan', ikon: 'mingguan' },
   { to: '/rekap-bulanan', label: 'Rekap Bulanan', ikon: 'bulanan' },
   { to: '/pengaturan', label: 'Pengaturan', ikon: 'pengaturan' },
 ]
 
-/** Bilah bawah ponsel: empat menu. "Rekap" mencakup rekap mingguan, bulanan, dan progres. */
+/** Bilah bawah ponsel: empat menu. "Rekap" mencakup rekap pertemuan, bulanan, dan progres. */
 const MENU_PONSEL: { to: Tujuan; label: string; ikon: NamaIkon; aktif: (p: string) => boolean }[] = [
   { to: '/', label: 'Setoran', ikon: 'catat', aktif: (p) => p === '/' },
   { to: '/murid', label: 'Murid', ikon: 'murid', aktif: (p) => p.startsWith('/murid') },
@@ -48,7 +49,7 @@ const MENU_PONSEL: { to: Tujuan; label: string; ikon: NamaIkon; aktif: (p: strin
 
 /** Pindah antar-rekap di ponsel (di desktop ketiganya ada di sidebar). */
 const SUB_REKAP: { to: Tujuan; label: string }[] = [
-  { to: '/rekap', label: 'Mingguan' },
+  { to: '/rekap', label: 'Pertemuan' },
   { to: '/rekap-bulanan', label: 'Bulanan' },
   { to: '/progres', label: 'Progres' },
 ]
@@ -104,11 +105,12 @@ function AppLayout() {
   return (
     <>
       {/* ── Sidebar desktop ─────────────────────────────────────────────── */}
-      <aside className="sidebar fixed inset-y-0 left-0 z-30 hidden w-[var(--lebar-sidebar)] flex-col border-r border-garis bg-kartu md:flex print:hidden">
-        <div className="flex h-16 shrink-0 items-center border-b border-garis px-4">
-          <Link to="/" aria-label="Belajar Yuk!! — ke Catat Setoran" className="flex min-w-0 items-center">
+      <aside className="sidebar fixed inset-y-0 left-0 z-30 hidden w-[var(--lebar-sidebar)] flex-col isolate overflow-hidden bg-punggung text-punggung-teks md:flex print:hidden">
+        <LatarSidebar />
+        <div className="relative flex h-16 shrink-0 items-center border-b border-punggung-garis px-4">
+          <Link to="/" aria-label="Belajar Yuk!!, ke halaman Catat Setoran" className="flex min-w-0 items-center">
             <span className="hanya-lebar">
-              <Logo varian="ringkas" className="h-9" />
+              <Logo varian="ringkas" latar="gelap" className="h-9" />
             </span>
             <img
               src="/brand/ikon-192.png"
@@ -120,7 +122,7 @@ function AppLayout() {
           </Link>
         </div>
 
-        <nav aria-label="Menu utama" className="flex-1 overflow-y-auto px-3 py-4">
+        <nav aria-label="Menu utama" className="relative flex-1 overflow-y-auto px-3 py-4">
           <ul className="space-y-1">
             {MENU.map((m) => (
               <li key={m.to}>
@@ -130,13 +132,13 @@ function AppLayout() {
                   aria-label={m.label}
                   title={m.label}
                   className="item-sidebar relative flex items-center gap-3 rounded-md px-3 py-2.5 text-sm"
-                  activeProps={{ className: 'bg-permukaan font-semibold text-teks', 'aria-current': 'page' }}
-                  inactiveProps={{ className: 'font-medium text-redup hover:bg-permukaan hover:text-teks' }}
+                  activeProps={{ className: 'bg-punggung-aktif font-semibold text-punggung-teks', 'aria-current': 'page' }}
+                  inactiveProps={{ className: 'font-medium text-punggung-redup hover:bg-punggung-aktif hover:text-punggung-teks' }}
                 >
                   {({ isActive }) => (
                     <>
-                      {isActive && <span aria-hidden="true" className="absolute inset-y-1.5 left-0 w-1 rounded-r bg-emas" />}
-                      <Ikon nama={m.ikon} className={`h-5 w-5 ${isActive ? 'text-emas' : ''}`} />
+                      {isActive && <span aria-hidden="true" className="absolute inset-y-1.5 left-0 w-1 rounded-r bg-emas-terang" />}
+                      <Ikon nama={m.ikon} className={`h-5 w-5 ${isActive ? 'text-emas-terang' : ''}`} />
                       <span className="hanya-lebar truncate">{m.label}</span>
                     </>
                   )}
@@ -146,9 +148,9 @@ function AppLayout() {
           </ul>
         </nav>
 
-        <div className="shrink-0 space-y-1 border-t border-garis px-3 py-3">
-          <p className="hanya-lebar truncate px-3 pb-1 text-xs text-redup" title={nama}>
-            <span className="block truncate font-semibold text-teks">{nama}</span>
+        <div className="relative shrink-0 space-y-1 border-t border-punggung-garis px-3 py-3">
+          <p className="hanya-lebar truncate px-3 pb-1 text-xs text-punggung-redup" title={nama}>
+            <span className="block truncate text-sm font-semibold text-punggung-teks">{nama}</span>
             {teacher.username && <span>@{teacher.username}</span>}
           </p>
           <button
@@ -157,7 +159,7 @@ function AppLayout() {
             disabled={leaving}
             title="Keluar"
             aria-label="Keluar"
-            className="flex w-full items-center gap-3 rounded-md px-3 py-2.5 text-sm font-medium text-redup hover:bg-permukaan hover:text-teks disabled:opacity-60"
+            className="flex w-full items-center gap-3 rounded-md px-3 py-2.5 text-sm font-medium text-punggung-redup hover:bg-punggung-aktif hover:text-punggung-teks disabled:opacity-60"
           >
             <Ikon nama="keluar" />
             <span className="hanya-lebar">{leaving ? 'Keluar…' : 'Keluar'}</span>
@@ -168,7 +170,7 @@ function AppLayout() {
             aria-pressed={ciut}
             aria-label={ciut ? 'Lebarkan menu samping' : 'Ciutkan menu samping'}
             title={ciut ? 'Lebarkan menu' : 'Ciutkan menu'}
-            className="flex w-full items-center gap-3 rounded-md px-3 py-2.5 text-sm font-medium text-redup hover:bg-permukaan hover:text-teks"
+            className="flex w-full items-center gap-3 rounded-md px-3 py-2.5 text-sm font-medium text-punggung-redup hover:bg-punggung-aktif hover:text-punggung-teks"
           >
             <Ikon nama={ciut ? 'lebarkan' : 'ciutkan'} />
             <span className="hanya-lebar">Ciutkan menu</span>
@@ -177,17 +179,17 @@ function AppLayout() {
       </aside>
 
       {/* ── Bilah atas ponsel: logo + keluar ───────────────────────────── */}
-      <header className="flex items-center justify-between gap-3 border-b border-garis bg-kartu px-4 py-2 md:hidden print:hidden">
-        <Link to="/" aria-label="Belajar Yuk!! — ke Catat Setoran" className="shrink-0">
-          <Logo varian="ringkas" className="h-7" />
+      <header className="flex items-center justify-between gap-3 bg-punggung px-4 py-2.5 text-punggung-teks md:hidden print:hidden">
+        <Link to="/" aria-label="Belajar Yuk!!, ke halaman Catat Setoran" className="shrink-0">
+          <Logo varian="ringkas" latar="gelap" className="h-7" />
         </Link>
         <div className="flex min-w-0 items-center gap-2">
-          <span className="truncate text-xs text-redup">{nama}</span>
+          <span className="truncate text-xs text-punggung-redup">{nama}</span>
           <button
             type="button"
             onClick={keluar}
             disabled={leaving}
-            className="flex shrink-0 items-center gap-1 rounded-md border border-garis-kuat px-2 py-1 text-xs font-medium text-teks hover:bg-permukaan disabled:opacity-60"
+            className="flex shrink-0 min-h-11 items-center gap-1 rounded-md border border-punggung-garis px-2.5 py-1.5 text-xs font-medium text-punggung-teks hover:bg-punggung-aktif disabled:opacity-60"
           >
             <Ikon nama="keluar" className="h-4 w-4" />
             {leaving ? 'Keluar…' : 'Keluar'}

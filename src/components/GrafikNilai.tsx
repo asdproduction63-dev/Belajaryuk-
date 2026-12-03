@@ -1,5 +1,5 @@
 // Grafik garis nilai bacaan, hafalan, dan tajwid — SVG langsung, tanpa pustaka.
-// - GrafikTigaNilai: inti grafik (dipakai Progres Murid & Rekap Mingguan).
+// - GrafikTigaNilai: inti grafik (dipakai Progres Murid, Rekap Pertemuan & Rekap Bulanan).
 // - GrafikNilai: perjalanan nilai per sesi di halaman progres (terlama → terbaru).
 // Nilai null TIDAK pernah digambar sebagai 0: titiknya dilewati. Lebar mengikuti wadah
 // (ResizeObserver), jadi pas di ponsel maupun desktop.
@@ -196,7 +196,7 @@ export function GrafikNilai({
       points={sessions.map((s) => ({
         key: s.id,
         label: tglPendek(s.sessionDate),
-        keterangan: `${formatTanggalSesi(s.sessionDate, 'short')} — ${ringkasNilai(s)}`,
+        keterangan: `${formatTanggalSesi(s.sessionDate, 'short')}: ${ringkasNilai(s)}`,
         reading: s.reading,
         memorization: s.memorization,
         tajwid: s.tajwid,

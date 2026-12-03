@@ -2,6 +2,7 @@
 // Pemilik tidak bisa diubah: server hanya menerima name, level, target, phone, notes
 // dan mencari murid dengan penyaring guru dari sesi.
 import { Link, createFileRoute, useNavigate, useRouter } from '@tanstack/react-router'
+import { KerangkaHalaman } from '#/components/KerangkaHalaman'
 import { Ikon } from '#/components/Ikon'
 import { PageHeader } from '#/components/PageHeader'
 import { SECONDARY_BUTTON, StudentForm, studentToForm } from '#/components/StudentForm'
@@ -20,6 +21,7 @@ export const Route = createFileRoute('/_app/murid/$id/ubah')({
       </Link>
     </div>
   ),
+  pendingComponent: () => <KerangkaHalaman judul="Ubah Profil" varian="form" />,
   component: UbahMuridPage,
 })
 

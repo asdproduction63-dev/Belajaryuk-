@@ -1,15 +1,16 @@
-// /rekap-bulanan — Rekap Bulanan satu murid aktif: ringkasan sebulan + tren pekanan.
+// /rekap-bulanan — Rekap Bulanan satu murid aktif, berbasis pertemuan: ringkasan pertemuan di bulan
+// itu + daftar & grafik pertemuannya (nomor pertemuan berlanjut sejak setoran pertama murid).
 // ?murid=<id> & ?bulan=<YYYY-MM> (default: murid pertama, bulan berjalan).
 // Mengganti murid/bulan hanya memuat ulang data rekap (navigasi klien), bukan seluruh halaman.
 import { Link, createFileRoute, useNavigate, useRouterState } from '@tanstack/react-router'
+import { KerangkaHalaman } from '#/components/KerangkaHalaman'
 import { monthRange, shiftMonth } from '#/server/month'
 import { Ikon } from '#/components/Ikon'
-import { GrafikTigaNilai, KeteranganWarna, SERI_NILAI } from '#/components/GrafikNilai'
 import { Notice, PageHeader } from '#/components/PageHeader'
-import { formatRataRata } from '#/lib/rekap'
+import { DaftarPertemuan, GrafikPertemuan, RingkasanNilai } from '#/components/Pertemuan'
+import { loadRekapBulananPertemuan } from '#/lib/pertemuan'
+import type { RekapPertemuanBulanan } from '#/lib/pertemuan'
 import type { MuridPilihan } from '#/lib/rekap'
-import { formatSelisihNilai, loadRekapBulanan } from '#/lib/rekap-bulanan'
-import type { RingkasanBulanan, TrenPekan, TrenPekanan } from '#/lib/rekap-bulanan'
 
 interface Search {
   murid?: string
@@ -22,19 +23,20 @@ export const Route = createFileRoute('/_app/rekap-bulanan')({
     ...(typeof s.bulan === 'string' && /^\d{4}-\d{2}$/.test(s.bulan) ? { bulan: s.bulan } : {}),
   }),
   loaderDeps: ({ search }) => ({ murid: search.murid, bulan: search.bulan }),
-  loader: ({ deps }) => loadRekapBulanan({ data: deps }),
+  loader: ({ deps }) => loadRekapBulananPertemuan({ data: deps }),
   head: () => ({ meta: [{ title: 'Rekap Bulanan' }] }),
+  pendingComponent: () => <KerangkaHalaman judul="Rekap Bulanan" varian="rekap" />,
   component: RekapBulananPage,
 })
 
 function RekapBulananPage() {
-  const { students, summary, trend, notice } = Route.useLoaderData()
+  const { students, recap, notice } = Route.useLoaderData()
 
   return (
     <div className="min-h-screen bg-latar text-teks">
       <PageHeader title="Rekap Bulanan" />
       <main className="mx-auto max-w-5xl space-y-4 px-4 py-4 md:py-6">
-        {students.length === 0 || !summary || !trend ? (
+        {students.length === 0 || !recap ? (
           <section className="rounded-lg border border-dashed border-garis bg-kartu px-6 py-12 text-center">
             <p className="text-lg font-semibold">Belum ada murid aktif</p>
             <p className="mx-auto mt-1 max-w-sm text-sm text-redup">
@@ -50,8 +52,8 @@ function RekapBulananPage() {
         ) : (
           <>
             {notice && <Notice tone="error">{notice}</Notice>}
-            <Pilihan students={students} summary={summary} />
-            <Isi summary={summary} trend={trend} />
+            <Pilihan students={students} summary={recap} />
+            <Isi recap={recap} />
           </>
         )}
       </main>
@@ -60,7 +62,7 @@ function RekapBulananPage() {
 }
 
 /** Pemilih murid aktif + navigasi bulan sebelumnya / berikutnya. */
-function Pilihan({ students, summary }: { students: MuridPilihan[]; summary: RingkasanBulanan }) {
+function Pilihan({ students, summary }: { students: MuridPilihan[]; summary: RekapPertemuanBulanan }) {
   const navigate = useNavigate({ from: '/rekap-bulanan' })
   const loading = useRouterState({ select: (s) => s.isLoading })
   const { month, previousMonth, nextMonth } = summary
@@ -76,12 +78,12 @@ function Pilihan({ students, summary }: { students: MuridPilihan[]; summary: Rin
         <select
           value={summary.student.id}
           onChange={(e) => ke((s) => ({ ...s, murid: e.target.value }))}
-          className="h-12 w-full min-w-0 max-w-full truncate rounded-lg border border-garis-kuat bg-kartu px-3 text-base outline-none focus:border-aksen focus:ring-2 focus:ring-emas-terang/60"
+          className="h-12 w-full min-w-0 max-w-full truncate rounded-lg border border-garis-kuat bg-kartu px-3 text-base focus:border-aksen"
         >
           {students.map((s) => (
             <option key={s.id} value={s.id}>
               {s.name}
-              {s.level ? ` — ${s.level}` : ''}
+              {s.level ? ` · ${s.level}` : ''}
             </option>
           ))}
         </select>
@@ -93,7 +95,7 @@ function Pilihan({ students, summary }: { students: MuridPilihan[]; summary: Rin
         <select
           value={month.month}
           onChange={(e) => ke((s) => ({ ...s, bulan: e.target.value }))}
-          className="h-12 w-full min-w-0 max-w-full truncate rounded-lg border border-garis-kuat bg-kartu px-3 text-base outline-none focus:border-aksen focus:ring-2 focus:ring-emas-terang/60"
+          className="h-12 w-full min-w-0 max-w-full truncate rounded-lg border border-garis-kuat bg-kartu px-3 text-base focus:border-aksen"
         >
           {opsiBulan(month.month).map((o) => (
             <option key={o.value} value={o.value}>
@@ -146,18 +148,19 @@ function Pilihan({ students, summary }: { students: MuridPilihan[]; summary: Rin
   )
 }
 
-function Isi({ summary, trend }: { summary: RingkasanBulanan; trend: TrenPekanan }) {
+function Isi({ recap }: { recap: RekapPertemuanBulanan }) {
   const loading = useRouterState({ select: (s) => s.isLoading })
-  const { student, month, averages, counts, hasData } = summary
+  const { student, month, hasData, meetings } = recap
 
   return (
     <div className={`space-y-4 transition-opacity ${loading ? 'opacity-60' : ''}`} aria-busy={loading}>
       <section className="rounded-lg border border-garis bg-kartu p-4 md:p-6">
         <div className="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between">
           <div className="min-w-0">
-            <h2 className="truncate text-lg font-bold">{student.name}</h2>
+            <h2 className="truncate font-serif text-xl font-semibold md:text-2xl">{student.name}</h2>
             <p className="text-sm text-redup">
               {student.level || 'Level belum diisi'} · {month.label}
+              {hasData && ` · Pertemuan ${meetings[0].number}${meetings.length > 1 ? `–${meetings[meetings.length - 1].number}` : ''}`}
             </p>
           </div>
           <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-4 sm:gap-y-2">
@@ -177,176 +180,36 @@ function Isi({ summary, trend }: { summary: RingkasanBulanan; trend: TrenPekanan
 
         {!hasData ? (
           <p className="mt-4 rounded-md bg-permukaan px-4 py-6 text-center text-sm text-redup">
-            <span className="block font-semibold">Belum ada setoran pada {month.label}.</span>
-            Ringkasan dan tren pekanan akan muncul setelah ada setoran {student.name} di bulan ini.
+            <span className="block font-semibold">Belum ada pertemuan pada {month.label}.</span>
+            Ringkasan dan daftar pertemuan akan muncul setelah ada setoran {student.name} di bulan ini.
           </p>
         ) : (
-          <>
-            <h3 className="mt-4 text-sm font-semibold text-redup">Nilai rata-rata sebulan</h3>
-            <dl className="mt-2 grid grid-cols-1 divide-y divide-garis sm:grid-cols-3 sm:gap-2 sm:divide-y-0 md:gap-3">
-              {SERI_NILAI.map((seri) => {
-                const v = averages[seri.key]
-                return (
-                  <div
-                    key={seri.key}
-                    className="flex flex-wrap items-baseline justify-between gap-x-3 border-l-4 py-2.5 pl-3 sm:block sm:rounded-md sm:bg-permukaan sm:px-3"
-                    style={{ borderColor: seri.color }}
-                  >
-                    <dt className="text-sm text-redup sm:text-xs">{seri.label}</dt>
-                    <dd className="text-right text-2xl font-bold tabular-nums sm:text-left md:text-3xl">
-                      {v === null ? <span className="text-redup">—</span> : formatRataRata(v)}
-                    </dd>
-                    {v === null && <dd className="w-full text-right text-xs leading-tight text-redup sm:text-left sm:text-[11px]">belum ada nilai</dd>}
-                  </div>
-                )
-              })}
-            </dl>
-
-            <h3 className="mt-4 text-sm font-semibold text-redup">Kehadiran</h3>
-            <dl className="mt-2 grid grid-cols-1 divide-y divide-garis sm:grid-cols-4 sm:gap-2 sm:divide-y-0 md:gap-3">
-              <Hitung label="Jumlah setoran" value={counts.sessions} latar="sm:bg-permukaan" penanda="border-garis-kuat" />
-              <Hitung label="Hadir" value={counts.hadir} latar="sm:bg-info" penanda="border-biru-muda" />
-              <Hitung label="Izin" value={counts.izin} latar="sm:bg-sorot" penanda="border-emas-terang" />
-              <Hitung label="Alpha" value={counts.alpha} latar="sm:bg-waspada" penanda="border-teks" />
-            </dl>
-          </>
+          <RingkasanNilai ringkasan={recap} judulRataRata="Nilai rata-rata pertemuan bulan ini" />
         )}
       </section>
 
-      {hasData && <Tren trend={trend} />}
+      {hasData && (
+        <section aria-labelledby="pertemuan-bulan-title" className="rounded-lg border border-garis bg-kartu p-4 md:p-6">
+          <h2 id="pertemuan-bulan-title" className="judul-bagian">
+            Pertemuan bulan ini
+          </h2>
+          <p className="text-xs text-redup">
+            Terbaru di atas. Angka kecil di samping nilai adalah selisih dari pertemuan bernilai sebelumnya.
+          </p>
+          <GrafikPertemuan
+            meetings={meetings}
+            judul={`Grafik nilai per pertemuan ${student.name}, ${month.label}`}
+            kosong="Grafik muncul bila minimal dua pertemuan di bulan ini punya nilai."
+          />
+          <DaftarPertemuan meetings={meetings} awal={31} />
+        </section>
+      )}
 
       <p className="px-1 text-xs text-redup">
-        Rata-rata hanya menghitung sesi yang punya nilai; sesi alpha tidak ikut dirata-rata, tetapi tetap dihitung di
-        jumlah alpha. Pekan dihitung Senin–Minggu (WIB); untuk pekan yang melintasi pergantian bulan, hanya setoran
-        bertanggal di bulan ini yang dihitung.
+        Satu tanggal dihitung satu pertemuan; bila ada beberapa setoran di tanggal yang sama, nilainya dirata-rata.
+        Nomor pertemuan berlanjut sejak setoran pertama murid. Pertemuan alpha tidak ikut rata-rata nilai, tetapi
+        tetap dihitung di jumlah alpha.
       </p>
-    </div>
-  )
-}
-
-function Tren({ trend }: { trend: TrenPekanan }) {
-  const { weeks, student, month } = trend
-  const bernilai = weeks.filter((w) => !w.noData)
-
-  return (
-    <section aria-labelledby="tren-title" className="rounded-lg border border-garis bg-kartu p-4 md:p-6">
-      <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
-        <div>
-          <h2 id="tren-title" className="border-l-4 border-aksen pl-2 font-semibold">
-            Tren pekanan
-          </h2>
-          <p className="text-xs text-redup">Rata-rata nilai tiap pekan. Pekan tanpa setoran tidak ditampilkan.</p>
-        </div>
-        {bernilai.length >= 2 && <KeteranganWarna sessions={weeks.map((w) => w.averages)} />}
-      </div>
-
-      {bernilai.length >= 2 ? (
-        <div className="mt-3">
-          <GrafikTigaNilai
-            posisi="tengah"
-            putusDiCelah
-            judul={`Grafik tren rata-rata nilai per pekan ${student.name}, ${month.label}`}
-            ringkasan={weeks.map((w) => `Pekan ${w.number} (${w.inMonthLabel}): ${ringkasPekan(w)}`).join('. ') + '.'}
-            points={weeks.map((w) => ({
-              key: w.start,
-              label: `Pekan ${w.number}`,
-              labelPendek: `P${w.number}`,
-              keterangan: `Pekan ${w.number}, ${w.inMonthLabel} — ${ringkasPekan(w)}`,
-              reading: w.averages.reading,
-              memorization: w.averages.memorization,
-              tajwid: w.averages.tajwid,
-            }))}
-          />
-        </div>
-      ) : (
-        <p className="mt-3 rounded-md bg-permukaan px-4 py-4 text-center text-sm text-redup">
-          Grafik tren muncul bila minimal dua pekan di bulan ini punya nilai.
-        </p>
-      )}
-
-      <ol className="mt-4 space-y-2">
-        {weeks.map((w) => (
-          <ItemPekan key={w.start} w={w} />
-        ))}
-      </ol>
-    </section>
-  )
-}
-
-function ItemPekan({ w }: { w: TrenPekan }) {
-  return (
-    <li className="rounded-md border border-garis bg-permukaan p-3">
-      <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-        <p className="font-semibold">
-          Pekan {w.number} <span className="font-normal text-redup">· {w.inMonthLabel}</span>
-        </p>
-        <p className="text-xs text-redup">
-          {w.sessions} setoran{w.alpha > 0 && ` (${w.alpha} alpha)`}
-        </p>
-      </div>
-      {w.partial && <p className="text-[11px] text-redup">Pekan {w.label}; hanya tanggal di bulan ini yang dihitung.</p>}
-
-      {w.noData ? (
-        <p className="mt-2 inline-flex rounded bg-garis px-2.5 py-0.5 text-xs font-medium text-redup">
-          Tanpa data nilai — setoran pekan ini hanya izin/alpha atau belum dinilai
-        </p>
-      ) : (
-        <>
-          <dl className="mt-2 grid grid-cols-3 gap-2">
-            {SERI_NILAI.map((seri) => {
-              const v = w.averages[seri.key]
-              const d = w.delta?.[seri.key] ?? null
-              return (
-                <div key={seri.key} className="min-w-0">
-                  <dt className="inline-block border-b-2 text-xs font-medium text-teks" style={{ borderColor: seri.color }}>
-                    {seri.label}
-                  </dt>
-                  <dd className="flex flex-wrap items-baseline gap-x-1.5">
-                    <span className="text-lg font-bold tabular-nums">
-                      {v === null ? <span className="text-redup">—</span> : formatRataRata(v)}
-                    </span>
-                    {d !== null && <PenandaArah selisih={d} />}
-                  </dd>
-                </div>
-              )
-            })}
-          </dl>
-          <p className="mt-1 text-[11px] text-redup">
-            {w.comparedTo ? `Dibanding pekan ${w.comparedTo.label}` : 'Pekan bernilai pertama bulan ini — belum ada pembanding'}
-          </p>
-        </>
-      )}
-    </li>
-  )
-}
-
-/** Ikon naik / turun / tetap + selisih, dengan teks untuk pembaca layar. */
-function PenandaArah({ selisih }: { selisih: number }) {
-  const [ikon, kata, warna] =
-    selisih > 0
-      ? (['naik', 'naik', 'text-teks'] as const)
-      : selisih < 0
-        ? (['turun', 'turun', 'text-teks'] as const)
-        : (['tetap', 'tetap', 'text-redup'] as const)
-  return (
-    <span className={`text-xs font-semibold tabular-nums ${warna}`} title={`${kata} ${formatSelisihNilai(selisih)}`}>
-      <span aria-hidden="true" className="inline-flex items-center gap-0.5">
-        <Ikon nama={ikon} className={`h-3.5 w-3.5 ${selisih > 0 ? 'text-emas' : ''}`} /> {selisih === 0 ? '0' : formatSelisihNilai(selisih)}
-      </span>
-      <span className="sr-only">
-        {kata}
-        {selisih !== 0 && ` ${formatRataRata(Math.abs(selisih))}`}
-      </span>
-    </span>
-  )
-}
-
-/** Kotak jumlah: di ponsel baris bergaris tipis dengan penanda warna di kiri; di layar lebar kotak berwarna. */
-function Hitung({ label, value, latar, penanda }: { label: string; value: number; latar: string; penanda: string }) {
-  return (
-    <div className={`flex items-baseline justify-between gap-3 border-l-4 py-2.5 pl-3 text-teks sm:block sm:rounded-md sm:border-l-0 sm:px-3 ${penanda} ${latar}`}>
-      <dt className="text-sm sm:text-xs">{label}</dt>
-      <dd className="text-xl font-bold tabular-nums">{value}</dd>
     </div>
   )
 }
@@ -368,11 +231,4 @@ function opsiBulan(terpilih: string): { value: string; label: string }[] {
     hasil.push({ value: m, label: label(m) })
   }
   return hasil
-}
-
-function ringkasPekan(w: TrenPekan): string {
-  if (w.noData) return 'tanpa data nilai'
-  return SERI_NILAI.map((s) => `${s.label} ${w.averages[s.key] === null ? 'belum diisi' : formatRataRata(w.averages[s.key]!)}`).join(
-    ', ',
-  )
 }

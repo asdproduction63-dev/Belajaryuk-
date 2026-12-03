@@ -14,6 +14,8 @@ export interface PengaturanGuru {
   lastBackupAt: string | null
   /** Username akun (hanya ditampilkan, tidak bisa diubah di sini). */
   username: string | null
+  /** Nomor WhatsApp terverifikasi (628…) untuk pemulihan kata sandi; null = belum ditautkan. */
+  phoneNumber: string | null
 }
 
 export const loadPengaturan = createServerFn({ method: 'GET' }).handler(async (): Promise<PengaturanGuru> => {

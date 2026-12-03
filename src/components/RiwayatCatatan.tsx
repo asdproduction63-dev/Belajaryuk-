@@ -28,7 +28,7 @@ export function RiwayatCatatan({ studentId, initial }: { studentId: string; init
   return (
     <section aria-labelledby="riwayat-title" className="rounded-lg border border-garis bg-kartu">
       <div className="border-b border-garis px-4 py-3">
-        <h2 id="riwayat-title" className="border-l-4 border-aksen pl-2 font-semibold">
+        <h2 id="riwayat-title" className="judul-bagian">
           Riwayat Catatan
         </h2>
         <p className="text-xs text-redup">Dari sesi terbaru ke terlama. Ketuk satu sesi untuk melihat detailnya.</p>
@@ -103,11 +103,11 @@ function RiwayatRow({ studentId, session: s }: { studentId: string; session: Ses
       {s.materialDetail && <p className="truncate text-sm text-redup">{s.materialDetail}</p>}
       <p className="mt-1 line-clamp-2 text-sm">
         <span className="text-redup">Kesalahan bacaan: </span>
-        {s.readingNotes ?? <span className="text-redup">—</span>}
+        {s.readingNotes ?? <span className="text-redup">–</span>}
       </p>
       <p className="line-clamp-2 text-sm">
         <span className="text-redup">PR: </span>
-        {s.homework ?? <span className="text-redup">—</span>}
+        {s.homework ?? <span className="text-redup">–</span>}
       </p>
     </Link>
   )
@@ -120,7 +120,7 @@ function Badge({ label, value }: { label: string; value: number | null }) {
         value === null ? 'bg-permukaan text-redup' : 'bg-info text-teks'
       }`}
     >
-      {label} {value ?? '—'}
+      {label} {value ?? '–'}
     </span>
   )
 }

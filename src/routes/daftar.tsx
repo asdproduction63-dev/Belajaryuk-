@@ -1,16 +1,26 @@
 // /daftar — pendaftaran akun guru: username, email, nama lengkap, kata sandi.
 // Setelah berhasil, Better Auth langsung membuat sesi (guru otomatis masuk).
+// Nomor WhatsApp opsional: bila diisi, setelah akun dibuat guru diminta memasukkan kode yang dikirim
+// ke WA itu (nomor baru tersimpan bila kodenya benar). Langkah ini boleh dilewati.
 import { Link, createFileRoute, redirect, useRouter } from '@tanstack/react-router'
 import { useState } from 'react'
 import type { FormEvent } from 'react'
 import { AuthCard } from '#/components/AuthCard'
 import { Field, FormError, SubmitButton } from '#/components/FormField'
-import { PASSWORD_MIN, authClient, authErrorMessage, safeRedirect, validateUsername } from '#/lib/auth-client'
+import {
+  PASSWORD_MIN,
+  authClient,
+  authErrorMessage,
+  safeRedirect,
+  validateNomorWa,
+  validateUsername,
+} from '#/lib/auth-client'
 import { getCurrentTeacher } from '#/lib/session'
+import { TautkanWa } from '#/components/TautkanWa'
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
-type Fields = 'username' | 'email' | 'name' | 'password'
+type Fields = 'username' | 'email' | 'name' | 'password' | 'wa'
 
 export const Route = createFileRoute('/daftar')({
   validateSearch: (s: Record<string, unknown>): { redirect?: string } =>
@@ -25,10 +35,12 @@ export const Route = createFileRoute('/daftar')({
 function DaftarPage() {
   const search = Route.useSearch()
   const router = useRouter()
-  const [values, setValues] = useState<Record<Fields, string>>({ username: '', email: '', name: '', password: '' })
+  const [values, setValues] = useState<Record<Fields, string>>({ username: '', email: '', name: '', password: '', wa: '' })
   const [errors, setErrors] = useState<Partial<Record<Fields, string>>>({})
   const [formError, setFormError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
+  // Akun sudah dibuat; tinggal verifikasi nomor WhatsApp.
+  const [verifikasiWa, setVerifikasiWa] = useState(false)
 
   const set = (k: Fields) => (e: React.ChangeEvent<HTMLInputElement>) =>
     setValues((v) => ({ ...v, [k]: k === 'username' ? e.target.value.toLowerCase() : e.target.value }))
@@ -42,6 +54,10 @@ function DaftarPage() {
     else if (!EMAIL_RE.test(email)) errs.email = 'Format email tidak valid.'
     if (values.name.trim() === '') errs.name = 'Nama lengkap wajib diisi.'
     if (values.password.length < PASSWORD_MIN) errs.password = `Kata sandi minimal ${PASSWORD_MIN} karakter.`
+    if (values.wa.trim() !== '') {
+      const w = validateNomorWa(values.wa)
+      if (w) errs.wa = w
+    }
     return errs
   }
 
@@ -70,8 +86,29 @@ function DaftarPage() {
       setBusy(false)
       return
     }
+    if (values.wa.trim() !== '') {
+      setVerifikasiWa(true)
+      return
+    }
+    await masukAplikasi()
+  }
+
+  async function masukAplikasi() {
     await router.invalidate()
     await router.navigate({ href: safeRedirect(search.redirect), replace: true })
+  }
+
+  if (verifikasiWa) {
+    return (
+      <AuthCard title="Verifikasi nomor WhatsApp" subtitle="Akun sudah dibuat. Satu langkah lagi agar nomor ini bisa dipakai saat lupa kata sandi.">
+        <TautkanWa
+          nomorAwal={values.wa}
+          kirimOtomatis
+          onSelesai={() => void masukAplikasi()}
+          aksiLain={{ label: 'Lewati, tautkan nanti di Pengaturan', onClick: () => void masukAplikasi() }}
+        />
+      </AuthCard>
+    )
   }
 
   return (
@@ -116,6 +153,19 @@ function DaftarPage() {
           onChange={set('password')}
           error={errors.password}
           hint={`Minimal ${PASSWORD_MIN} karakter.`}
+        />
+        <Field
+          id="wa"
+          label="Nomor WhatsApp"
+          requiredMark={false}
+          type="tel"
+          inputMode="tel"
+          autoComplete="tel"
+          maxLength={20}
+          value={values.wa}
+          onChange={set('wa')}
+          error={errors.wa}
+          hint="Untuk menerima kode bila lupa kata sandi. Contoh: 0812 3456 7890"
         />
         <SubmitButton busy={busy} busyText="Mendaftarkan…">
           Daftar

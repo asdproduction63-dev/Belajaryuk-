@@ -91,8 +91,8 @@ export function PanelDetailSesi({
       <div className="flex max-h-[88dvh] flex-col sm:h-dvh sm:max-h-dvh">
         <header className="flex items-start justify-between gap-3 border-b border-garis px-4 py-3">
           <div className="min-w-0">
-            <p className="text-xs font-semibold uppercase tracking-wide text-tautan">Detail setoran</p>
-            <h2 id="panel-sesi-judul" className="truncate text-lg font-bold">
+            <p className="text-sm font-medium text-redup">Detail setoran</p>
+            <h2 id="panel-sesi-judul" className="truncate font-serif text-xl font-semibold">
               {s ? formatTanggalSesi(s.sessionDate) : muat.state === 'loading' ? 'Memuat…' : 'Detail sesi'}
             </h2>
           </div>

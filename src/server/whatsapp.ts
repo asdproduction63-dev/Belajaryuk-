@@ -1,0 +1,77 @@
+// Pengiriman pesan WhatsApp lewat Fonnte (dipakai plugin phoneNumber Better Auth di #/server/auth).
+//
+// Mode dipilih otomatis dari environment, dibaca saat setiap pengiriman:
+// - FONNTE_TOKEN terisi → kirim pesan sungguhan lewat https://api.fonnte.com/send dari nomor WA
+//   yang ditautkan di dasbor Fonnte.
+// - FONNTE_TOKEN kosong → MODE UJI: kode ditulis ke log server saja (tidak pernah ke layar).
+//
+// Fungsi ini tidak pernah melempar error ke pemanggil: kegagalan hanya dicatat di log, supaya
+// permintaan kode pemulihan selalu mendapat jawaban yang sama (tidak membocorkan nomor terdaftar).
+
+const FONNTE_URL = 'https://api.fonnte.com/send'
+
+/** Sensor nomor untuk log, mis. 6281234567890 → 62812****890. */
+const samarkan = (nomor: string) => (nomor.length > 7 ? `${nomor.slice(0, 5)}****${nomor.slice(-3)}` : '****')
+
+async function kirimWhatsApp(nomor: string, pesan: string, keteranganUji: string): Promise<void> {
+  const token = process.env.FONNTE_TOKEN?.trim()
+  if (!token) {
+    console.warn(
+      [
+        '[whatsapp · MODE UJI] FONNTE_TOKEN belum diisi, jadi pesan WhatsApp TIDAK dikirim.',
+        `  ${keteranganUji} untuk ${nomor}:`,
+        pesan
+          .split('\n')
+          .map((b) => `  | ${b}`)
+          .join('\n'),
+        '  Isi FONNTE_TOKEN (dari dasbor Fonnte) lalu mulai ulang server agar pesan dikirim sungguhan.',
+      ].join('\n'),
+    )
+    return
+  }
+
+  try {
+    const body = new FormData()
+    body.set('target', nomor)
+    body.set('message', pesan)
+    body.set('countryCode', '62')
+    const res = await fetch(FONNTE_URL, { method: 'POST', headers: { authorization: token }, body })
+    const hasil = (await res.json().catch(() => null)) as { status?: boolean; reason?: string } | null
+    if (!res.ok || !hasil?.status) {
+      // Jangan cetak token atau kode; cukup status & alasan dari Fonnte.
+      console.error(
+        `[whatsapp] Fonnte menolak pengiriman ke ${samarkan(nomor)} (HTTP ${res.status}): ${hasil?.reason ?? 'tanpa keterangan'}`,
+      )
+    }
+  } catch (err) {
+    console.error('[whatsapp] Gagal menghubungi Fonnte:', err instanceof Error ? err.message : err)
+  }
+}
+
+/** Kode untuk memastikan nomor WA benar milik guru (saat mendaftar / di Pengaturan). */
+export function kirimKodeVerifikasiWa(nomor: string, kode: string, berlakuMenit: number) {
+  return kirimWhatsApp(
+    nomor,
+    [
+      `Kode verifikasi Belajar Yuk!!: *${kode}*`,
+      '',
+      `Masukkan kode ini untuk menautkan nomor WhatsApp ke akun Anda. Berlaku ${berlakuMenit} menit.`,
+      'Jangan berikan kode ini kepada siapa pun. Bila Anda tidak memintanya, abaikan pesan ini.',
+    ].join('\n'),
+    'Kode verifikasi nomor',
+  )
+}
+
+/** Kode untuk mengatur ulang kata sandi lewat WA. */
+export function kirimKodePemulihanWa(nomor: string, kode: string, berlakuMenit: number) {
+  return kirimWhatsApp(
+    nomor,
+    [
+      `Kode pemulihan kata sandi Belajar Yuk!!: *${kode}*`,
+      '',
+      `Masukkan kode ini di halaman "Lupa kata sandi" untuk membuat kata sandi baru. Berlaku ${berlakuMenit} menit.`,
+      'Jangan berikan kode ini kepada siapa pun, termasuk yang mengaku petugas. Bila Anda tidak memintanya, abaikan pesan ini; kata sandi Anda tidak berubah.',
+    ].join('\n'),
+    'Kode pemulihan kata sandi',
+  )
+}

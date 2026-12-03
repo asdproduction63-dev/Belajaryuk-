@@ -2,6 +2,7 @@
 // Sorotan di atas: murid berstatus perlu_perhatian + alasan singkat.
 // ?perhatian=1 → hanya perlu perhatian; ?urut=za → nama Z–A (default A–Z).
 import { Link, createFileRoute, useNavigate } from '@tanstack/react-router'
+import { KerangkaHalaman } from '#/components/KerangkaHalaman'
 import { Ikon } from '#/components/Ikon'
 import { PageHeader } from '#/components/PageHeader'
 import { StatusBadge } from '#/components/StatusBadge'
@@ -22,6 +23,7 @@ export const Route = createFileRoute('/_app/progres/')({
   loader: ({ deps }) =>
     loadProgres({ data: { sort: deps.urut === 'za' ? 'name_desc' : 'name_asc', onlyAttention: deps.perhatian === 1 } }),
   head: () => ({ meta: [{ title: 'Progres Murid' }] }),
+  pendingComponent: () => <KerangkaHalaman judul="Progres Murid" varian="daftar" />,
   component: ProgresPage,
 })
 
@@ -77,7 +79,7 @@ function ProgresPage() {
                       onChange={(e) =>
                         navigate({ search: (s) => ({ ...s, urut: e.target.value === 'za' ? 'za' : undefined }) })
                       }
-                      className="rounded-lg border border-garis-kuat bg-kartu px-2 py-1.5 text-sm outline-none focus:border-aksen focus:ring-2 focus:ring-emas-terang/60"
+                      className="rounded-lg border border-garis-kuat bg-kartu px-2 py-1.5 text-sm focus:border-aksen"
                     >
                       <option value="az">Nama A–Z</option>
                       <option value="za">Nama Z–A</option>
@@ -180,7 +182,7 @@ function ProgresRow({ student: s }: { student: StudentProgress }) {
       </div>
       <div className="w-20 shrink-0 text-right">
         <p className="text-xs text-redup">Nilai terakhir</p>
-        <p className="text-lg font-bold leading-tight">{p.lastScore ?? '—'}</p>
+        <p className="angka text-xl leading-tight">{p.lastScore ?? '–'}</p>
         {p.delta !== null && <p className="text-xs text-redup">{formatSelisih(p.delta)} poin</p>}
       </div>
       <div className="hidden w-[8.5rem] shrink-0 text-right sm:block">

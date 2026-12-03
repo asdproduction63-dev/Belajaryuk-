@@ -2,6 +2,7 @@
 // ringkasan status, grafik perjalanan nilai, dan semua sesi dari terbaru ke terlama. Klik sesi →
 // panel detail (data dari GET /api/sessions/:id). Murid guru lain → tidak ditemukan.
 import { Link, createFileRoute } from '@tanstack/react-router'
+import { KerangkaHalaman } from '#/components/KerangkaHalaman'
 import { Ikon } from '#/components/Ikon'
 import { useState } from 'react'
 import type { ReactNode } from 'react'
@@ -21,6 +22,7 @@ export const Route = createFileRoute('/_app/progres/$id')({
     meta: [{ title: `Progres ${loaderData?.student.name ?? 'Murid'}` }],
   }),
   notFoundComponent: ProgresTidakDitemukan,
+  pendingComponent: () => <KerangkaHalaman judul="Progres Murid" varian="detail" />,
   component: ProgresMuridPage,
 })
 
@@ -53,7 +55,7 @@ function ProgresMuridPage() {
           <div className="rounded-md bg-permukaan p-4 md:min-w-56">
             <p className="text-xs text-redup">Nilai sesi terakhir</p>
             <p className="flex items-baseline gap-2">
-              <span className="text-3xl font-bold">{p.lastScore ?? '—'}</span>
+              <span className="angka text-4xl">{p.lastScore ?? '–'}</span>
               {p.delta !== null && <span className="text-sm text-redup">{formatSelisih(p.delta)} poin</span>}
             </p>
             {p.lastSessionDate && (
@@ -67,7 +69,7 @@ function ProgresMuridPage() {
         <section aria-labelledby="grafik-title" className="rounded-lg border border-garis bg-kartu p-4 md:p-6">
           <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
             <div>
-              <h2 id="grafik-title" className="border-l-4 border-aksen pl-2 font-semibold">
+              <h2 id="grafik-title" className="judul-bagian">
                 Perjalanan nilai
               </h2>
               <p className="text-xs text-redup">
@@ -91,7 +93,7 @@ function ProgresMuridPage() {
 
         <section aria-labelledby="sesi-title" className="rounded-lg border border-garis bg-kartu">
           <div className="border-b border-garis px-4 py-3">
-            <h2 id="sesi-title" className="border-l-4 border-aksen pl-2 font-semibold">
+            <h2 id="sesi-title" className="judul-bagian">
               Semua sesi <span className="font-normal text-redup">({sessions.length})</span>
             </h2>
             <p className="text-xs text-redup">Dari terbaru ke terlama. Klik sesi untuk melihat detailnya.</p>
@@ -131,7 +133,7 @@ function ProgresMuridPage() {
               {/* Desktop: tabel */}
               <div className="hidden md:block">
                 <table className="w-full text-sm">
-                  <thead className="text-left text-xs uppercase tracking-wide text-redup">
+                  <thead className="text-left text-xs font-semibold text-redup">
                     <tr className="border-b border-garis">
                       <th scope="col" className="px-4 py-2 font-semibold">Tanggal</th>
                       <th scope="col" className="px-4 py-2 font-semibold">Materi</th>
@@ -152,9 +154,9 @@ function ProgresMuridPage() {
                           <SesiTombol session={s} onOpen={setSesiDibuka} />
                         </td>
                         <td className="max-w-64 truncate px-4 py-2.5 text-redup">{materi(s)}</td>
-                        <td className="px-4 py-2.5 text-right tabular-nums">{s.reading ?? '—'}</td>
-                        <td className="px-4 py-2.5 text-right tabular-nums">{s.memorization ?? '—'}</td>
-                        <td className="px-4 py-2.5 text-right tabular-nums">{s.tajwid ?? '—'}</td>
+                        <td className="px-4 py-2.5 text-right tabular-nums">{s.reading ?? '–'}</td>
+                        <td className="px-4 py-2.5 text-right tabular-nums">{s.memorization ?? '–'}</td>
+                        <td className="px-4 py-2.5 text-right tabular-nums">{s.tajwid ?? '–'}</td>
                         <td className="px-4 py-2.5">
                           <Kehadiran value={s.attendance} />
                         </td>
@@ -191,7 +193,7 @@ function ProgresMuridPage() {
 }
 
 function materi(s: ProgressSession) {
-  if (!s.materialDetail) return '—'
+  if (!s.materialDetail) return '–'
   return s.materialType ? `${MATERI_LABEL[s.materialType]} · ${s.materialDetail}` : s.materialDetail
 }
 
@@ -226,7 +228,7 @@ function Nilai({ label, value }: { label: string; value: number | null }) {
   return (
     <div className="rounded-lg bg-permukaan px-2 py-1.5">
       <dt className="text-[11px] text-redup">{label}</dt>
-      <dd className="font-semibold tabular-nums">{value ?? '—'}</dd>
+      <dd className="font-semibold tabular-nums">{value ?? '–'}</dd>
     </div>
   )
 }
@@ -235,7 +237,7 @@ function Info({ label, children, wide }: { label: string; children: ReactNode; w
   return (
     <div className={wide ? 'sm:col-span-2' : ''}>
       <dt className="text-xs text-redup">{label}</dt>
-      <dd className="break-words">{children || <span className="text-redup">—</span>}</dd>
+      <dd className="break-words">{children || <span className="text-redup">–</span>}</dd>
     </div>
   )
 }

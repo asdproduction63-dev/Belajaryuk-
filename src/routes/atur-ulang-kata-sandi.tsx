@@ -117,7 +117,7 @@ function AturUlangPage() {
 function TautanTidakBerlaku() {
   return (
     <AuthCard title="Tautan tidak berlaku" subtitle="Tautan pemulihan ini tidak bisa dipakai lagi.">
-      <div role="alert" className="rounded-lg border-l-4 border-emas bg-sorot px-4 py-3 text-sm text-teks">
+      <div role="alert" className="pesan block bg-sorot">
         Tautan sudah kedaluwarsa (berlaku 60 menit), sudah pernah dipakai, atau tidak lengkap. Minta tautan baru untuk
         mengatur ulang kata sandi.
       </div>

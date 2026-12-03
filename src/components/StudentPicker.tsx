@@ -30,7 +30,7 @@ export function StudentPicker({ students, selectedId, doneIds, onSelect }: Stude
       className="min-w-0 rounded-lg border border-garis bg-kartu p-4 md:sticky md:top-4"
       aria-label="Pilih murid"
     >
-      <h2 className="mb-3 text-sm font-semibold text-redup">1. Pilih Murid</h2>
+      <h2 className="langkah mb-3"><span className="langkah-no">1.</span> Pilih Murid</h2>
 
       <div className="relative mb-2">
         <input
@@ -38,7 +38,7 @@ export function StudentPicker({ students, selectedId, doneIds, onSelect }: Stude
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder="Cari nama atau level…"
-          className="h-11 w-full rounded-lg border border-garis pl-9 pr-3 text-base outline-none focus:border-aksen md:h-auto md:py-2 md:text-sm"
+          className="h-11 w-full rounded-lg border border-garis-kuat bg-kartu pl-9 pr-3 text-base focus:border-aksen md:h-auto md:py-2 md:text-sm"
           aria-label="Cari murid"
         />
         <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-redup">

@@ -1,6 +1,7 @@
 // /murid/:id/sesi/:sesiId — detail lengkap satu sesi setoran (dibuka dari Riwayat Catatan).
 // Setoran dicari dengan id sesi + id murid + teacher_id dari sesi login; selain itu → tidak ditemukan.
 import { Link, createFileRoute } from '@tanstack/react-router'
+import { KerangkaHalaman } from '#/components/KerangkaHalaman'
 import { Ikon } from '#/components/Ikon'
 import type { ReactNode } from 'react'
 import { PageHeader } from '#/components/PageHeader'
@@ -21,6 +22,7 @@ export const Route = createFileRoute('/_app/murid/$id/sesi/$sesiId')({
     ],
   }),
   notFoundComponent: SesiTidakDitemukan,
+  pendingComponent: () => <KerangkaHalaman judul="Setoran" varian="profil" />,
   component: DetailSesiPage,
 })
 
@@ -62,7 +64,7 @@ function DetailSesiPage() {
           aria-labelledby="tajwid-title"
           className="rounded-lg border border-garis bg-kartu p-4 md:p-6"
         >
-          <h2 id="tajwid-title" className="border-l-4 border-aksen pl-2 font-semibold">
+          <h2 id="tajwid-title" className="judul-bagian">
             Catatan Bacaan &amp; Tajwid
           </h2>
           <dl className="mt-2 divide-y divide-garis">
@@ -122,7 +124,7 @@ function Row({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div className="grid grid-cols-1 gap-1 py-3 sm:grid-cols-[160px_minmax(0,1fr)] sm:gap-4">
       <dt className="text-sm text-redup">{label}</dt>
-      <dd className="min-w-0 break-words">{empty ? <span className="text-redup">—</span> : children}</dd>
+      <dd className="min-w-0 break-words">{empty ? <span className="text-redup">–</span> : children}</dd>
     </div>
   )
 }

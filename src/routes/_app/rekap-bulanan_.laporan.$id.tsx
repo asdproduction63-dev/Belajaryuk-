@@ -1,16 +1,19 @@
 // /rekap-bulanan/laporan/:id?bulan=YYYY-MM — pratinjau laporan bulanan satu murid, siap dicetak.
-// Data dari loadLaporanBulanan (getMonthlySummary + getMonthlyTrend, difilter teacher_id sesi);
+// Data dari loadLaporanBulananPertemuan (rekap per pertemuan bulan itu, difilter teacher_id sesi);
 // murid guru lain / tidak ada → 404. Tidak ada PDF dibuat di server, tidak ada unggahan, tidak ada
 // tautan publik: guru menyimpan/membagikan lewat dialog cetak peramban (window.print).
 // Gaya cetak: kelas print:* di sini + aturan @media print di src/styles.css.
 import { Link, createFileRoute } from '@tanstack/react-router'
+import { KerangkaHalaman } from '#/components/KerangkaHalaman'
 import { Ikon } from '#/components/Ikon'
 import type { ReactNode } from 'react'
 import { Notice, PageHeader } from '#/components/PageHeader'
 import { formatRataRata } from '#/lib/rekap'
-import { formatSelisihNilai, loadLaporanBulanan } from '#/lib/rekap-bulanan'
-import type { TrenPekan } from '#/lib/rekap-bulanan'
+import { formatSelisihNilai } from '#/lib/rekap-bulanan'
+import { loadLaporanBulananPertemuan } from '#/lib/pertemuan'
+import type { Pertemuan } from '#/lib/pertemuan'
 import { formatTanggalSesi } from '#/lib/riwayat'
+import { tanggalPanjang } from '#/components/Pertemuan'
 
 const KOMPONEN = [
   { key: 'reading', label: 'Bacaan' },
@@ -22,17 +25,18 @@ export const Route = createFileRoute('/_app/rekap-bulanan_/laporan/$id')({
   validateSearch: (s: Record<string, unknown>): { bulan?: string } =>
     typeof s.bulan === 'string' && /^\d{4}-\d{2}$/.test(s.bulan) ? { bulan: s.bulan } : {},
   loaderDeps: ({ search }) => ({ bulan: search.bulan }),
-  loader: ({ params, deps }) => loadLaporanBulanan({ data: { id: params.id, bulan: deps.bulan } }),
+  loader: ({ params, deps }) => loadLaporanBulananPertemuan({ data: { id: params.id, bulan: deps.bulan } }),
   head: ({ loaderData }) => ({
     meta: [
       {
         title: loaderData
-          ? `Laporan ${loaderData.summary.student.name} — ${loaderData.summary.month.label}`
+          ? `Laporan ${loaderData.recap.student.name}: ${loaderData.recap.month.label}`
           : 'Laporan Bulanan',
       },
     ],
   }),
   notFoundComponent: LaporanTidakDitemukan,
+  pendingComponent: () => <KerangkaHalaman judul="Pratinjau laporan" varian="laporan" />,
   component: LaporanPage,
 })
 
@@ -49,8 +53,8 @@ function KembaliKeRekap({ murid, bulan, children }: { murid?: string; bulan?: st
 }
 
 function LaporanPage() {
-  const { summary, trend, teacherName, generatedOn, notice } = Route.useLoaderData()
-  const { student, month, averages, counts } = summary
+  const { recap, teacherName, generatedOn, notice } = Route.useLoaderData()
+  const { student, month, averages, counts, meetings } = recap
   const kembali = { murid: student.archived ? undefined : student.id, bulan: month.month }
 
   const simpan = () => {
@@ -72,11 +76,11 @@ function LaporanPage() {
           </div>
         )}
 
-        {!summary.hasData ? (
+        {!recap.hasData ? (
           <section className="rounded-lg border border-dashed border-garis bg-kartu px-6 py-12 text-center">
-            <p className="text-lg font-semibold">Belum ada setoran pada {month.label}</p>
+            <p className="text-lg font-semibold">Belum ada pertemuan pada {month.label}</p>
             <p className="mx-auto mt-1 max-w-sm text-sm text-redup">
-              Laporan {student.name} untuk {month.label} belum bisa dibuat karena belum ada setoran yang tercatat.
+              Laporan {student.name} untuk {month.label} belum bisa dibuat karena belum ada pertemuan yang tercatat.
             </p>
             <div className="mt-5">
               <KembaliKeRekap {...kembali}><Ikon nama="panahKiri" className="mr-1 h-4 w-4 align-[-3px]" />Kembali ke Rekap Bulanan</KembaliKeRekap>
@@ -98,7 +102,7 @@ function LaporanPage() {
                   Simpan atau bagikan
                 </button>
                 <p className="mt-1.5 text-xs text-redup">
-                  Dialog cetak akan terbuka — pilih “Simpan sebagai PDF” agar laporan tersimpan sebagai PDF, lalu
+                  Dialog cetak akan terbuka. Pilih “Simpan sebagai PDF” agar laporan tersimpan sebagai PDF, lalu
                   bagikan file itu bila perlu.
                 </p>
               </div>
@@ -124,38 +128,38 @@ function LaporanPage() {
                 <Identitas label="Guru" value={teacherName} />
               </dl>
 
-              <h2 className="mt-6 text-sm font-bold uppercase tracking-wide text-redup">Nilai rata-rata sebulan</h2>
+              <h2 className="judul-bagian mt-6 text-base">Nilai rata-rata pertemuan bulan ini</h2>
               <dl className="mt-2 grid grid-cols-3 gap-2">
                 {KOMPONEN.map((k) => {
                   const v = averages[k.key]
                   return (
                     <div key={k.key} className="rounded-lg border border-garis-kuat px-3 py-2">
                       <dt className="text-xs text-redup">{k.label}</dt>
-                      <dd className="text-2xl font-bold tabular-nums">{v === null ? '—' : formatRataRata(v)}</dd>
+                      <dd className="angka text-2xl">{v === null ? '–' : formatRataRata(v)}</dd>
                       {v === null && <dd className="text-[11px] text-redup">belum ada nilai</dd>}
                     </div>
                   )
                 })}
               </dl>
 
-              <h2 className="mt-6 text-sm font-bold uppercase tracking-wide text-redup">Kehadiran</h2>
+              <h2 className="judul-bagian mt-6 text-base">Kehadiran per pertemuan</h2>
               <dl className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-4 print:grid-cols-4">
-                <Hitung label="Jumlah setoran" value={counts.sessions} />
+                <Hitung label="Jumlah pertemuan" value={counts.meetings} />
                 <Hitung label="Hadir" value={counts.hadir} />
                 <Hitung label="Izin" value={counts.izin} />
                 <Hitung label="Alpha" value={counts.alpha} />
               </dl>
 
-              <h2 className="mt-6 text-sm font-bold uppercase tracking-wide text-redup">Tren pekanan</h2>
+              <h2 className="judul-bagian mt-6 text-base">Daftar pertemuan</h2>
               <div className="mt-2">
                 <table className="w-full border-collapse text-xs sm:text-sm print:text-sm">
                   <thead>
                     <tr className="border-b-2 border-teks text-left">
                       <th scope="col" className="py-2 pr-2 font-semibold sm:pr-3">
-                        Pekan
+                        Pertemuan
                       </th>
-                      <th scope="col" className="py-2 pl-1.5 text-right font-semibold sm:px-2">
-                        Setoran
+                      <th scope="col" className="py-2 pl-1.5 text-left font-semibold sm:px-2">
+                        Materi
                       </th>
                       {KOMPONEN.map((k) => (
                         <th key={k.key} scope="col" className="py-2 pl-1.5 text-right font-semibold sm:px-2">
@@ -165,18 +169,18 @@ function LaporanPage() {
                     </tr>
                   </thead>
                   <tbody>
-                    {trend.weeks.map((w) => (
-                      <BarisPekan key={w.start} w={w} />
+                    {meetings.map((p) => (
+                      <BarisPertemuan key={p.date} p={p} />
                     ))}
                   </tbody>
                 </table>
               </div>
               <p className="mt-2 text-xs text-redup">
                 <Ikon nama="naik" className="h-3.5 w-3.5 align-[-2px]" /> naik · <Ikon nama="turun" className="h-3.5 w-3.5 align-[-2px]" /> turun ·{' '}
-                <Ikon nama="tetap" className="h-3.5 w-3.5 align-[-2px]" /> tetap, dibanding pekan bernilai sebelumnya di bulan yang sama. Pekan tanpa setoran
-                tidak dicantumkan. Sesi alpha tidak dihitung dalam rata-rata nilai, tetapi tetap tercatat pada jumlah
-                alpha. Pekan dihitung Senin–Minggu; tanda * berarti pekan melintasi pergantian bulan dan hanya
-                tanggal di bulan ini yang dihitung.
+                <Ikon nama="tetap" className="h-3.5 w-3.5 align-[-2px]" /> tetap, dibanding pertemuan bernilai sebelumnya. Satu tanggal dihitung satu
+                pertemuan; beberapa setoran di tanggal yang sama dirata-rata. Nomor pertemuan berlanjut sejak setoran
+                pertama murid. Pertemuan alpha tidak dihitung dalam rata-rata nilai, tetapi tetap tercatat pada jumlah
+                alpha.
               </p>
 
               <footer className="mt-8 border-t border-garis-kuat pt-2 text-[11px] text-redup">
@@ -208,31 +212,32 @@ function Hitung({ label, value }: { label: string; value: number }) {
   )
 }
 
-function BarisPekan({ w }: { w: TrenPekan }) {
+const LABEL_HADIR = { izin: 'Izin', alpha: 'Alpha' } as const
+
+function BarisPertemuan({ p }: { p: Pertemuan }) {
   return (
     <tr className="break-inside-avoid border-b border-garis align-top">
       <th scope="row" className="py-2 pr-2 text-left font-normal sm:pr-3">
-        <span className="font-semibold">Pekan {w.number}</span>
+        <span className="font-semibold">Pertemuan {p.number}</span>
         <span className="block text-xs text-redup">
-          {w.inMonthLabel}
-          {w.partial && '*'}
+          {p.day}, {tanggalPanjang(p.date)}
         </span>
       </th>
-      <td className="py-2 pl-1.5 text-right tabular-nums sm:px-2">
-        {w.sessions}
-        {w.alpha > 0 && <span className="block text-xs text-redup">{w.alpha} alpha</span>}
+      <td className="py-2 pl-1.5 text-xs sm:px-2">
+        {p.materials.length > 0 ? p.materials.join(' · ') : <span className="text-redup">–</span>}
+        {p.sessions > 1 && <span className="block text-redup">{p.sessions} setoran digabung</span>}
       </td>
-      {w.noData ? (
+      {!p.hasScores ? (
         <td colSpan={3} className="py-2 pl-1.5 text-right text-xs italic text-redup sm:px-2">
-          Tanpa data nilai (hanya izin/alpha atau belum dinilai)
+          {p.attendance === 'hadir' ? 'Belum dinilai' : `${LABEL_HADIR[p.attendance]} (tidak dinilai)`}
         </td>
       ) : (
         KOMPONEN.map((k) => {
-          const v = w.averages[k.key]
-          const d = w.delta?.[k.key] ?? null
+          const v = p[k.key]
+          const d = p.delta?.[k.key] ?? null
           return (
             <td key={k.key} className="py-2 pl-1.5 text-right tabular-nums sm:px-2">
-              <span className="font-semibold">{v === null ? '—' : formatRataRata(v)}</span>
+              <span className="font-semibold">{v === null ? '–' : formatRataRata(v)}</span>
               {d !== null && <Arah selisih={d} />}
             </td>
           )
@@ -241,7 +246,6 @@ function BarisPekan({ w }: { w: TrenPekan }) {
     </tr>
   )
 }
-
 /** Penanda naik/turun berupa teks (tetap terbaca saat dicetak hitam-putih). */
 function Arah({ selisih }: { selisih: number }) {
   const [ikon, kata, warna] =
