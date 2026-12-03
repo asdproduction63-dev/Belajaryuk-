@@ -3,6 +3,7 @@
 // ?murid=<id> & ?bulan=<YYYY-MM> (default: murid pertama, bulan berjalan).
 // Mengganti murid/bulan hanya memuat ulang data rekap (navigasi klien), bukan seluruh halaman.
 import { Link, createFileRoute, useNavigate, useRouterState } from '@tanstack/react-router'
+import { KerangkaHalaman } from '#/components/KerangkaHalaman'
 import { monthRange, shiftMonth } from '#/server/month'
 import { Ikon } from '#/components/Ikon'
 import { Notice, PageHeader } from '#/components/PageHeader'
@@ -24,6 +25,7 @@ export const Route = createFileRoute('/_app/rekap-bulanan')({
   loaderDeps: ({ search }) => ({ murid: search.murid, bulan: search.bulan }),
   loader: ({ deps }) => loadRekapBulananPertemuan({ data: deps }),
   head: () => ({ meta: [{ title: 'Rekap Bulanan' }] }),
+  pendingComponent: () => <KerangkaHalaman judul="Rekap Bulanan" varian="rekap" />,
   component: RekapBulananPage,
 })
 

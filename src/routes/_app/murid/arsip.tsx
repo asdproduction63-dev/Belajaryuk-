@@ -1,6 +1,7 @@
 // /murid/arsip — daftar murid TERARSIP (archivedAt terisi) milik guru yang login,
 // dengan tombol Kembalikan per murid.
 import { Link, createFileRoute, useRouter } from '@tanstack/react-router'
+import { KerangkaHalaman } from '#/components/KerangkaHalaman'
 import { Ikon } from '#/components/Ikon'
 import { useState } from 'react'
 import { Notice, PageHeader } from '#/components/PageHeader'
@@ -11,6 +12,7 @@ import type { Student } from '#/lib/setoran'
 export const Route = createFileRoute('/_app/murid/arsip')({
   loader: async () => ({ students: await loadArsipMurid() }),
   head: () => ({ meta: [{ title: 'Arsip Murid' }] }),
+  pendingComponent: () => <KerangkaHalaman judul="Arsip Murid" varian="daftar" />,
   component: ArsipMuridPage,
 })
 

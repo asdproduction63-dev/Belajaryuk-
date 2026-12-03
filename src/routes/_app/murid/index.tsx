@@ -1,5 +1,6 @@
 // /murid — Data Murid: daftar murid AKTIF (archivedAt kosong) milik guru yang login.
 import { Link, createFileRoute } from '@tanstack/react-router'
+import { KerangkaHalaman } from '#/components/KerangkaHalaman'
 import { Notice, PageHeader } from '#/components/PageHeader'
 import { StudentList } from '#/components/StudentList'
 import { loadDaftarMurid } from '#/lib/murid'
@@ -19,6 +20,7 @@ export const Route = createFileRoute('/_app/murid/')({
   loaderDeps: ({ search }) => search,
   loader: async () => ({ students: await loadDaftarMurid() }),
   head: () => ({ meta: [{ title: 'Data Murid' }] }),
+  pendingComponent: () => <KerangkaHalaman judul="Data Murid" varian="daftar" />,
   component: DaftarMuridPage,
 })
 

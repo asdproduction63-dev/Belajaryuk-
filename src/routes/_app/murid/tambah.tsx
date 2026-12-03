@@ -1,11 +1,13 @@
 // /murid/tambah — form tambah murid. Pemilik murid ditentukan server dari sesi login.
 import { Link, createFileRoute, useNavigate } from '@tanstack/react-router'
+import { KerangkaHalaman } from '#/components/KerangkaHalaman'
 import { PageHeader } from '#/components/PageHeader'
 import { EMPTY_STUDENT_FORM, SECONDARY_BUTTON, StudentForm } from '#/components/StudentForm'
 import { tambahMurid } from '#/lib/murid'
 
 export const Route = createFileRoute('/_app/murid/tambah')({
   head: () => ({ meta: [{ title: 'Tambah Murid' }] }),
+  pendingComponent: () => <KerangkaHalaman judul="Tambah Murid" varian="form" />,
   component: TambahMuridPage,
 })
 

@@ -1,4 +1,5 @@
 import { createFileRoute, useNavigate, useRouterState } from '@tanstack/react-router'
+import { KerangkaHalaman } from '#/components/KerangkaHalaman'
 import { Ikon } from '#/components/Ikon'
 import { MemuatTertunda } from '#/components/TandaMemuat'
 import { PageHeader } from '#/components/PageHeader'
@@ -35,6 +36,7 @@ export const Route = createFileRoute('/_app/')({
     const { students, sessions } = await loadSetoranHarian({ data: date })
     return { date, today, students, sessions }
   },
+  pendingComponent: () => <KerangkaHalaman judul="Catat Setoran" varian="setoran" />,
   // Form dibuat ulang saat tanggal diganti, agar daftar "sudah tercatat" mengikuti tanggal baru.
   component: function CatatSetoranRoute() {
     const { date } = Route.useLoaderData()

@@ -400,6 +400,18 @@ a.text-tautan.hover\:underline {
   transition: width 250ms ease-out;
 }
 
+/* ── Kerangka halaman (skeleton) saat pindah halaman ──────────────────────────
+   Blok warna permukaan yang meredup-terang pelan (1,6 detik), tanpa kilau berjalan. */
+.kerangka {
+  border-radius: var(--radius-md);
+  background-color: var(--color-permukaan);
+  animation: kerangka-denyut 1.6s ease-in-out infinite;
+}
+@keyframes kerangka-denyut {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.5; }
+}
+
 /* Layar tunggu setelah masuk: muncul memudar 150ms, hilang memudar 200ms. */
 .layar-memuat {
   animation: layar-muncul 150ms ease-out both;
@@ -424,7 +436,7 @@ a.text-tautan.hover\:underline {
   to { opacity: 1; transform: none; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .tanda-memuat, .layar-memuat, .muncul-kartu {
+  .tanda-memuat, .layar-memuat, .muncul-kartu, .kerangka {
     animation: none !important;
   }
   .tanda-memuat { opacity: 1; }

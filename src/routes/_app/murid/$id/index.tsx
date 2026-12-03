@@ -1,6 +1,7 @@
 // /murid/:id — profil murid (aktif maupun terarsip) milik guru yang login.
 // Murid milik guru lain / tidak ada → halaman "Murid tidak ditemukan".
 import { Link, createFileRoute, useNavigate, useRouter } from '@tanstack/react-router'
+import { KerangkaHalaman } from '#/components/KerangkaHalaman'
 import { Ikon } from '#/components/Ikon'
 import { useState } from 'react'
 import type { ReactNode } from 'react'
@@ -31,6 +32,7 @@ export const Route = createFileRoute('/_app/murid/$id/')({
     meta: [{ title: `${loaderData?.student.name ?? 'Profil Murid'}` }],
   }),
   notFoundComponent: MuridTidakDitemukan,
+  pendingComponent: () => <KerangkaHalaman judul="Profil Murid" varian="profil" />,
   component: ProfilMuridPage,
 })
 

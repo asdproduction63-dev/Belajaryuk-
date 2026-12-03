@@ -2,6 +2,7 @@
 // ringkasan status, grafik perjalanan nilai, dan semua sesi dari terbaru ke terlama. Klik sesi →
 // panel detail (data dari GET /api/sessions/:id). Murid guru lain → tidak ditemukan.
 import { Link, createFileRoute } from '@tanstack/react-router'
+import { KerangkaHalaman } from '#/components/KerangkaHalaman'
 import { Ikon } from '#/components/Ikon'
 import { useState } from 'react'
 import type { ReactNode } from 'react'
@@ -21,6 +22,7 @@ export const Route = createFileRoute('/_app/progres/$id')({
     meta: [{ title: `Progres ${loaderData?.student.name ?? 'Murid'}` }],
   }),
   notFoundComponent: ProgresTidakDitemukan,
+  pendingComponent: () => <KerangkaHalaman judul="Progres Murid" varian="detail" />,
   component: ProgresMuridPage,
 })
 

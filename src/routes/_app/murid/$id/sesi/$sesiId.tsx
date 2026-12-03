@@ -1,6 +1,7 @@
 // /murid/:id/sesi/:sesiId — detail lengkap satu sesi setoran (dibuka dari Riwayat Catatan).
 // Setoran dicari dengan id sesi + id murid + teacher_id dari sesi login; selain itu → tidak ditemukan.
 import { Link, createFileRoute } from '@tanstack/react-router'
+import { KerangkaHalaman } from '#/components/KerangkaHalaman'
 import { Ikon } from '#/components/Ikon'
 import type { ReactNode } from 'react'
 import { PageHeader } from '#/components/PageHeader'
@@ -21,6 +22,7 @@ export const Route = createFileRoute('/_app/murid/$id/sesi/$sesiId')({
     ],
   }),
   notFoundComponent: SesiTidakDitemukan,
+  pendingComponent: () => <KerangkaHalaman judul="Setoran" varian="profil" />,
   component: DetailSesiPage,
 })
 

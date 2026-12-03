@@ -4,6 +4,7 @@
 // tautan publik: guru menyimpan/membagikan lewat dialog cetak peramban (window.print).
 // Gaya cetak: kelas print:* di sini + aturan @media print di src/styles.css.
 import { Link, createFileRoute } from '@tanstack/react-router'
+import { KerangkaHalaman } from '#/components/KerangkaHalaman'
 import { Ikon } from '#/components/Ikon'
 import type { ReactNode } from 'react'
 import { Notice, PageHeader } from '#/components/PageHeader'
@@ -35,6 +36,7 @@ export const Route = createFileRoute('/_app/rekap-bulanan_/laporan/$id')({
     ],
   }),
   notFoundComponent: LaporanTidakDitemukan,
+  pendingComponent: () => <KerangkaHalaman judul="Pratinjau laporan" varian="laporan" />,
   component: LaporanPage,
 })
 

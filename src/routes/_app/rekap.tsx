@@ -3,6 +3,7 @@
 // Satu tanggal = satu pertemuan (lihat #/server/meetings). ?murid=<id> (default: murid pertama).
 // Mengganti murid hanya memuat ulang data rekap (navigasi klien), bukan seluruh halaman.
 import { Link, createFileRoute, useNavigate, useRouterState } from '@tanstack/react-router'
+import { KerangkaHalaman } from '#/components/KerangkaHalaman'
 import { Ikon } from '#/components/Ikon'
 import { Notice, PageHeader } from '#/components/PageHeader'
 import { DaftarPertemuan, GrafikPertemuan, RingkasanNilai } from '#/components/Pertemuan'
@@ -23,6 +24,7 @@ export const Route = createFileRoute('/_app/rekap')({
   loaderDeps: ({ search }) => ({ murid: search.murid }),
   loader: ({ deps }) => loadRekapPertemuan({ data: deps }),
   head: () => ({ meta: [{ title: 'Rekap Pertemuan' }] }),
+  pendingComponent: () => <KerangkaHalaman judul="Rekap Pertemuan" varian="rekap" />,
   component: RekapPage,
 })
 

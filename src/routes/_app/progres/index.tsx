@@ -2,6 +2,7 @@
 // Sorotan di atas: murid berstatus perlu_perhatian + alasan singkat.
 // ?perhatian=1 → hanya perlu perhatian; ?urut=za → nama Z–A (default A–Z).
 import { Link, createFileRoute, useNavigate } from '@tanstack/react-router'
+import { KerangkaHalaman } from '#/components/KerangkaHalaman'
 import { Ikon } from '#/components/Ikon'
 import { PageHeader } from '#/components/PageHeader'
 import { StatusBadge } from '#/components/StatusBadge'
@@ -22,6 +23,7 @@ export const Route = createFileRoute('/_app/progres/')({
   loader: ({ deps }) =>
     loadProgres({ data: { sort: deps.urut === 'za' ? 'name_desc' : 'name_asc', onlyAttention: deps.perhatian === 1 } }),
   head: () => ({ meta: [{ title: 'Progres Murid' }] }),
+  pendingComponent: () => <KerangkaHalaman judul="Progres Murid" varian="daftar" />,
   component: ProgresPage,
 })
 

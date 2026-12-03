@@ -3,6 +3,7 @@
 // PUT /api/settings/profile & /api/settings/theme; unduh cadangan lewat GET /api/export, lalu
 // POST /api/settings/backup mencatat "Cadangan terakhir".
 import { createFileRoute, useRouter } from '@tanstack/react-router'
+import { KerangkaHalaman } from '#/components/KerangkaHalaman'
 import { Ikon } from '#/components/Ikon'
 import type { NamaIkon } from '#/components/Ikon'
 import { MemuatTertunda } from '#/components/TandaMemuat'
@@ -24,6 +25,7 @@ import { setTemaLokal } from '#/lib/tema'
 export const Route = createFileRoute('/_app/pengaturan')({
   loader: () => loadPengaturan(),
   head: () => ({ meta: [{ title: 'Pengaturan' }] }),
+  pendingComponent: () => <KerangkaHalaman judul="Pengaturan" varian="pengaturan" />,
   component: PengaturanPage,
 })
 
