@@ -73,8 +73,16 @@ export function validateUsername(v: string): string | null {
 }
 
 /** Terjemahkan kode error Better Auth menjadi pesan bahasa Indonesia. */
-export function authErrorMessage(err: { code?: string; status?: number } | null | undefined): string {
+export function authErrorMessage(err: { code?: string; status?: number; message?: string } | null | undefined): string {
   switch (err?.code) {
+    case 'ACCOUNT_LOCKED_TEMPORARY':
+      // Pesan server memuat sisa menit kunci.
+      return err.message || 'Kata sandi salah 3 kali. Akun dikunci sementara, coba lagi beberapa menit lagi.'
+    case 'WA_QUOTA_EXCEEDED':
+      // Pesan server menyebut alasan & lama menunggu.
+      return err.message || 'Terlalu banyak permintaan kode. Coba lagi nanti.'
+    case 'ACCOUNT_LOCKED_ADMIN':
+      return 'Akun ini dikunci karena kata sandi salah berkali-kali. Hubungi admin untuk membukanya.'
     case 'USERNAME_IS_ALREADY_TAKEN':
       return 'Username sudah dipakai.'
     case 'USER_ALREADY_EXISTS':

@@ -2,7 +2,7 @@
 // Data dari loadPengaturan (tabel settings, baris dibuat otomatis bila belum ada). Simpan lewat
 // PUT /api/settings/profile & /api/settings/theme; unduh cadangan lewat GET /api/export, lalu
 // POST /api/settings/backup mencatat "Cadangan terakhir".
-import { createFileRoute, useRouter } from '@tanstack/react-router'
+import { Link, createFileRoute, useRouter } from '@tanstack/react-router'
 import { KerangkaHalaman } from '#/components/KerangkaHalaman'
 import { Ikon } from '#/components/Ikon'
 import type { NamaIkon } from '#/components/Ikon'
@@ -46,6 +46,7 @@ function formatTanggalCadangan(iso: string | null): string | null {
 
 function PengaturanPage() {
   const data = Route.useLoaderData()
+  const { teacher } = Route.useRouteContext()
   return (
     <div className="min-h-screen bg-latar text-teks">
       <PageHeader title="Pengaturan" />
@@ -57,6 +58,26 @@ function PengaturanPage() {
           phoneNumber={data.phoneNumber}
         />
         <KelolaData lastBackupAt={data.lastBackupAt} />
+        {teacher.isAdmin && (
+          <Bagian id="admin-title" judul="Admin" keterangan="Lihat jumlah pengguna dan buka kunci akun guru.">
+            <div className="flex flex-wrap gap-2">
+            <Link
+              to="/admin/pengguna"
+              className="inline-flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-semibold text-tautan ring-1 ring-garis hover:bg-permukaan"
+            >
+              <Ikon nama="murid" className="h-4 w-4" />
+              Pengguna aplikasi
+            </Link>
+            <Link
+              to="/admin"
+              className="inline-flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-semibold text-tautan ring-1 ring-garis hover:bg-permukaan"
+            >
+              <Ikon nama="kunci" className="h-4 w-4" />
+              Kelola akun terkunci
+            </Link>
+            </div>
+          </Bagian>
+        )}
       </main>
     </div>
   )

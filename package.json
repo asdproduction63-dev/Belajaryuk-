@@ -9,7 +9,10 @@
     "dev": "vite dev --port 3000",
     "generate-routes": "vite build",
     "build": "vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "jadikan-admin": "node --env-file=.env.local scripts/jadikan-admin.mjs",
+    "migrasi": "node --env-file=.env.local scripts/migrasi.mjs",
+    "migrasi:semua": "node --env-file=.env.local scripts/migrasi.mjs drizzle/0002_kunci_login.sql drizzle/0003_login_terakhir.sql drizzle/0004_rate_limit_kuota_wa.sql"
   },
   "dependencies": {
     "@fontsource-variable/literata": "^5.3.0",

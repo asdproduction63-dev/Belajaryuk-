@@ -3,7 +3,7 @@
 // Mode dipilih otomatis dari environment, dibaca saat setiap pengiriman:
 // - RESEND_API_KEY terisi → kirim email sungguhan lewat Resend (REST API, tanpa pustaka tambahan),
 //   pengirim = EMAIL_FROM (mis. "Ngaji Progress <noreply@domainanda.id>").
-// - RESEND_API_KEY kosong → MODE UJI: tautan ditulis ke log server saja (tidak pernah ke layar).
+// - RESEND_API_KEY kosong → MODE UJI (hanya di luar produksi): tautan ditulis ke log server saja.
 //   Begitu kunci diisi (lalu server dimulai ulang), otomatis kembali memakai email sungguhan.
 //
 // Fungsi ini tidak pernah melempar error ke pemanggil: kegagalan hanya dicatat di log, supaya
@@ -49,6 +49,12 @@ function isiEmail({ name, url, expiresInMinutes }: ResetEmail) {
 export async function sendPasswordResetEmail(email: ResetEmail): Promise<void> {
   const apiKey = process.env.RESEND_API_KEY?.trim()
   if (!apiKey) {
+    // Di produksi, mode uji dimatikan: log server bisa dibaca orang lain (tim, log drain), dan
+    // tautan di log = akses mengambil alih akun. Catat kesalahannya saja, tanpa tautan.
+    if (process.env.NODE_ENV === 'production') {
+      console.error('[email] RESEND_API_KEY kosong di produksi — email pemulihan TIDAK dikirim. Isi RESEND_API_KEY di environment.')
+      return
+    }
     console.warn(
       [
         '[email · MODE UJI] RESEND_API_KEY belum diisi, jadi email TIDAK dikirim.',

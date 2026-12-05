@@ -23,6 +23,8 @@ import { Route as ApiProgressRouteImport } from './routes/api/progress'
 import { Route as ApiSessionsRouteImport } from './routes/api/sessions'
 import { Route as ApiSettingsRouteImport } from './routes/api/settings'
 import { Route as ApiStudentsRouteImport } from './routes/api/students'
+import { Route as AppAdminIndexRouteImport } from './routes/_app/admin/index'
+import { Route as AppAdminPenggunaRouteImport } from './routes/_app/admin/pengguna'
 import { Route as AppMuridIndexRouteImport } from './routes/_app/murid/index'
 import { Route as AppMuridArsipRouteImport } from './routes/_app/murid/arsip'
 import { Route as AppMuridTambahRouteImport } from './routes/_app/murid/tambah'
@@ -30,6 +32,7 @@ import { Route as AppProgresIndexRouteImport } from './routes/_app/progres/index
 import { Route as AppProgresIdRouteImport } from './routes/_app/progres/$id'
 import { Route as AppQuranIndexRouteImport } from './routes/_app/quran/index'
 import { Route as AppQuranNomorRouteImport } from './routes/_app/quran/$nomor'
+import { Route as ApiAdminAkunTerkunciRouteImport } from './routes/api/admin.akun-terkunci'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
 import { Route as ApiPengaturanCadanganRouteImport } from './routes/api/pengaturan.cadangan'
 import { Route as ApiSessionsIdRouteImport } from './routes/api/sessions.$id'
@@ -49,6 +52,7 @@ import { Route as ApiStudentsIdRestoreRouteImport } from './routes/api/students.
 import { Route as ApiStudentsIdSessionsRouteImport } from './routes/api/students.$id.sessions'
 import { Route as ApiStudentsIdWeeklyRecapRouteImport } from './routes/api/students.$id.weekly-recap'
 import { Route as AppMuridIdSesiSesiIdRouteImport } from './routes/_app/murid/$id/sesi/$sesiId'
+import { Route as ApiAdminAkunTerkunciIdBukaRouteImport } from './routes/api/admin.akun-terkunci.$id.buka'
 
 const AppRoute = AppRouteImport.update({
   id: '/_app',
@@ -119,6 +123,16 @@ const ApiStudentsRoute = ApiStudentsRouteImport.update({
   path: '/api/students',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AppAdminIndexRoute = AppAdminIndexRouteImport.update({
+  id: '/admin/',
+  path: '/admin/',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppAdminPenggunaRoute = AppAdminPenggunaRouteImport.update({
+  id: '/admin/pengguna',
+  path: '/admin/pengguna',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppMuridIndexRoute = AppMuridIndexRouteImport.update({
   id: '/murid/',
   path: '/murid/',
@@ -153,6 +167,11 @@ const AppQuranNomorRoute = AppQuranNomorRouteImport.update({
   id: '/quran/$nomor',
   path: '/quran/$nomor',
   getParentRoute: () => AppRoute,
+} as any)
+const ApiAdminAkunTerkunciRoute = ApiAdminAkunTerkunciRouteImport.update({
+  id: '/api/admin/akun-terkunci',
+  path: '/api/admin/akun-terkunci',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const ApiAuthSplatRoute = ApiAuthSplatRouteImport.update({
   id: '/api/auth/$',
@@ -253,6 +272,12 @@ const AppMuridIdSesiSesiIdRoute = AppMuridIdSesiSesiIdRouteImport.update({
   path: '/murid/$id/sesi/$sesiId',
   getParentRoute: () => AppRoute,
 } as any)
+const ApiAdminAkunTerkunciIdBukaRoute =
+  ApiAdminAkunTerkunciIdBukaRouteImport.update({
+    id: '/$id/buka',
+    path: '/$id/buka',
+    getParentRoute: () => ApiAdminAkunTerkunciRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof AppIndexRoute
@@ -268,10 +293,12 @@ export interface FileRoutesByFullPath {
   '/api/sessions': typeof ApiSessionsRouteWithChildren
   '/api/settings': typeof ApiSettingsRouteWithChildren
   '/api/students': typeof ApiStudentsRouteWithChildren
+  '/admin/pengguna': typeof AppAdminPenggunaRoute
   '/murid/arsip': typeof AppMuridArsipRoute
   '/murid/tambah': typeof AppMuridTambahRoute
   '/progres/$id': typeof AppProgresIdRoute
   '/quran/$nomor': typeof AppQuranNomorRoute
+  '/api/admin/akun-terkunci': typeof ApiAdminAkunTerkunciRouteWithChildren
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/pengaturan/cadangan': typeof ApiPengaturanCadanganRoute
   '/api/sessions/$id': typeof ApiSessionsIdRoute
@@ -280,6 +307,7 @@ export interface FileRoutesByFullPath {
   '/api/settings/theme': typeof ApiSettingsThemeRoute
   '/api/students/$id': typeof ApiStudentsIdRouteWithChildren
   '/api/students/archived': typeof ApiStudentsArchivedRoute
+  '/admin/': typeof AppAdminIndexRoute
   '/murid/': typeof AppMuridIndexRoute
   '/progres/': typeof AppProgresIndexRoute
   '/quran/': typeof AppQuranIndexRoute
@@ -294,6 +322,7 @@ export interface FileRoutesByFullPath {
   '/api/students/$id/weekly-recap': typeof ApiStudentsIdWeeklyRecapRoute
   '/murid/$id/': typeof AppMuridIdIndexRoute
   '/murid/$id/sesi/$sesiId': typeof AppMuridIdSesiSesiIdRoute
+  '/api/admin/akun-terkunci/$id/buka': typeof ApiAdminAkunTerkunciIdBukaRoute
 }
 export interface FileRoutesByTo {
   '/atur-ulang-kata-sandi': typeof AturUlangKataSandiRoute
@@ -309,10 +338,12 @@ export interface FileRoutesByTo {
   '/api/settings': typeof ApiSettingsRouteWithChildren
   '/api/students': typeof ApiStudentsRouteWithChildren
   '/': typeof AppIndexRoute
+  '/admin/pengguna': typeof AppAdminPenggunaRoute
   '/murid/arsip': typeof AppMuridArsipRoute
   '/murid/tambah': typeof AppMuridTambahRoute
   '/progres/$id': typeof AppProgresIdRoute
   '/quran/$nomor': typeof AppQuranNomorRoute
+  '/api/admin/akun-terkunci': typeof ApiAdminAkunTerkunciRouteWithChildren
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/pengaturan/cadangan': typeof ApiPengaturanCadanganRoute
   '/api/sessions/$id': typeof ApiSessionsIdRoute
@@ -321,6 +352,7 @@ export interface FileRoutesByTo {
   '/api/settings/theme': typeof ApiSettingsThemeRoute
   '/api/students/$id': typeof ApiStudentsIdRouteWithChildren
   '/api/students/archived': typeof ApiStudentsArchivedRoute
+  '/admin': typeof AppAdminIndexRoute
   '/murid': typeof AppMuridIndexRoute
   '/progres': typeof AppProgresIndexRoute
   '/quran': typeof AppQuranIndexRoute
@@ -335,6 +367,7 @@ export interface FileRoutesByTo {
   '/api/students/$id/weekly-recap': typeof ApiStudentsIdWeeklyRecapRoute
   '/murid/$id': typeof AppMuridIdIndexRoute
   '/murid/$id/sesi/$sesiId': typeof AppMuridIdSesiSesiIdRoute
+  '/api/admin/akun-terkunci/$id/buka': typeof ApiAdminAkunTerkunciIdBukaRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -352,10 +385,12 @@ export interface FileRoutesById {
   '/api/settings': typeof ApiSettingsRouteWithChildren
   '/api/students': typeof ApiStudentsRouteWithChildren
   '/_app/': typeof AppIndexRoute
+  '/_app/admin/pengguna': typeof AppAdminPenggunaRoute
   '/_app/murid/arsip': typeof AppMuridArsipRoute
   '/_app/murid/tambah': typeof AppMuridTambahRoute
   '/_app/progres/$id': typeof AppProgresIdRoute
   '/_app/quran/$nomor': typeof AppQuranNomorRoute
+  '/api/admin/akun-terkunci': typeof ApiAdminAkunTerkunciRouteWithChildren
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/pengaturan/cadangan': typeof ApiPengaturanCadanganRoute
   '/api/sessions/$id': typeof ApiSessionsIdRoute
@@ -364,6 +399,7 @@ export interface FileRoutesById {
   '/api/settings/theme': typeof ApiSettingsThemeRoute
   '/api/students/$id': typeof ApiStudentsIdRouteWithChildren
   '/api/students/archived': typeof ApiStudentsArchivedRoute
+  '/_app/admin/': typeof AppAdminIndexRoute
   '/_app/murid/': typeof AppMuridIndexRoute
   '/_app/progres/': typeof AppProgresIndexRoute
   '/_app/quran/': typeof AppQuranIndexRoute
@@ -378,6 +414,7 @@ export interface FileRoutesById {
   '/api/students/$id/weekly-recap': typeof ApiStudentsIdWeeklyRecapRoute
   '/_app/murid/$id/': typeof AppMuridIdIndexRoute
   '/_app/murid/$id/sesi/$sesiId': typeof AppMuridIdSesiSesiIdRoute
+  '/api/admin/akun-terkunci/$id/buka': typeof ApiAdminAkunTerkunciIdBukaRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -395,10 +432,12 @@ export interface FileRouteTypes {
     | '/api/sessions'
     | '/api/settings'
     | '/api/students'
+    | '/admin/pengguna'
     | '/murid/arsip'
     | '/murid/tambah'
     | '/progres/$id'
     | '/quran/$nomor'
+    | '/api/admin/akun-terkunci'
     | '/api/auth/$'
     | '/api/pengaturan/cadangan'
     | '/api/sessions/$id'
@@ -407,6 +446,7 @@ export interface FileRouteTypes {
     | '/api/settings/theme'
     | '/api/students/$id'
     | '/api/students/archived'
+    | '/admin/'
     | '/murid/'
     | '/progres/'
     | '/quran/'
@@ -421,6 +461,7 @@ export interface FileRouteTypes {
     | '/api/students/$id/weekly-recap'
     | '/murid/$id/'
     | '/murid/$id/sesi/$sesiId'
+    | '/api/admin/akun-terkunci/$id/buka'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/atur-ulang-kata-sandi'
@@ -436,10 +477,12 @@ export interface FileRouteTypes {
     | '/api/settings'
     | '/api/students'
     | '/'
+    | '/admin/pengguna'
     | '/murid/arsip'
     | '/murid/tambah'
     | '/progres/$id'
     | '/quran/$nomor'
+    | '/api/admin/akun-terkunci'
     | '/api/auth/$'
     | '/api/pengaturan/cadangan'
     | '/api/sessions/$id'
@@ -448,6 +491,7 @@ export interface FileRouteTypes {
     | '/api/settings/theme'
     | '/api/students/$id'
     | '/api/students/archived'
+    | '/admin'
     | '/murid'
     | '/progres'
     | '/quran'
@@ -462,6 +506,7 @@ export interface FileRouteTypes {
     | '/api/students/$id/weekly-recap'
     | '/murid/$id'
     | '/murid/$id/sesi/$sesiId'
+    | '/api/admin/akun-terkunci/$id/buka'
   id:
     | '__root__'
     | '/_app'
@@ -478,10 +523,12 @@ export interface FileRouteTypes {
     | '/api/settings'
     | '/api/students'
     | '/_app/'
+    | '/_app/admin/pengguna'
     | '/_app/murid/arsip'
     | '/_app/murid/tambah'
     | '/_app/progres/$id'
     | '/_app/quran/$nomor'
+    | '/api/admin/akun-terkunci'
     | '/api/auth/$'
     | '/api/pengaturan/cadangan'
     | '/api/sessions/$id'
@@ -490,6 +537,7 @@ export interface FileRouteTypes {
     | '/api/settings/theme'
     | '/api/students/$id'
     | '/api/students/archived'
+    | '/_app/admin/'
     | '/_app/murid/'
     | '/_app/progres/'
     | '/_app/quran/'
@@ -504,6 +552,7 @@ export interface FileRouteTypes {
     | '/api/students/$id/weekly-recap'
     | '/_app/murid/$id/'
     | '/_app/murid/$id/sesi/$sesiId'
+    | '/api/admin/akun-terkunci/$id/buka'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -517,6 +566,7 @@ export interface RootRouteChildren {
   ApiSessionsRoute: typeof ApiSessionsRouteWithChildren
   ApiSettingsRoute: typeof ApiSettingsRouteWithChildren
   ApiStudentsRoute: typeof ApiStudentsRouteWithChildren
+  ApiAdminAkunTerkunciRoute: typeof ApiAdminAkunTerkunciRouteWithChildren
   ApiAuthSplatRoute: typeof ApiAuthSplatRoute
   ApiPengaturanCadanganRoute: typeof ApiPengaturanCadanganRoute
 }
@@ -621,6 +671,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiStudentsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_app/admin/': {
+      id: '/_app/admin/'
+      path: '/admin'
+      fullPath: '/admin/'
+      preLoaderRoute: typeof AppAdminIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/admin/pengguna': {
+      id: '/_app/admin/pengguna'
+      path: '/admin/pengguna'
+      fullPath: '/admin/pengguna'
+      preLoaderRoute: typeof AppAdminPenggunaRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/murid/': {
       id: '/_app/murid/'
       path: '/murid'
@@ -669,6 +733,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/quran/$nomor'
       preLoaderRoute: typeof AppQuranNomorRouteImport
       parentRoute: typeof AppRoute
+    }
+    '/api/admin/akun-terkunci': {
+      id: '/api/admin/akun-terkunci'
+      path: '/api/admin/akun-terkunci'
+      fullPath: '/api/admin/akun-terkunci'
+      preLoaderRoute: typeof ApiAdminAkunTerkunciRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/api/auth/$': {
       id: '/api/auth/$'
@@ -803,6 +874,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppMuridIdSesiSesiIdRouteImport
       parentRoute: typeof AppRoute
     }
+    '/api/admin/akun-terkunci/$id/buka': {
+      id: '/api/admin/akun-terkunci/$id/buka'
+      path: '/$id/buka'
+      fullPath: '/api/admin/akun-terkunci/$id/buka'
+      preLoaderRoute: typeof ApiAdminAkunTerkunciIdBukaRouteImport
+      parentRoute: typeof ApiAdminAkunTerkunciRoute
+    }
   }
 }
 
@@ -811,10 +889,12 @@ interface AppRouteChildren {
   AppRekapRoute: typeof AppRekapRoute
   AppRekapBulananRoute: typeof AppRekapBulananRoute
   AppIndexRoute: typeof AppIndexRoute
+  AppAdminPenggunaRoute: typeof AppAdminPenggunaRoute
   AppMuridArsipRoute: typeof AppMuridArsipRoute
   AppMuridTambahRoute: typeof AppMuridTambahRoute
   AppProgresIdRoute: typeof AppProgresIdRoute
   AppQuranNomorRoute: typeof AppQuranNomorRoute
+  AppAdminIndexRoute: typeof AppAdminIndexRoute
   AppMuridIndexRoute: typeof AppMuridIndexRoute
   AppProgresIndexRoute: typeof AppProgresIndexRoute
   AppQuranIndexRoute: typeof AppQuranIndexRoute
@@ -829,10 +909,12 @@ const AppRouteChildren: AppRouteChildren = {
   AppRekapRoute: AppRekapRoute,
   AppRekapBulananRoute: AppRekapBulananRoute,
   AppIndexRoute: AppIndexRoute,
+  AppAdminPenggunaRoute: AppAdminPenggunaRoute,
   AppMuridArsipRoute: AppMuridArsipRoute,
   AppMuridTambahRoute: AppMuridTambahRoute,
   AppProgresIdRoute: AppProgresIdRoute,
   AppQuranNomorRoute: AppQuranNomorRoute,
+  AppAdminIndexRoute: AppAdminIndexRoute,
   AppMuridIndexRoute: AppMuridIndexRoute,
   AppProgresIndexRoute: AppProgresIndexRoute,
   AppQuranIndexRoute: AppQuranIndexRoute,
@@ -910,6 +992,17 @@ const ApiStudentsRouteWithChildren = ApiStudentsRoute._addFileChildren(
   ApiStudentsRouteChildren,
 )
 
+interface ApiAdminAkunTerkunciRouteChildren {
+  ApiAdminAkunTerkunciIdBukaRoute: typeof ApiAdminAkunTerkunciIdBukaRoute
+}
+
+const ApiAdminAkunTerkunciRouteChildren: ApiAdminAkunTerkunciRouteChildren = {
+  ApiAdminAkunTerkunciIdBukaRoute: ApiAdminAkunTerkunciIdBukaRoute,
+}
+
+const ApiAdminAkunTerkunciRouteWithChildren =
+  ApiAdminAkunTerkunciRoute._addFileChildren(ApiAdminAkunTerkunciRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   AppRoute: AppRouteWithChildren,
   AturUlangKataSandiRoute: AturUlangKataSandiRoute,
@@ -921,6 +1014,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiSessionsRoute: ApiSessionsRouteWithChildren,
   ApiSettingsRoute: ApiSettingsRouteWithChildren,
   ApiStudentsRoute: ApiStudentsRouteWithChildren,
+  ApiAdminAkunTerkunciRoute: ApiAdminAkunTerkunciRouteWithChildren,
   ApiAuthSplatRoute: ApiAuthSplatRoute,
   ApiPengaturanCadanganRoute: ApiPengaturanCadanganRoute,
 }

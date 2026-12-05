@@ -28,7 +28,7 @@ export const Route = createFileRoute('/_app')({
   component: AppLayout,
 })
 
-type Tujuan = '/' | '/murid' | '/progres' | '/rekap' | '/rekap-bulanan' | '/quran' | '/pengaturan'
+type Tujuan = '/' | '/murid' | '/progres' | '/rekap' | '/rekap-bulanan' | '/quran' | '/pengaturan' | '/admin'
 
 const MENU: { to: Tujuan; label: string; ikon: NamaIkon }[] = [
   { to: '/', label: 'Catat Setoran', ikon: 'catat' },
@@ -39,6 +39,9 @@ const MENU: { to: Tujuan; label: string; ikon: NamaIkon }[] = [
   { to: '/quran', label: "Al-Qur'an", ikon: 'mushaf' },
   { to: '/pengaturan', label: 'Pengaturan', ikon: 'pengaturan' },
 ]
+
+/** Hanya untuk admin. Di ponsel, tautannya ada di halaman Pengaturan. */
+const MENU_ADMIN: { to: Tujuan; label: string; ikon: NamaIkon } = { to: '/admin', label: 'Admin', ikon: 'kunci' }
 
 /** Bilah bawah ponsel: lima menu. "Rekap" mencakup rekap pertemuan, bulanan, dan progres. */
 const MENU_PONSEL: { to: Tujuan; label: string; ikon: NamaIkon; aktif: (p: string) => boolean }[] = [
@@ -126,7 +129,7 @@ function AppLayout() {
 
         <nav aria-label="Menu utama" className="relative flex-1 overflow-y-auto px-3 py-4">
           <ul className="space-y-1">
-            {MENU.map((m) => (
+            {(teacher.isAdmin ? [...MENU, MENU_ADMIN] : MENU).map((m) => (
               <li key={m.to}>
                 <Link
                   to={m.to}

@@ -15,6 +15,27 @@
       "when": 1796288596991,
       "tag": "0001_nomor_whatsapp",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796412302961,
+      "tag": "0002_kunci_login",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1796495159196,
+      "tag": "0003_login_terakhir",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796495707355,
+      "tag": "0004_rate_limit_kuota_wa",
+      "breakpoints": true
     }
   ]
 }

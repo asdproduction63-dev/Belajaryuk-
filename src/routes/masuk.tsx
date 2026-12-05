@@ -47,9 +47,12 @@ function MasukPage() {
       : await authClient.signIn.username({ username: id.toLowerCase(), password })
     if (error) {
       // Untuk salah ketik username/email/sandi, pesannya sengaja umum agar tidak membocorkan akun mana yang ada.
+      // Kunci akun didahulukan: respons kunci dari percobaan ke-3 tetap berstatus 401 (lihat #/server/auth).
+      const locked = error.code?.startsWith('ACCOUNT_LOCKED_') ?? false
       const credentialError =
-        error.status === 401 ||
-        ['INVALID_USERNAME_OR_PASSWORD', 'INVALID_EMAIL_OR_PASSWORD', 'INVALID_USERNAME', 'USERNAME_TOO_SHORT', 'USERNAME_TOO_LONG', 'INVALID_EMAIL'].includes(error.code ?? '')
+        !locked &&
+        (error.status === 401 ||
+        ['INVALID_USERNAME_OR_PASSWORD', 'INVALID_EMAIL_OR_PASSWORD', 'INVALID_USERNAME', 'USERNAME_TOO_SHORT', 'USERNAME_TOO_LONG', 'INVALID_EMAIL'].includes(error.code ?? ''))
       setFormError(
         credentialError
           ? isEmail
@@ -99,6 +102,7 @@ function MasukPage() {
           onChange={(e) => setPassword(e.target.value)}
           error={errors.password}
         />
+        <p className="-mt-2 text-xs text-redup">Demi keamanan, akun dikunci setelah 3 kali salah kata sandi.</p>
         <p className="-mt-2 text-right text-sm">
           <Link to="/lupa-kata-sandi" className="font-semibold text-tautan hover:underline">
             Lupa kata sandi?

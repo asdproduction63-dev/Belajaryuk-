@@ -3,7 +3,7 @@
 // Mode dipilih otomatis dari environment, dibaca saat setiap pengiriman:
 // - FONNTE_TOKEN terisi → kirim pesan sungguhan lewat https://api.fonnte.com/send dari nomor WA
 //   yang ditautkan di dasbor Fonnte.
-// - FONNTE_TOKEN kosong → MODE UJI: kode ditulis ke log server saja (tidak pernah ke layar).
+// - FONNTE_TOKEN kosong → MODE UJI (hanya di luar produksi): kode ditulis ke log server saja.
 //
 // Fungsi ini tidak pernah melempar error ke pemanggil: kegagalan hanya dicatat di log, supaya
 // permintaan kode pemulihan selalu mendapat jawaban yang sama (tidak membocorkan nomor terdaftar).
@@ -16,6 +16,11 @@ const samarkan = (nomor: string) => (nomor.length > 7 ? `${nomor.slice(0, 5)}***
 async function kirimWhatsApp(nomor: string, pesan: string, keteranganUji: string): Promise<void> {
   const token = process.env.FONNTE_TOKEN?.trim()
   if (!token) {
+    // Di produksi, mode uji dimatikan: kode OTP di log = akses mengambil alih akun. Catat kesalahannya saja.
+    if (process.env.NODE_ENV === 'production') {
+      console.error(`[whatsapp] FONNTE_TOKEN kosong di produksi — pesan ke ${samarkan(nomor)} TIDAK dikirim. Isi FONNTE_TOKEN di environment.`)
+      return
+    }
     console.warn(
       [
         '[whatsapp · MODE UJI] FONNTE_TOKEN belum diisi, jadi pesan WhatsApp TIDAK dikirim.',

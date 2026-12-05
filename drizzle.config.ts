@@ -12,5 +12,5 @@ export default defineConfig({
   dialect: 'postgresql',
   dbCredentials: { url },
   // Hanya kelola tabel milik app; tabel lain di database (mis. contoh bawaan Neon) dibiarkan.
-  tablesFilter: ['user', 'session', 'account', 'verification', 'students', 'sessions', 'settings'],
+  tablesFilter: ['user', 'session', 'account', 'verification', 'students', 'sessions', 'settings', 'rate_limit', 'wa_otp_log'],
 })

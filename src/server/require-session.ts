@@ -7,6 +7,7 @@
 //   dan memasukkannya ke kondisi WHERE (baca) atau nilai teacherId (tulis).
 import { auth } from '#/server/auth'
 import { HttpError } from '#/server/http'
+import { isAdmin } from '#/server/kunci-login'
 
 export type ActiveSession = NonNullable<Awaited<ReturnType<typeof auth.api.getSession>>>
 
@@ -18,5 +19,14 @@ export async function requireSession(source: Request | Headers): Promise<ActiveS
   const headers = source instanceof Request ? source.headers : source
   const session = await auth.api.getSession({ headers })
   if (!session) throw new HttpError(401, 'Butuh login.')
+  return session
+}
+
+/** Seperti requireSession, tetapi hanya untuk admin (user.role = 'admin'); selain itu 403. */
+export async function requireAdmin(source: Request | Headers): Promise<ActiveSession> {
+  const session = await requireSession(source)
+  // Peran dibaca langsung dari database (bukan dari cookie cache sesi), jadi pencabutan
+  // peran admin langsung berlaku.
+  if (!(await isAdmin(session.user.id))) throw new HttpError(403, 'Halaman ini khusus admin.')
   return session
 }

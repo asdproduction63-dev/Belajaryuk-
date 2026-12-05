@@ -65,7 +65,7 @@ function LupaSandiPage() {
         : await authClient.phoneNumber.requestPasswordReset({ phoneNumber: nomor })
       // Batas percobaan berlaku sama untuk semua akun, jadi aman diberitahukan.
       if (apiError?.status === 429) {
-        setFormError('Terlalu banyak permintaan. Tunggu beberapa menit lalu coba lagi.')
+        setFormError(authErrorMessage(apiError)) // kuota WA: pesan server menyebut lama menunggu
         return
       }
       // Selain itu (terdaftar atau tidak) jawabannya selalu sama.
@@ -152,7 +152,7 @@ function IsiKodeWa({ nomor, onGantiAkun }: { nomor: string; onGantiAkun: () => v
     try {
       const { error } = await authClient.phoneNumber.requestPasswordReset({ phoneNumber: nomor })
       if (error?.status === 429) {
-        setFormError('Terlalu banyak permintaan. Tunggu beberapa menit lalu coba lagi.')
+        setFormError(authErrorMessage(error))
         return
       }
       setKode('')

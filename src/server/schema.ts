@@ -3,10 +3,12 @@
 import { sql } from 'drizzle-orm'
 import { DISPLAY_NAME_MAX, THEMES } from '#/lib/pengaturan-validation'
 import {
+  bigint,
   boolean,
   check,
   date,
   index,
+  integer,
   pgTable,
   smallint,
   text,
@@ -31,6 +33,21 @@ export const user = pgTable('user', {
   // dikirim ke nomor itu (plugin phoneNumber Better Auth). Dipakai untuk pemulihan kata sandi.
   phoneNumber: text('phone_number').unique(),
   phoneNumberVerified: boolean('phone_number_verified'),
+  // Kolom di bawah TIDAK didaftarkan ke Better Auth (additionalFields), jadi tidak bisa diubah
+  // lewat /update-user dan tidak ikut terkirim di objek sesi. Hanya dibaca/ditulis #/server/kunci-login.
+  /** 'guru' | 'admin'. Admin ditunjuk lewat `npm run jadikan-admin -- <username>`. */
+  role: text('role').default('guru').notNull(),
+  /** Salah kata sandi berturut-turut sejak kunci terakhir / login berhasil terakhir. */
+  failedLoginCount: smallint('failed_login_count').default(0).notNull(),
+  /** Berapa kali akun terkena kunci sementara sejak login berhasil terakhir. */
+  loginLockCount: smallint('login_lock_count').default(0).notNull(),
+  /** Kunci sementara (15 menit) berlaku sampai waktu ini. */
+  loginLockedUntil: timestamp('login_locked_until'),
+  /** Terkunci sampai dibuka admin. */
+  loginNeedsAdmin: boolean('login_needs_admin').default(false).notNull(),
+  lastFailedLoginAt: timestamp('last_failed_login_at'),
+  /** Login berhasil terakhir (sesi dihapus saat Keluar, jadi tidak bisa jadi sumber). Untuk /admin/pengguna. */
+  lastLoginAt: timestamp('last_login_at'),
 })
 
 export const session = pgTable(
@@ -212,5 +229,36 @@ export const settings = pgTable(
       'settings_display_name_check',
       sql`${table.displayName} is null or char_length(${table.displayName}) between 1 and ${sql.raw(String(DISPLAY_NAME_MAX))}`,
     ),
+  ],
+)
+
+// Penghitung rate limit Better Auth (rateLimit.storage = 'database' di #/server/auth). Disimpan di
+// database, bukan memori, karena di Vercel setiap instance serverless punya memori sendiri.
+// Nama properti (key, count, lastRequest) wajib sama dengan yang dipakai Better Auth.
+export const rateLimit = pgTable('rate_limit', {
+  id: text('id').primaryKey(),
+  key: text('key').notNull().unique(),
+  count: integer('count').notNull(),
+  lastRequest: bigint('last_request', { mode: 'number' }).notNull(),
+})
+
+// Catatan permintaan kode WhatsApp, untuk kuota anti-spam (lihat #/server/kuota-wa).
+// Dicatat per PERMINTAAN, termasuk ke nomor yang tidak terdaftar, supaya kuota berlaku sama untuk
+// semua nomor dan tidak membocorkan nomor mana yang terdaftar.
+export const waOtpLog = pgTable(
+  'wa_otp_log',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    phoneNumber: text('phone_number').notNull(),
+    /** Guru yang meminta (hanya untuk verifikasi nomor; null untuk pemulihan kata sandi). */
+    userId: text('user_id'),
+    /** 'verifikasi' | 'pemulihan' */
+    jenis: text('jenis').notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
+  },
+  (table) => [
+    index('wa_otp_log_phone_created_idx').on(table.phoneNumber, table.createdAt),
+    index('wa_otp_log_user_created_idx').on(table.userId, table.createdAt),
+    index('wa_otp_log_created_idx').on(table.createdAt),
   ],
 )

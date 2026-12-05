@@ -48,6 +48,7 @@ const BENTUK = {
   panahKanan: <path d="M5 12h14M13 6l6 6-6 6" />,
   centang: <path d="m4.5 12.5 4.5 4.5L19.5 6.5" />,
   tutup: <path d="M6 6l12 12M18 6 6 18" />,
+  kunci: <path d="M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3" />,
   peringatan: <path d="M12 3.5 2.5 20h19zM12 10v4.5M12 17.2h.01" />,
   cari: (
     <>
