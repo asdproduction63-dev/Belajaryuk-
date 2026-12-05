@@ -52,6 +52,9 @@ const MENU_PONSEL: { to: Tujuan; label: string; ikon: NamaIkon; aktif: (p: strin
   { to: '/pengaturan', label: 'Pengaturan', ikon: 'pengaturan', aktif: (p) => p.startsWith('/pengaturan') },
 ]
 
+/** Menu ke-6 di bilah bawah ponsel, hanya untuk admin. */
+const MENU_PONSEL_ADMIN = { to: '/admin' as Tujuan, label: 'Admin', ikon: 'kunci' as NamaIkon, aktif: (p: string) => p.startsWith('/admin') }
+
 /** Pindah antar-rekap di ponsel (di desktop ketiganya ada di sidebar). */
 const SUB_REKAP: { to: Tujuan; label: string }[] = [
   { to: '/rekap', label: 'Pertemuan' },
@@ -228,8 +231,8 @@ function AppLayout() {
         aria-label="Menu utama"
         className="fixed inset-x-0 bottom-0 z-30 border-t border-garis bg-kartu pb-[env(safe-area-inset-bottom)] md:hidden print:hidden"
       >
-        <ul className="grid h-16 grid-cols-5">
-          {MENU_PONSEL.map((m) => {
+        <ul className={`grid h-16 ${teacher.isAdmin ? 'grid-cols-6' : 'grid-cols-5'}`}>
+          {(teacher.isAdmin ? [...MENU_PONSEL, MENU_PONSEL_ADMIN] : MENU_PONSEL).map((m) => {
             const aktif = m.aktif(path)
             return (
               <li key={m.to}>
