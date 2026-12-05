@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react'
 import { LayarMemuatAwal } from '#/components/TandaMemuat'
 import { useMemuatAwal } from '#/lib/memuat-awal'
 import { DEFAULT_THEME } from '#/lib/pengaturan-validation'
+import { mulaiPwa } from '#/lib/pwa'
 import type { Theme } from '#/lib/pengaturan-validation'
 import { SIDEBAR_KEY } from '#/lib/sidebar'
 import { useTemaLokal } from '#/lib/tema'
@@ -27,6 +28,11 @@ export const Route = createRootRoute({
         title: 'Catat Setoran',
       },
       { name: 'theme-color', content: '#0b1630' },
+      // Saat dipasang ke layar utama iPhone/iPad: tampil tanpa bilah Safari, dengan nama pendek.
+      { name: 'mobile-web-app-capable', content: 'yes' },
+      { name: 'apple-mobile-web-app-capable', content: 'yes' },
+      { name: 'apple-mobile-web-app-title', content: 'Belajar Yuk!!' },
+      { name: 'apple-mobile-web-app-status-bar-style', content: 'default' },
     ],
     links: [
       {
@@ -97,6 +103,7 @@ function RootDocument({ children }: { children: React.ReactNode }) {
   })
   const lokal = useTemaLokal(teacher?.id)
   const theme = teacher ? (lokal ?? teacher.theme) : DEFAULT_THEME
+  useEffect(mulaiPwa, [])
   return (
     // suppressHydrationWarning: data-sidebar dipasang skrip di atas sebelum React mengambil alih.
     <html lang="id" data-theme={theme} suppressHydrationWarning>

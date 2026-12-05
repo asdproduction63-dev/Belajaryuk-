@@ -1,14 +1,33 @@
 {
+  "id": "/",
   "name": "Belajar Yuk!!",
   "short_name": "Belajar Yuk!!",
   "description": "Catat setoran, progres, dan rekap bacaan murid.",
   "lang": "id",
+  "dir": "ltr",
   "start_url": "/",
+  "scope": "/",
   "display": "standalone",
+  "orientation": "any",
   "background_color": "#fbf8f1",
   "theme_color": "#0b1630",
+  "categories": ["education", "productivity"],
   "icons": [
-    { "src": "/brand/ikon-192.png", "sizes": "192x192", "type": "image/png" },
-    { "src": "/brand/ikon-512.png", "sizes": "512x512", "type": "image/png" }
+    { "src": "/brand/ikon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/brand/ikon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/brand/ikon-maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "/brand/ikon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    {
+      "name": "Catat Setoran",
+      "url": "/",
+      "icons": [{ "src": "/brand/ikon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Data Murid",
+      "url": "/murid",
+      "icons": [{ "src": "/brand/ikon-192.png", "sizes": "192x192", "type": "image/png" }]
+    }
   ]
 }

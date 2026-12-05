@@ -22,6 +22,8 @@ import {
 import type { Theme } from '#/lib/pengaturan-validation'
 import { setTemaLokal } from '#/lib/tema'
 import { TautkanWa } from '#/components/TautkanWa'
+import { jenisPerangkat, pasangAplikasi, useStatusPasang } from '#/lib/pwa'
+import type { JenisPerangkat } from '#/lib/pwa'
 import { tampilNomorWa } from '#/lib/auth-client'
 
 export const Route = createFileRoute('/_app/pengaturan')({
@@ -58,6 +60,7 @@ function PengaturanPage() {
           phoneNumber={data.phoneNumber}
         />
         <KelolaData lastBackupAt={data.lastBackupAt} />
+        <PasangAplikasi />
         {teacher.isAdmin && (
           <Bagian id="admin-title" judul="Admin" keterangan="Lihat jumlah pengguna dan buka kunci akun guru.">
             <div className="flex flex-wrap gap-2">
@@ -92,6 +95,112 @@ function Bagian({ id, judul, keterangan, children }: { id: string; judul: string
       {keterangan && <p className="text-sm text-redup">{keterangan}</p>}
       <div className="mt-3">{children}</div>
     </section>
+  )
+}
+
+// ---------------------------------------------------------------------------
+// Pasang aplikasi (PWA) — lihat #/lib/pwa
+// ---------------------------------------------------------------------------
+function PasangAplikasi() {
+  const status = useStatusPasang()
+  const [busy, setBusy] = useState(false)
+  const [panduan, setPanduan] = useState(false)
+  const [pesan, setPesan] = useState<Pesan>(null)
+  // Jenis perangkat baru dibaca di browser (saat tombol ditekan), bukan saat render di server.
+  const [perangkat, setPerangkat] = useState<JenisPerangkat>('komputer')
+
+  async function pasang() {
+    setPesan(null)
+    // Browser sudah menyiapkan dialog pasang (Chrome/Edge): tampilkan langsung.
+    if (status === 'bisa') {
+      setBusy(true)
+      try {
+        const setuju = await pasangAplikasi()
+        if (setuju) setPesan({ tone: 'success', text: 'Aplikasi sedang dipasang. Cari ikon Belajar Yuk!! di layar utama.' })
+      } finally {
+        setBusy(false)
+      }
+      return
+    }
+    // Dialog tidak tersedia (Safari iPhone, Firefox, atau browser belum siap): tampilkan langkahnya.
+    setPerangkat(jenisPerangkat())
+    setPanduan(true)
+  }
+
+  return (
+    <Bagian
+      id="pasang-title"
+      judul="Instal Aplikasi"
+      keterangan="Pasang Belajar Yuk!! di HP atau komputer supaya bisa dibuka langsung dari layar utama, seperti aplikasi biasa."
+    >
+      {status === 'terpasang' ? (
+        <p className="inline-flex items-center gap-2 text-sm font-semibold">
+          <Ikon nama="centang" className="h-4 w-4 text-tautan" />
+          Aplikasi sudah terpasang di perangkat ini.
+        </p>
+      ) : (
+        <div className="space-y-3">
+          <button
+            type="button"
+            onClick={pasang}
+            disabled={busy}
+            aria-busy={busy}
+            aria-expanded={status === 'bisa' ? undefined : panduan}
+            aria-controls={status === 'bisa' ? undefined : 'panduan-instal'}
+            className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-aksen px-4 py-2.5 font-semibold text-aksen-teks hover:bg-aksen-hover disabled:cursor-wait sm:w-auto sm:py-2"
+          >
+            <Ikon nama="unduh" className="h-4 w-4" />
+            Instal di perangkat ini
+          </button>
+          {pesan && <Notice tone={pesan.tone}>{pesan.text}</Notice>}
+          {panduan && status !== 'bisa' && (
+            <div id="panduan-instal" className="rounded-lg bg-permukaan p-3 text-sm">
+              <p className="font-semibold">Cara memasang:</p>
+              <ol className="mt-1 list-decimal space-y-1 pl-5">
+                {perangkat === 'ios' && (
+                  <>
+                    <li>Buka halaman ini di <span className="font-semibold">Safari</span>.</li>
+                    <li>
+                      Ketuk tombol <span className="font-semibold">Bagikan</span> (kotak dengan panah ke atas) di
+                      bawah layar.
+                    </li>
+                    <li>
+                      Pilih <span className="font-semibold">Tambahkan ke Layar Utama</span>, lalu ketuk{' '}
+                      <span className="font-semibold">Tambah</span>.
+                    </li>
+                  </>
+                )}
+                {perangkat === 'android' && (
+                  <>
+                    <li>Buka halaman ini di <span className="font-semibold">Chrome</span>.</li>
+                    <li>
+                      Ketuk menu <span className="font-semibold">⋮</span> di pojok kanan atas.
+                    </li>
+                    <li>
+                      Pilih <span className="font-semibold">Instal aplikasi</span> atau{' '}
+                      <span className="font-semibold">Tambahkan ke layar utama</span>, lalu ketuk{' '}
+                      <span className="font-semibold">Instal</span>.
+                    </li>
+                  </>
+                )}
+                {perangkat === 'komputer' && (
+                  <>
+                    <li>Buka halaman ini di <span className="font-semibold">Chrome</span> atau <span className="font-semibold">Edge</span>.</li>
+                    <li>
+                      Klik ikon <span className="font-semibold">Instal</span> (layar dengan panah ke bawah) di ujung
+                      kanan kolom alamat, atau buka menu <span className="font-semibold">⋮</span> →{' '}
+                      <span className="font-semibold">Transmisikan, simpan, dan bagikan</span> →{' '}
+                      <span className="font-semibold">Instal halaman sebagai aplikasi</span>.
+                    </li>
+                    <li>Klik <span className="font-semibold">Instal</span>.</li>
+                  </>
+                )}
+              </ol>
+            </div>
+          )}
+        </div>
+      )}
+    </Bagian>
   )
 }
 
