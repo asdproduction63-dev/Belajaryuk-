@@ -150,6 +150,8 @@ export async function exportTeacherData(teacherId: string) {
  *   murid        : [] seluruh murid, aktif & terarsip (status, archivedAt)
  *   setoran      : [] seluruh catatan setoran beserta semua nilainya
  * murid & setoran SELALU larik (kosong untuk guru baru), jadi berkas selalu sah.
+ * Hanya membaca: pengaturan.lastBackupAt adalah nilai yang sudah tersimpan dan TIDAK diperbarui di
+ * sini (penanda itu milik POST /api/settings/backup).
  */
 export async function buatCadanganGuru(teacherId: string) {
   const { exportedAt, username, setelan, murid, setoran } = await ambilDataGuru(teacherId)

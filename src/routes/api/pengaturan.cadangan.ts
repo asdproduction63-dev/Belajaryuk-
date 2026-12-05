@@ -8,6 +8,9 @@
 // setiap query di exportTeacherData difilter teacher_id pemilik sesi.
 // Isi: { versi, dibuat_pada, guru, pengaturan, murid: [], setoran: [] } (lihat buatCadanganGuru di
 // #/server/backup). Data diambil dengan query & filter yang sama seperti GET /api/export.
+// Endpoint ini TIDAK memperbarui penanda "cadangan terakhir" (settings.last_backup_at) — hanya
+// membacanya ke dalam berkas. Penanda itu dicatat terpisah oleh POST /api/settings/backup supaya
+// bisa diuji sendiri.
 import { createFileRoute } from '@tanstack/react-router'
 import { buatCadanganGuru } from '#/server/backup'
 import { HttpError, NO_STORE, errorResponse, json } from '#/server/http'
