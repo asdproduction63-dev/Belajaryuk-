@@ -1,9 +1,11 @@
 import { HeadContent, Scripts, createRootRoute, useRouterState } from '@tanstack/react-router'
 import { useEffect, useState } from 'react'
+import { HalamanTidakDitemukan } from '#/components/HalamanTidakDitemukan'
 import { LayarMemuatAwal } from '#/components/TandaMemuat'
 import { useMemuatAwal } from '#/lib/memuat-awal'
 import { DEFAULT_THEME } from '#/lib/pengaturan-validation'
 import { mulaiPwa } from '#/lib/pwa'
+import { seo, seoBawaan } from '#/lib/seo'
 import type { Theme } from '#/lib/pengaturan-validation'
 import { SIDEBAR_KEY } from '#/lib/sidebar'
 import { useTemaLokal } from '#/lib/tema'
@@ -15,7 +17,7 @@ import appCss from '../styles.css?url'
 const SKRIP_SIDEBAR = `try{if(localStorage.getItem(${JSON.stringify(SIDEBAR_KEY)})==='ciut')document.documentElement.setAttribute('data-sidebar','ciut')}catch(e){}`
 
 export const Route = createRootRoute({
-  head: () => ({
+  head: ({ match }) => ({
     meta: [
       {
         charSet: 'utf-8',
@@ -24,9 +26,12 @@ export const Route = createRootRoute({
         name: 'viewport',
         content: 'width=device-width, initial-scale=1, viewport-fit=cover',
       },
-      {
-        title: 'Catat Setoran',
-      },
+      // Judul, description, Open Graph & Twitter Card bawaan (lihat #/lib/seo).
+      ...seoBawaan(),
+      // Alamat tak dikenal: judul tab khusus dan jangan diindeks mesin pencari.
+      ...(match.status === 'notFound' || match._notFound
+        ? [...seo({ judul: 'Halaman Tidak Ditemukan' }), { name: 'robots', content: 'noindex' }]
+        : []),
       { name: 'theme-color', content: '#0b1630' },
       // Saat dipasang ke layar utama iPhone/iPad: tampil tanpa bilah Safari, dengan nama pendek.
       { name: 'mobile-web-app-capable', content: 'yes' },
@@ -46,6 +51,8 @@ export const Route = createRootRoute({
     ],
   }),
   shellComponent: RootDocument,
+  // Alamat yang tidak cocok dengan route mana pun → halaman 404 khusus.
+  notFoundComponent: HalamanTidakDitemukan,
 })
 
 /**

@@ -3,6 +3,7 @@ import { Link, createFileRoute } from '@tanstack/react-router'
 import { KerangkaHalaman } from '#/components/KerangkaHalaman'
 import { Notice, PageHeader } from '#/components/PageHeader'
 import { StudentList } from '#/components/StudentList'
+import { seo } from '#/lib/seo'
 import { loadDaftarMurid } from '#/lib/murid'
 
 interface Search {
@@ -19,7 +20,7 @@ export const Route = createFileRoute('/_app/murid/')({
   // selalu dimuat ulang dari server sehingga perubahannya langsung terlihat.
   loaderDeps: ({ search }) => search,
   loader: async () => ({ students: await loadDaftarMurid() }),
-  head: () => ({ meta: [{ title: 'Data Murid' }] }),
+  head: () => ({ meta: seo({ judul: 'Data Murid' }) }),
   pendingComponent: () => <KerangkaHalaman judul="Data Murid" varian="daftar" />,
   component: DaftarMuridPage,
 })

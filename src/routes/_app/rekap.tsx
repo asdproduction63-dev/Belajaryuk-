@@ -9,6 +9,7 @@ import { Notice, PageHeader } from '#/components/PageHeader'
 import { DaftarPertemuan, GrafikPertemuan, RingkasanNilai } from '#/components/Pertemuan'
 import { loadRekapPertemuan } from '#/lib/pertemuan'
 import type { RekapPertemuan } from '#/lib/pertemuan'
+import { seo } from '#/lib/seo'
 import type { MuridPilihan } from '#/lib/rekap'
 
 interface Search {
@@ -23,7 +24,7 @@ export const Route = createFileRoute('/_app/rekap')({
     typeof s.murid === 'string' && s.murid ? { murid: s.murid } : {},
   loaderDeps: ({ search }) => ({ murid: search.murid }),
   loader: ({ deps }) => loadRekapPertemuan({ data: deps }),
-  head: () => ({ meta: [{ title: 'Rekap Pertemuan' }] }),
+  head: () => ({ meta: seo({ judul: 'Rekap Pertemuan' }) }),
   pendingComponent: () => <KerangkaHalaman judul="Rekap Pertemuan" varian="rekap" />,
   component: RekapPage,
 })

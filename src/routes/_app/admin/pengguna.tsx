@@ -7,11 +7,12 @@ import { KerangkaHalaman } from '#/components/KerangkaHalaman'
 import { Notice, PageHeader } from '#/components/PageHeader'
 import { TabAdmin } from '#/components/TabAdmin'
 import { loadRingkasanPengguna } from '#/lib/admin'
+import { seo } from '#/lib/seo'
 import type { AkunPengguna } from '#/lib/admin'
 
 export const Route = createFileRoute('/_app/admin/pengguna')({
   loader: async ({ context }) => ({ data: context.teacher.isAdmin ? await loadRingkasanPengguna() : null }),
-  head: () => ({ meta: [{ title: 'Pengguna · Admin' }] }),
+  head: () => ({ meta: seo({ judul: 'Pengguna · Admin' }) }),
   pendingComponent: () => <KerangkaHalaman judul="Pengguna" varian="daftar" />,
   component: PenggunaPage,
 })

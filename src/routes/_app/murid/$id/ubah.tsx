@@ -6,12 +6,13 @@ import { KerangkaHalaman } from '#/components/KerangkaHalaman'
 import { Ikon } from '#/components/Ikon'
 import { PageHeader } from '#/components/PageHeader'
 import { SECONDARY_BUTTON, StudentForm, studentToForm } from '#/components/StudentForm'
+import { seo } from '#/lib/seo'
 import { loadMurid, ubahMurid } from '#/lib/murid'
 
 export const Route = createFileRoute('/_app/murid/$id/ubah')({
   loader: async ({ params }) => ({ student: await loadMurid({ data: params.id }) }),
   head: ({ loaderData }) => ({
-    meta: [{ title: `Ubah ${loaderData?.student.name ?? 'Profil'}` }],
+    meta: seo({ judul: `Ubah ${loaderData?.student.name ?? 'Profil'}` }),
   }),
   notFoundComponent: () => (
     <div className="min-h-screen bg-latar px-4 py-10 text-center text-teks">

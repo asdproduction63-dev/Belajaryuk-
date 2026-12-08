@@ -17,6 +17,7 @@ import { DEFAULT_MATERIAL, resolveMaterial } from '#/lib/materi'
 import type { MaterialValue } from '#/lib/materi'
 import { SaveToast } from '#/components/SaveToast'
 import type { SaveToastData } from '#/components/SaveToast'
+import { seo } from '#/lib/seo'
 import type { Session, Student } from '#/lib/setoran'
 
 // ?tanggal=YYYY-MM-DD → tanggal pertemuan yang dicatat (bawaan: hari ini). Satu tanggal = satu
@@ -28,7 +29,7 @@ export const Route = createFileRoute('/_app/')({
   validateSearch: (s: Record<string, unknown>): { tanggal?: string } =>
     typeof s.tanggal === 'string' && ISO_DATE.test(s.tanggal) ? { tanggal: s.tanggal } : {},
   loaderDeps: ({ search }) => ({ tanggal: search.tanggal }),
-  head: () => ({ meta: [{ title: 'Catat Setoran' }] }),
+  head: () => ({ meta: seo({ judul: 'Catat Setoran' }) }),
   // Data dari Neon, tersaring guru yang login (lihat loadSetoranHarian → requireSession).
   loader: async ({ deps }) => {
     const today = todayISO()

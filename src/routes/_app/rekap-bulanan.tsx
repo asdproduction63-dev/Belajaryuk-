@@ -10,6 +10,7 @@ import { Notice, PageHeader } from '#/components/PageHeader'
 import { DaftarPertemuan, GrafikPertemuan, RingkasanNilai } from '#/components/Pertemuan'
 import { loadRekapBulananPertemuan } from '#/lib/pertemuan'
 import type { RekapPertemuanBulanan } from '#/lib/pertemuan'
+import { seo } from '#/lib/seo'
 import type { MuridPilihan } from '#/lib/rekap'
 
 interface Search {
@@ -24,7 +25,7 @@ export const Route = createFileRoute('/_app/rekap-bulanan')({
   }),
   loaderDeps: ({ search }) => ({ murid: search.murid, bulan: search.bulan }),
   loader: ({ deps }) => loadRekapBulananPertemuan({ data: deps }),
-  head: () => ({ meta: [{ title: 'Rekap Bulanan' }] }),
+  head: () => ({ meta: seo({ judul: 'Rekap Bulanan' }) }),
   pendingComponent: () => <KerangkaHalaman judul="Rekap Bulanan" varian="rekap" />,
   component: RekapBulananPage,
 })

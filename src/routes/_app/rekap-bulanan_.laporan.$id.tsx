@@ -13,6 +13,7 @@ import { formatSelisihNilai } from '#/lib/rekap-bulanan'
 import { loadLaporanBulananPertemuan } from '#/lib/pertemuan'
 import type { Pertemuan } from '#/lib/pertemuan'
 import { formatTanggalSesi } from '#/lib/riwayat'
+import { seo } from '#/lib/seo'
 import { tanggalPanjang } from '#/components/Pertemuan'
 
 const KOMPONEN = [
@@ -27,13 +28,11 @@ export const Route = createFileRoute('/_app/rekap-bulanan_/laporan/$id')({
   loaderDeps: ({ search }) => ({ bulan: search.bulan }),
   loader: ({ params, deps }) => loadLaporanBulananPertemuan({ data: { id: params.id, bulan: deps.bulan } }),
   head: ({ loaderData }) => ({
-    meta: [
-      {
-        title: loaderData
+    meta: seo({
+        judul: loaderData
           ? `Laporan ${loaderData.recap.student.name}: ${loaderData.recap.month.label}`
           : 'Laporan Bulanan',
-      },
-    ],
+    }),
   }),
   notFoundComponent: LaporanTidakDitemukan,
   pendingComponent: () => <KerangkaHalaman judul="Pratinjau laporan" varian="laporan" />,

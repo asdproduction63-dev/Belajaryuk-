@@ -12,6 +12,7 @@ import { PanelDetailSesi } from '#/components/PanelDetailSesi'
 import { StatusBadge } from '#/components/StatusBadge'
 import { formatSelisih, loadProgresMurid } from '#/lib/progres'
 import type { ProgressSession } from '#/lib/progres'
+import { seo } from '#/lib/seo'
 import { KEHADIRAN_LABEL, formatTanggalSesi } from '#/lib/riwayat'
 
 const MATERI_LABEL = { surah: 'Surah', jilid: 'Jilid', halaman: 'Hal.' } as const
@@ -19,7 +20,7 @@ const MATERI_LABEL = { surah: 'Surah', jilid: 'Jilid', halaman: 'Hal.' } as cons
 export const Route = createFileRoute('/_app/progres/$id')({
   loader: ({ params }) => loadProgresMurid({ data: params.id }),
   head: ({ loaderData }) => ({
-    meta: [{ title: `Progres ${loaderData?.student.name ?? 'Murid'}` }],
+    meta: seo({ judul: `Progres ${loaderData?.student.name ?? 'Murid'}` }),
   }),
   notFoundComponent: ProgresTidakDitemukan,
   pendingComponent: () => <KerangkaHalaman judul="Progres Murid" varian="detail" />,

@@ -10,6 +10,7 @@ import { Notice, PageHeader } from '#/components/PageHeader'
 import { formatTanggal } from '#/components/StudentList'
 import { RiwayatCatatan } from '#/components/RiwayatCatatan'
 import { arsipkanMurid, kembalikanMurid, loadMurid } from '#/lib/murid'
+import { seo } from '#/lib/seo'
 import { loadRiwayatMurid } from '#/lib/riwayat'
 
 interface Search {
@@ -29,7 +30,7 @@ export const Route = createFileRoute('/_app/murid/$id/')({
     return { student, riwayat }
   },
   head: ({ loaderData }) => ({
-    meta: [{ title: `${loaderData?.student.name ?? 'Profil Murid'}` }],
+    meta: seo({ judul: `${loaderData?.student.name ?? 'Profil Murid'}` }),
   }),
   notFoundComponent: MuridTidakDitemukan,
   pendingComponent: () => <KerangkaHalaman judul="Profil Murid" varian="profil" />,

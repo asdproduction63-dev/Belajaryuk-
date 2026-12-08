@@ -9,6 +9,7 @@ import type { FormEvent } from 'react'
 import { AuthCard } from '#/components/AuthCard'
 import { Field, FormError, SubmitButton } from '#/components/FormField'
 import { PASSWORD_MIN, authClient, authErrorMessage, validateNewPassword } from '#/lib/auth-client'
+import { seo } from '#/lib/seo'
 
 interface Search {
   token?: string
@@ -22,7 +23,7 @@ export const Route = createFileRoute('/atur-ulang-kata-sandi')({
   }),
   head: () => ({
     meta: [
-      { title: 'Atur Ulang Kata Sandi' },
+      ...seo({ judul: 'Atur Ulang Kata Sandi' }),
       // Token ada di alamat: jangan ikut terkirim sebagai Referer ke situs lain.
       { name: 'referrer', content: 'no-referrer' },
     ],

@@ -6,6 +6,7 @@ import { AuthCard } from '#/components/AuthCard'
 import { Field, FormError, SubmitButton } from '#/components/FormField'
 import { authClient, authErrorMessage, safeRedirect } from '#/lib/auth-client'
 import { mulaiMemuatAwal, selesaiMemuatAwal } from '#/lib/memuat-awal'
+import { seo } from '#/lib/seo'
 import { getCurrentTeacher } from '#/lib/session'
 
 export const Route = createFileRoute('/masuk')({
@@ -17,7 +18,10 @@ export const Route = createFileRoute('/masuk')({
   beforeLoad: async ({ search }) => {
     if (await getCurrentTeacher()) throw redirect({ href: safeRedirect(search.redirect) })
   },
-  head: () => ({ meta: [{ title: 'Masuk' }] }),
+  head: () => ({ meta: seo({
+      judul: 'Masuk',
+      deskripsi: 'Masuk ke Belajar Yuk!! untuk mencatat setoran murid serta melihat progres dan rekapnya.',
+    }) }),
   component: MasukPage,
 })
 

@@ -7,6 +7,7 @@ import { Ikon } from '#/components/Ikon'
 import { PageHeader } from '#/components/PageHeader'
 import { StatusBadge } from '#/components/StatusBadge'
 import { formatSelisih, loadProgres } from '#/lib/progres'
+import { seo } from '#/lib/seo'
 import type { StudentProgress } from '#/lib/progres'
 
 interface Search {
@@ -22,7 +23,7 @@ export const Route = createFileRoute('/_app/progres/')({
   loaderDeps: ({ search }) => search,
   loader: ({ deps }) =>
     loadProgres({ data: { sort: deps.urut === 'za' ? 'name_desc' : 'name_asc', onlyAttention: deps.perhatian === 1 } }),
-  head: () => ({ meta: [{ title: 'Progres Murid' }] }),
+  head: () => ({ meta: seo({ judul: 'Progres Murid' }) }),
   pendingComponent: () => <KerangkaHalaman judul="Progres Murid" varian="daftar" />,
   component: ProgresPage,
 })

@@ -7,11 +7,12 @@ import { useState } from 'react'
 import { Notice, PageHeader } from '#/components/PageHeader'
 import { StudentList } from '#/components/StudentList'
 import { kembalikanMurid, loadArsipMurid } from '#/lib/murid'
+import { seo } from '#/lib/seo'
 import type { Student } from '#/lib/setoran'
 
 export const Route = createFileRoute('/_app/murid/arsip')({
   loader: async () => ({ students: await loadArsipMurid() }),
-  head: () => ({ meta: [{ title: 'Arsip Murid' }] }),
+  head: () => ({ meta: seo({ judul: 'Arsip Murid' }) }),
   pendingComponent: () => <KerangkaHalaman judul="Arsip Murid" varian="daftar" />,
   component: ArsipMuridPage,
 })

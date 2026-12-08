@@ -9,6 +9,7 @@ import { KerangkaHalaman } from '#/components/KerangkaHalaman'
 import { PageHeader } from '#/components/PageHeader'
 import { GagalMuatQuran } from '#/components/GagalMuatQuran'
 import { QARI, QARI_BAWAAN, angkaArab, muatSurah } from '#/lib/quran'
+import { seo } from '#/lib/seo'
 import type { Ayat } from '#/lib/quran'
 
 export const Route = createFileRoute('/_app/quran/$nomor')({
@@ -22,7 +23,7 @@ export const Route = createFileRoute('/_app/quran/$nomor')({
     return p
   },
   staleTime: Infinity,
-  head: ({ loaderData }) => ({ meta: [{ title: loaderData ? `${loaderData.namaLatin} · Al-Qur'an` : "Al-Qur'an" }] }),
+  head: ({ loaderData }) => ({ meta: seo({ judul: loaderData ? `${loaderData.namaLatin} · Al-Qur'an` : "Al-Qur'an" }) }),
   pendingComponent: () => <KerangkaHalaman judul="Al-Qur'an" varian="detail" />,
   errorComponent: ({ error, reset }) => <GagalMuatQuran judul="Al-Qur'an" error={error} reset={reset} />,
   notFoundComponent: () => (

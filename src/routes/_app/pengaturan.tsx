@@ -24,11 +24,12 @@ import { setTemaLokal } from '#/lib/tema'
 import { TautkanWa } from '#/components/TautkanWa'
 import { jenisPerangkat, pasangAplikasi, useStatusPasang } from '#/lib/pwa'
 import type { JenisPerangkat } from '#/lib/pwa'
+import { seo } from '#/lib/seo'
 import { tampilNomorWa } from '#/lib/auth-client'
 
 export const Route = createFileRoute('/_app/pengaturan')({
   loader: () => loadPengaturan(),
-  head: () => ({ meta: [{ title: 'Pengaturan' }] }),
+  head: () => ({ meta: seo({ judul: 'Pengaturan' }) }),
   pendingComponent: () => <KerangkaHalaman judul="Pengaturan" varian="pengaturan" />,
   component: PengaturanPage,
 })

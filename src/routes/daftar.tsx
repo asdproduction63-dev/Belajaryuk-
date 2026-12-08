@@ -16,6 +16,7 @@ import {
   validateUsername,
 } from '#/lib/auth-client'
 import { getCurrentTeacher } from '#/lib/session'
+import { seo } from '#/lib/seo'
 import { TautkanWa } from '#/components/TautkanWa'
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
@@ -28,7 +29,10 @@ export const Route = createFileRoute('/daftar')({
   beforeLoad: async ({ search }) => {
     if (await getCurrentTeacher()) throw redirect({ href: safeRedirect(search.redirect) })
   },
-  head: () => ({ meta: [{ title: 'Daftar Akun' }] }),
+  head: () => ({ meta: seo({
+      judul: 'Daftar Akun',
+      deskripsi: 'Buat akun guru di Belajar Yuk!! dan mulai mencatat setoran bacaan, hafalan, dan tajwid murid.',
+    }) }),
   component: DaftarPage,
 })
 

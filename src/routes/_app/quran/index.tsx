@@ -7,12 +7,13 @@ import { Ikon } from '#/components/Ikon'
 import { KerangkaHalaman } from '#/components/KerangkaHalaman'
 import { PageHeader } from '#/components/PageHeader'
 import { cariSurah, muatDaftarSurah } from '#/lib/quran'
+import { seo } from '#/lib/seo'
 import { GagalMuatQuran } from '#/components/GagalMuatQuran'
 
 export const Route = createFileRoute('/_app/quran/')({
   validateSearch: (s: Record<string, unknown>): { cari?: string } =>
     typeof s.cari === 'string' && s.cari !== '' ? { cari: s.cari.slice(0, 50) } : {},
-  head: () => ({ meta: [{ title: "Al-Qur'an" }] }),
+  head: () => ({ meta: seo({ judul: "Al-Qur'an" }) }),
   loader: () => muatDaftarSurah(),
   staleTime: Infinity,
   pendingComponent: () => <KerangkaHalaman judul="Al-Qur'an" varian="daftar" />,

@@ -9,6 +9,7 @@ import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
 import { AuthCard } from '#/components/AuthCard'
 import { Field, FormError, SubmitButton } from '#/components/FormField'
+import { seo } from '#/lib/seo'
 import {
   PASSWORD_MIN,
   authClient,
@@ -22,7 +23,10 @@ import {
 } from '#/lib/auth-client'
 
 export const Route = createFileRoute('/lupa-kata-sandi')({
-  head: () => ({ meta: [{ title: 'Lupa Kata Sandi' }] }),
+  head: () => ({ meta: seo({
+      judul: 'Lupa Kata Sandi',
+      deskripsi: 'Minta tautan untuk mengatur ulang kata sandi akun Belajar Yuk!! Anda.',
+    }) }),
   component: LupaSandiPage,
 })
 

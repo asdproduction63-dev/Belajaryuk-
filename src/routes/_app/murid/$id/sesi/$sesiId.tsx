@@ -7,19 +7,18 @@ import type { ReactNode } from 'react'
 import { PageHeader } from '#/components/PageHeader'
 import { KEHADIRAN_LABEL, formatTanggalSesi, loadDetailSesi } from '#/lib/riwayat'
 import { scoreLabel } from '#/lib/score'
+import { seo } from '#/lib/seo'
 
 const MATERI_LABEL = { surah: 'Surah', jilid: 'Jilid Iqro', halaman: 'Halaman mushaf' } as const
 
 export const Route = createFileRoute('/_app/murid/$id/sesi/$sesiId')({
   loader: ({ params }) => loadDetailSesi({ data: { studentId: params.id, sessionId: params.sesiId } }),
   head: ({ loaderData }) => ({
-    meta: [
-      {
-        title: loaderData
+    meta: seo({
+        judul: loaderData
           ? `Setoran ${loaderData.student.name}, ${formatTanggalSesi(loaderData.session.sessionDate, 'short')}`
           : 'Detail Setoran',
-      },
-    ],
+    }),
   }),
   notFoundComponent: SesiTidakDitemukan,
   pendingComponent: () => <KerangkaHalaman judul="Setoran" varian="profil" />,
