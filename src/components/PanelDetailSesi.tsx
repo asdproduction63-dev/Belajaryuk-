@@ -7,6 +7,7 @@ import { useEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import { KEHADIRAN_LABEL, formatTanggalSesi } from '#/lib/riwayat'
 import { scoreLabel } from '#/lib/score'
+import { RincianBreakdown } from '#/components/RincianBreakdown'
 import { SessionApiError, getSession } from '#/lib/setoran'
 import type { Session } from '#/lib/setoran'
 
@@ -144,22 +145,11 @@ export function PanelDetailSesi({
                 <Baris label="Nilai hafalan">{skor(s.memorizationScore)}</Baris>
               </dl>
 
-              <h3 className="mt-4 text-sm font-semibold text-teks">Catatan Bacaan &amp; Tajwid</h3>
+              <h3 className="mt-4 text-sm font-semibold text-teks">Breakdown</h3>
+              <RincianBreakdown session={s} />
+
+              <h3 className="mt-4 text-sm font-semibold text-teks">Catatan Bacaan &amp; PR</h3>
               <dl className="divide-y divide-garis">
-                <Baris label="Nilai makhraj">{skor(s.tajwidMakhraj)}</Baris>
-                <Baris label="Nilai hukum bacaan">{skor(s.tajwidHukum)}</Baris>
-                <Baris label="Nilai tajwid gabungan">
-                  {s.tajwidScore === null ? null : (
-                    <span>
-                      {skor(s.tajwidScore)}
-                      <span className="block text-xs text-redup">
-                        {s.tajwidMakhraj !== null && s.tajwidHukum !== null
-                          ? 'Rata-rata makhraj & hukum bacaan'
-                          : 'Dari satu nilai yang diisi'}
-                      </span>
-                    </span>
-                  )}
-                </Baris>
                 <Baris label="Catatan kesalahan bacaan">
                   {s.readingNotes && <span className="whitespace-pre-line">{s.readingNotes}</span>}
                 </Baris>

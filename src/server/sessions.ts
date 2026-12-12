@@ -7,6 +7,8 @@
 // Aturan validasi disamakan dengan constraint tabel `sessions` di #/server/schema.
 import { and, asc, desc, eq, gte, lte } from 'drizzle-orm'
 import { SESSION_NOTES_MAX, combineTajwid } from '#/lib/score'
+import { ASPECTS, ASPECT_NOTES_MAX, isArabicOnly } from '#/lib/breakdown'
+import type { BreakdownFields } from '#/lib/breakdown'
 import type { Attendance, MaterialType, Session, SessionInput, Student } from '#/lib/setoran'
 import { db } from '#/server/db'
 import { HttpError } from '#/server/http'
@@ -54,31 +56,41 @@ export function validateSessionInput(body: unknown, today: string): SessionInput
   if (!ATTENDANCES.includes(attendance)) errors.attendance = "Kehadiran harus 'hadir', 'izin', atau 'alpha'."
   const hadir = attendance === 'hadir'
 
-  const materialType = b.materialType
-  if (materialType == null || materialType === '') {
-    if (hadir) errors.materialType = 'Jenis materi wajib dipilih.'
-  } else if (!MATERIAL_TYPES.includes(materialType as MaterialType)) {
-    errors.materialType = "Jenis materi harus 'surah', 'jilid', atau 'halaman'."
-  }
-
-  const materialDetail = typeof b.materialDetail === 'string' ? b.materialDetail.trim() : b.materialDetail
-  if (materialDetail == null || materialDetail === '') {
-    if (hadir) errors.materialDetail = 'Detail materi wajib diisi.'
-  } else if (typeof materialDetail !== 'string') {
-    errors.materialDetail = 'Detail materi harus berupa teks.'
-  } else if (materialDetail.length > MATERIAL_DETAIL_MAX) {
-    errors.materialDetail = `Detail materi maksimal ${MATERIAL_DETAIL_MAX} karakter.`
-  }
-
-  const readingScore = checkScore(b.readingScore, hadir, 'Nilai bacaan', errors, 'readingScore')
-  const memorizationScore = checkScore(b.memorizationScore, hadir, 'Nilai hafalan', errors, 'memorizationScore')
-
   // Catatan Bacaan & Tajwid — semuanya opsional. `tajwidScore` dari body diabaikan:
   // nilai gabungan selalu dihitung server dari makhraj & hukum (lihat createSession).
   const tajwidMakhraj = checkScore(b.tajwidMakhraj, false, 'Nilai makhraj', errors, 'tajwidMakhraj')
   const tajwidHukum = checkScore(b.tajwidHukum, false, 'Nilai hukum bacaan', errors, 'tajwidHukum')
   const readingNotes = checkText(b.readingNotes, 'Catatan kesalahan bacaan', SESSION_NOTES_MAX, errors, 'readingNotes')
   const homework = checkText(b.homework, 'PR / tugas rumah', SESSION_NOTES_MAX, errors, 'homework')
+
+  // Breakdown aspek — semuanya opsional.
+  const breakdown = {} as BreakdownFields
+  for (const a of ASPECTS) {
+    if (a.scoreField) breakdown[a.scoreField] = checkScore(b[a.scoreField], false, `Nilai ${a.label}`, errors, a.scoreField)
+    breakdown[a.notesField] = checkText(b[a.notesField], `Catatan ${a.label}`, ASPECT_NOTES_MAX, errors, a.notesField)
+  }
+
+  // Materi & nilai Qur'an wajib bila hadir, kecuali pertemuan khusus Bahasa Arab.
+  const quranRequired = hadir && !isArabicOnly({ ...breakdown, tajwidMakhraj, tajwidHukum })
+
+  const materialType = b.materialType
+  if (materialType == null || materialType === '') {
+    if (quranRequired) errors.materialType = 'Jenis materi wajib dipilih.'
+  } else if (!MATERIAL_TYPES.includes(materialType as MaterialType)) {
+    errors.materialType = "Jenis materi harus 'surah', 'jilid', atau 'halaman'."
+  }
+
+  const materialDetail = typeof b.materialDetail === 'string' ? b.materialDetail.trim() : b.materialDetail
+  if (materialDetail == null || materialDetail === '') {
+    if (quranRequired) errors.materialDetail = 'Detail materi wajib diisi.'
+  } else if (typeof materialDetail !== 'string') {
+    errors.materialDetail = 'Detail materi harus berupa teks.'
+  } else if (materialDetail.length > MATERIAL_DETAIL_MAX) {
+    errors.materialDetail = `Detail materi maksimal ${MATERIAL_DETAIL_MAX} karakter.`
+  }
+
+  const readingScore = checkScore(b.readingScore, quranRequired, 'Nilai bacaan', errors, 'readingScore')
+  const memorizationScore = checkScore(b.memorizationScore, quranRequired, 'Nilai hafalan', errors, 'memorizationScore')
 
   if (Object.keys(errors).length > 0) throw new ValidationError(errors)
 
@@ -94,6 +106,7 @@ export function validateSessionInput(body: unknown, today: string): SessionInput
     tajwidMakhraj,
     tajwidHukum,
     homework,
+    ...breakdown,
   }
 }
 
@@ -157,6 +170,16 @@ const columns = {
   tajwidHukum: sessions.tajwidHukum,
   tajwidScore: sessions.tajwidScore,
   homework: sessions.homework,
+  ziyadahScore: sessions.ziyadahScore,
+  ziyadahNotes: sessions.ziyadahNotes,
+  murojaahScore: sessions.murojaahScore,
+  murojaahNotes: sessions.murojaahNotes,
+  tajwidNotes: sessions.tajwidNotes,
+  tahsinScore: sessions.tahsinScore,
+  tahsinNotes: sessions.tahsinNotes,
+  arabicNotes: sessions.arabicNotes,
+  examPrepScore: sessions.examPrepScore,
+  examPrepNotes: sessions.examPrepNotes,
   createdAt: sessions.createdAt,
 }
 
@@ -203,6 +226,16 @@ export async function createSession(teacherId: string, input: SessionInput): Pro
         tajwidHukum: input.tajwidHukum,
         tajwidScore: combineTajwid(input.tajwidMakhraj, input.tajwidHukum),
         homework: input.homework,
+        ziyadahScore: input.ziyadahScore,
+        ziyadahNotes: input.ziyadahNotes,
+        murojaahScore: input.murojaahScore,
+        murojaahNotes: input.murojaahNotes,
+        tajwidNotes: input.tajwidNotes,
+        tahsinScore: input.tahsinScore,
+        tahsinNotes: input.tahsinNotes,
+        arabicNotes: input.arabicNotes,
+        examPrepScore: input.examPrepScore,
+        examPrepNotes: input.examPrepNotes,
       })
       .returning(columns)
     return toSession(row)

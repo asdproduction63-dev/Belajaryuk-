@@ -6,8 +6,17 @@ import { PageHeader } from '#/components/PageHeader'
 import { useCallback, useMemo, useRef, useState } from 'react'
 import { SessionApiError, createSession, deleteSession, loadSetoranHarian, todayISO } from '#/lib/setoran'
 import type { SessionFieldErrors } from '#/lib/setoran'
-import { EMPTY_TAJWID_NOTES, TajwidNotesForm, checkTajwidNotes } from '#/components/TajwidNotesForm'
-import type { TajwidNotesValues } from '#/components/TajwidNotesForm'
+import { CatatanSetoranForm, EMPTY_CATATAN, checkCatatan } from '#/components/CatatanSetoranForm'
+import type { CatatanValues } from '#/components/CatatanSetoranForm'
+import {
+  BreakdownForm,
+  EMPTY_BREAKDOWN,
+  checkBreakdown,
+  isArabicOnlySelection,
+  selectedAspects,
+} from '#/components/BreakdownForm'
+import type { AspectKey } from '#/lib/breakdown'
+import type { BreakdownValues } from '#/components/BreakdownForm'
 import { StudentPicker } from '#/components/StudentPicker'
 import { ScoreForm } from '#/components/ScoreForm'
 import type { ScoreValues } from '#/components/ScoreForm'
@@ -104,7 +113,9 @@ function CatatSetoranPage() {
   const [scores, setScores] = useState<ScoreValues>(EMPTY_SCORES)
   const [showErrors, setShowErrors] = useState(false)
   const [material, setMaterial] = useState<MaterialValue>(DEFAULT_MATERIAL)
-  const [tajwid, setTajwid] = useState<TajwidNotesValues>(EMPTY_TAJWID_NOTES)
+  const [breakdown, setBreakdown] = useState<BreakdownValues>(EMPTY_BREAKDOWN)
+  const [picked, setPicked] = useState<Set<AspectKey>>(() => new Set())
+  const [notes, setNotes] = useState<CatatanValues>(EMPTY_CATATAN)
   const [serverErrors, setServerErrors] = useState<SessionFieldErrors>({})
   const [saving, setSaving] = useState(false)
   const [saveError, setSaveError] = useState<string | null>(null)
@@ -116,14 +127,20 @@ function CatatSetoranPage() {
   const reading = validateScore(scores.reading)
   const memorization = validateScore(scores.memorization)
   const materi = resolveMaterial(material)
-  const catatan = checkTajwidNotes(tajwid)
+  const selectedAspek = selectedAspects(breakdown, picked)
+  // Pertemuan khusus Bahasa Arab: materi & nilai Qur'an disembunyikan dan tidak dikirim.
+  const bahasaArab = isArabicOnlySelection(selectedAspek)
+  const aspek = checkBreakdown(breakdown, selectedAspek)
+  const catatan = checkCatatan(notes)
   const alreadyRecorded = selected ? doneIds.has(selected.id) : false
   const nextStudent = selected ? findNextStudent(students, selected.id, doneIds) : null
   const closeToast = useCallback(() => setToast(null), [])
 
   function resetForm() {
     setScores(EMPTY_SCORES)
-    setTajwid(EMPTY_TAJWID_NOTES)
+    setBreakdown(EMPTY_BREAKDOWN)
+    setPicked(new Set())
+    setNotes(EMPTY_CATATAN)
     setServerErrors({})
     setShowErrors(false)
     // Jenis materi, surah & jilid tetap; hanya rentang ayat/halaman yang dikosongkan.
@@ -138,27 +155,30 @@ function CatatSetoranPage() {
 
   async function handleSave() {
     if (!selected || saving) return
-    if (!reading.ok || !memorization.ok || !materi.ok || !catatan.ok) {
+    const quranOk = bahasaArab || (reading.ok && memorization.ok && materi.ok)
+    if (!quranOk || !aspek.ok || !catatan.ok) {
       // Isian tidak dihapus: guru cukup memperbaiki kolom yang ditandai.
       setShowErrors(true)
       focusFirstError()
       return
     }
     const student = selected
-    const snapshot = { scores, material, tajwid }
+    const snapshot = { scores, material, breakdown, picked, notes }
     setSaving(true)
     setSaveError(null)
     try {
       const saved = await createSession({
         studentId: student.id,
         sessionDate: date,
-        materialType: materi.type,
-        materialDetail: materi.detail,
-        readingScore: reading.value,
-        memorizationScore: memorization.value,
+        materialType: !bahasaArab && materi.ok ? materi.type : null,
+        materialDetail: !bahasaArab && materi.ok ? materi.detail : null,
+        readingScore: !bahasaArab && reading.ok ? reading.value : null,
+        memorizationScore: !bahasaArab && memorization.ok ? memorization.value : null,
         attendance: 'hadir',
-        // Catatan Bacaan & Tajwid ikut dalam satu kali simpan (opsional, null bila kosong).
+        // Breakdown aspek & catatan ikut dalam satu kali simpan (opsional, null bila kosong).
+        ...aspek.value,
         ...catatan.value,
+        readingNotes: bahasaArab ? null : catatan.value.readingNotes,
       })
       const nextSessions = [...sessions, saved]
       const done = new Set(nextSessions.map((s) => s.studentId))
@@ -172,8 +192,9 @@ function CatatSetoranPage() {
         id: Date.now(),
         title: `Setoran ${student.name} tersimpan`,
         detail: [
-          `Bacaan ${saved.readingScore}`,
-          `Hafalan ${saved.memorizationScore}`,
+          saved.readingScore === null && saved.arabicNotes !== null && 'Bahasa Arab',
+          saved.readingScore !== null && `Bacaan ${saved.readingScore}`,
+          saved.memorizationScore !== null && `Hafalan ${saved.memorizationScore}`,
           saved.tajwidScore !== null && `Tajwid ${saved.tajwidScore}`,
           saved.materialDetail,
         ]
@@ -187,7 +208,9 @@ function CatatSetoranPage() {
             setSelectedId(student.id)
             setScores(snapshot.scores)
             setMaterial(snapshot.material)
-            setTajwid(snapshot.tajwid)
+            setBreakdown(snapshot.breakdown)
+            setPicked(snapshot.picked)
+            setNotes(snapshot.notes)
             setShowErrors(false)
           } catch {
             setSaveError('Gagal mengurungkan. Coba lagi.')
@@ -211,6 +234,14 @@ function CatatSetoranPage() {
     } finally {
       setSaving(false)
     }
+  }
+
+  function clearServerError(field: keyof SessionFieldErrors) {
+    setServerErrors((prev) => {
+      const next = { ...prev }
+      delete next[field]
+      return next
+    })
   }
 
   function focusFirstError() {
@@ -267,28 +298,40 @@ function CatatSetoranPage() {
                 )}
               </div>
 
-              <MaterialPicker value={material} onChange={setMaterial} showErrors={showErrors} />
-
-              <ScoreForm
-                key={selected.id}
-                values={scores}
-                onChange={setScores}
-                showErrors={showErrors}
-              />
-
-              <TajwidNotesForm
-                key={`catatan-${selected.id}`}
-                values={tajwid}
-                onChange={setTajwid}
+              <BreakdownForm
+                key={`breakdown-${selected.id}`}
+                values={breakdown}
+                onChange={setBreakdown}
+                picked={picked}
+                onPickedChange={setPicked}
                 showErrors={showErrors}
                 serverErrors={serverErrors}
-                onFieldEdit={(field) =>
-                  setServerErrors((prev) => {
-                    const next = { ...prev }
-                    delete next[field]
-                    return next
-                  })
-                }
+                onFieldEdit={clearServerError}
+              />
+
+              {/* Disembunyikan (bukan dikosongkan) saat pertemuan Bahasa Arab, agar isian kembali bila guru
+                  memilih aspek Qur'an lagi; nilainya tidak dikirim selama pertemuan khusus Bahasa Arab. */}
+              {!bahasaArab && (
+                <>
+                  <MaterialPicker value={material} onChange={setMaterial} showErrors={showErrors} />
+
+                  <ScoreForm
+                    key={selected.id}
+                    values={scores}
+                    onChange={setScores}
+                    showErrors={showErrors}
+                  />
+                </>
+              )}
+
+              <CatatanSetoranForm
+                key={`catatan-${selected.id}`}
+                bahasaArab={bahasaArab}
+                values={notes}
+                onChange={setNotes}
+                showErrors={showErrors}
+                serverErrors={serverErrors}
+                onFieldEdit={clearServerError}
               />
 
               {/* Simpan & Lanjut */}

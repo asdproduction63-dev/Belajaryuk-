@@ -5,6 +5,7 @@ import { KerangkaHalaman } from '#/components/KerangkaHalaman'
 import { Ikon } from '#/components/Ikon'
 import type { ReactNode } from 'react'
 import { PageHeader } from '#/components/PageHeader'
+import { RincianBreakdown } from '#/components/RincianBreakdown'
 import { KEHADIRAN_LABEL, formatTanggalSesi, loadDetailSesi } from '#/lib/riwayat'
 import { scoreLabel } from '#/lib/score'
 import { seo } from '#/lib/seo'
@@ -59,32 +60,23 @@ function DetailSesiPage() {
           </dl>
         </section>
 
+        <section aria-labelledby="breakdown-title" className="rounded-lg border border-garis bg-kartu p-4 md:p-6">
+          <h2 id="breakdown-title" className="judul-bagian">
+            Breakdown
+          </h2>
+          <div className="mt-2">
+            <RincianBreakdown session={s} />
+          </div>
+        </section>
+
         <section
-          aria-labelledby="tajwid-title"
+          aria-labelledby="catatan-title"
           className="rounded-lg border border-garis bg-kartu p-4 md:p-6"
         >
-          <h2 id="tajwid-title" className="judul-bagian">
-            Catatan Bacaan &amp; Tajwid
+          <h2 id="catatan-title" className="judul-bagian">
+            Catatan Bacaan &amp; PR
           </h2>
           <dl className="mt-2 divide-y divide-garis">
-            <Row label="Nilai makhraj">
-              {skor(s.tajwidMakhraj)}
-            </Row>
-            <Row label="Nilai hukum bacaan">
-              {skor(s.tajwidHukum)}
-            </Row>
-            <Row label="Nilai tajwid">
-              {s.tajwidScore === null ? null : (
-                <span>
-                  {skor(s.tajwidScore)}
-                  <span className="ml-2 text-xs text-redup">
-                    {s.tajwidMakhraj !== null && s.tajwidHukum !== null
-                      ? 'rata-rata makhraj & hukum bacaan'
-                      : 'dari satu nilai yang diisi'}
-                  </span>
-                </span>
-              )}
-            </Row>
             <Row label="Kesalahan bacaan">
               {s.readingNotes && <span className="whitespace-pre-line">{s.readingNotes}</span>}
             </Row>

@@ -45,7 +45,7 @@ const KOLOM_MURID = {
   teacherId: students.teacherId,
 }
 
-/** Catatan setoran lengkap: tanggal, kehadiran, materi, semua nilai, catatan bacaan, PR. */
+/** Catatan setoran lengkap: tanggal, kehadiran, materi, semua nilai, catatan bacaan, PR, breakdown aspek. */
 const KOLOM_SETORAN = {
   id: sessions.id,
   studentId: sessions.studentId,
@@ -60,6 +60,18 @@ const KOLOM_SETORAN = {
   attendance: sessions.attendance,
   readingNotes: sessions.readingNotes,
   homework: sessions.homework,
+  // Breakdown aspek (lihat #/lib/breakdown)
+  ziyadahScore: sessions.ziyadahScore,
+  ziyadahNotes: sessions.ziyadahNotes,
+  murojaahScore: sessions.murojaahScore,
+  murojaahNotes: sessions.murojaahNotes,
+  tajwidNotes: sessions.tajwidNotes,
+  tahsinScore: sessions.tahsinScore,
+  tahsinNotes: sessions.tahsinNotes,
+  arabicScore: sessions.arabicScore,
+  arabicNotes: sessions.arabicNotes,
+  examPrepScore: sessions.examPrepScore,
+  examPrepNotes: sessions.examPrepNotes,
   createdAt: sessions.createdAt,
   updatedAt: sessions.updatedAt,
   teacherId: sessions.teacherId,

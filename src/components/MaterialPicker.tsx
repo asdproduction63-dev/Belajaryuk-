@@ -36,7 +36,7 @@ export function MaterialPicker({ value, onChange, showErrors }: MaterialPickerPr
 
   return (
     <div className="space-y-3">
-      <h2 className="langkah"><span className="langkah-no">2.</span> Pilih Materi</h2>
+      <h2 className="langkah"><span className="langkah-no">3.</span> Pilih Materi</h2>
 
       <div role="tablist" aria-label="Jenis materi" className="flex w-full rounded-lg bg-permukaan p-1 sm:inline-flex sm:w-auto">
         {TABS.map((t) => (

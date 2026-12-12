@@ -10,6 +10,7 @@ import { getRequestHeaders } from '@tanstack/react-start/server'
 import { requireSession } from '#/server/require-session'
 import { listStudents } from '#/server/students'
 import { isValidDate, listSessionsByDate } from '#/server/sessions'
+import type { BreakdownFields } from '#/lib/breakdown'
 
 export type MaterialType = 'surah' | 'jilid' | 'halaman'
 export type Attendance = 'hadir' | 'izin' | 'alpha'
@@ -27,10 +28,12 @@ export interface Student {
   createdAt: string // ISO
 }
 
-export interface SessionInput {
+// Breakdown aspek (Ziyadah, Murojaah, Tajwid, Tahsin, Bahasa Arab, Persiapan Ulangan) — lihat #/lib/breakdown.
+export interface SessionInput extends BreakdownFields {
   studentId: string
   sessionDate: string // YYYY-MM-DD
-  // Wajib bila attendance = 'hadir'; boleh null untuk 'izin' / 'alpha'.
+  // Wajib bila attendance = 'hadir' (kecuali pertemuan khusus Bahasa Arab, lihat isArabicOnly);
+  // boleh null untuk 'izin' / 'alpha'.
   materialType: MaterialType | null
   materialDetail: string | null
   readingScore: number | null

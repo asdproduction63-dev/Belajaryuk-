@@ -176,6 +176,20 @@ export const sessions = pgTable(
     attendance: text('attendance', { enum: ATTENDANCES }).notNull().default('hadir'),
     readingNotes: text('reading_notes'),
     homework: text('homework'),
+    // Breakdown aspek (#/lib/breakdown): nilai 0–100 & catatan per aspek, semuanya opsional.
+    // Tajwid memakai tajwid_score di atas sebagai nilainya, jadi hanya punya kolom catatan.
+    // arabic_score tidak lagi diisi (Bahasa Arab hanya catatan); kolomnya disimpan untuk data lama.
+    ziyadahScore: smallint('ziyadah_score'),
+    ziyadahNotes: text('ziyadah_notes'),
+    murojaahScore: smallint('murojaah_score'),
+    murojaahNotes: text('murojaah_notes'),
+    tajwidNotes: text('tajwid_notes'),
+    tahsinScore: smallint('tahsin_score'),
+    tahsinNotes: text('tahsin_notes'),
+    arabicScore: smallint('arabic_score'),
+    arabicNotes: text('arabic_notes'),
+    examPrepScore: smallint('exam_prep_score'),
+    examPrepNotes: text('exam_prep_notes'),
     createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
     updatedAt: timestamp('updated_at', { withTimezone: true })
       .defaultNow()
@@ -196,10 +210,20 @@ export const sessions = pgTable(
     check('sessions_tajwid_makhraj_check', sql`${table.tajwidMakhraj} between 0 and 100`),
     check('sessions_tajwid_hukum_check', sql`${table.tajwidHukum} between 0 and 100`),
     check('sessions_attendance_check', sql`${table.attendance} in ('hadir', 'izin', 'alpha')`),
-    // Murid yang hadir wajib punya nilai bacaan, hafalan, dan materi.
+    check('sessions_ziyadah_score_check', sql`${table.ziyadahScore} between 0 and 100`),
+    check('sessions_murojaah_score_check', sql`${table.murojaahScore} between 0 and 100`),
+    check('sessions_tahsin_score_check', sql`${table.tahsinScore} between 0 and 100`),
+    check('sessions_arabic_score_check', sql`${table.arabicScore} between 0 and 100`),
+    check('sessions_exam_prep_score_check', sql`${table.examPrepScore} between 0 and 100`),
+    check(
+      'sessions_breakdown_notes_check',
+      sql`coalesce(char_length(${table.ziyadahNotes}), 0) <= 500 and coalesce(char_length(${table.murojaahNotes}), 0) <= 500 and coalesce(char_length(${table.tajwidNotes}), 0) <= 500 and coalesce(char_length(${table.tahsinNotes}), 0) <= 500 and coalesce(char_length(${table.arabicNotes}), 0) <= 500 and coalesce(char_length(${table.examPrepNotes}), 0) <= 500`,
+    ),
+    // Murid yang hadir wajib punya nilai bacaan, hafalan, dan materi, kecuali pertemuan khusus
+    // Bahasa Arab (catatan Bahasa Arab terisi; aturan lengkapnya di isArabicOnly, #/lib/breakdown).
     check(
       'sessions_hadir_requires_scores',
-      sql`${table.attendance} <> 'hadir' or (${table.readingScore} is not null and ${table.memorizationScore} is not null and ${table.materialType} is not null and ${table.materialDetail} is not null)`,
+      sql`${table.attendance} <> 'hadir' or (${table.readingScore} is not null and ${table.memorizationScore} is not null and ${table.materialType} is not null and ${table.materialDetail} is not null) or ${table.arabicNotes} is not null`,
     ),
   ],
 )
