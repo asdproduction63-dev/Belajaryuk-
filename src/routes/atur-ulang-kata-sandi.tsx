@@ -7,8 +7,10 @@ import { Ikon } from '#/components/Ikon'
 import { useState } from 'react'
 import type { FormEvent } from 'react'
 import { AuthCard } from '#/components/AuthCard'
-import { Field, FormError, SubmitButton } from '#/components/FormField'
-import { PASSWORD_MIN, authClient, authErrorMessage, validateNewPassword } from '#/lib/auth-client'
+import { FormError, SubmitButton } from '#/components/FormField'
+import { authClient, authErrorMessage } from '#/lib/auth-client'
+import { KolomSandiBaru } from '#/components/ProgresSandi'
+import { validateSandiBaru, validateUlangSandi } from '#/lib/aturan-sandi'
 import { seo } from '#/lib/seo'
 
 interface Search {
@@ -56,10 +58,10 @@ function AturUlangPage() {
   async function onSubmit(e: FormEvent) {
     e.preventDefault()
     const next: typeof errors = {}
-    const pErr = validateNewPassword(password)
+    const pErr = validateSandiBaru(password)
     if (pErr) next.password = pErr
-    if (ulang === '') next.ulang = 'Ulangi kata sandi baru.'
-    else if (ulang !== password) next.ulang = 'Kedua kata sandi tidak sama. Ketik ulang dengan teliti.'
+    const uErr = validateUlangSandi(password, ulang)
+    if (uErr) next.ulang = uErr
     setErrors(next)
     setFormError(null)
     if (Object.keys(next).length > 0) return
@@ -87,24 +89,14 @@ function AturUlangPage() {
     <AuthCard title="Buat kata sandi baru" subtitle="Setelah disimpan, semua perangkat yang masih masuk akan dikeluarkan.">
       <form onSubmit={onSubmit} noValidate className="space-y-4">
         <FormError message={formError} />
-        <Field
-          id="password"
+        <KolomSandiBaru
           label="Kata sandi baru"
-          type="password"
-          autoComplete="new-password"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          error={errors.password}
-          hint={`Minimal ${PASSWORD_MIN} karakter.`}
-        />
-        <Field
-          id="ulang"
-          label="Ulangi kata sandi baru"
-          type="password"
-          autoComplete="new-password"
-          value={ulang}
-          onChange={(e) => setUlang(e.target.value)}
-          error={errors.ulang}
+          sandi={password}
+          ulang={ulang}
+          errors={errors}
+          onSandi={setPassword}
+          onUlang={setUlang}
+          onErrors={(e) => setErrors((v) => ({ ...v, ...e }))}
         />
         <SubmitButton busy={busy} busyText="Menyimpan…">
           Simpan kata sandi baru

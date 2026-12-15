@@ -14,6 +14,7 @@ import { APIError, createAuthMiddleware, getSessionFromCtx, isAPIError } from 'b
 import { drizzleAdapter } from 'better-auth/adapters/drizzle'
 import { phoneNumber, username } from 'better-auth/plugins'
 import { tanstackStartCookies } from 'better-auth/tanstack-start'
+import { validateSandiBaru } from '#/lib/aturan-sandi'
 import { db } from '#/server/db'
 import { sendPasswordResetEmail } from '#/server/email'
 import { catatGagal, cekKunci, pesanKunci, resetHitungan } from '#/server/kunci-login'
@@ -71,6 +72,13 @@ async function cekKuotaWa(body: Record<string, unknown>, jenis: 'verifikasi' | '
   if (tolak) throw new APIError('TOO_MANY_REQUESTS', { message: tolak, code: 'WA_QUOTA_EXCEEDED' })
 }
 
+/** Diperiksa juga di server karena pemeriksaan di form bisa dilewati dengan memanggil API langsung. */
+function tolakSandiLemah(sandi: unknown) {
+  if (typeof sandi !== 'string') return
+  const pesan = validateSandiBaru(sandi)
+  if (pesan) throw new APIError('BAD_REQUEST', { message: pesan, code: 'PASSWORD_TOO_WEAK' })
+}
+
 // Endpoint plugin phoneNumber yang TIDAK dipakai aplikasi ini ditutup, dan kolom nomor tidak boleh
 // diisi langsung lewat pendaftaran/ubah profil (harus lewat kode OTP).
 const batasiNomorWa = createAuthMiddleware(async (ctx) => {
@@ -104,6 +112,12 @@ const batasiNomorWa = createAuthMiddleware(async (ctx) => {
     case '/sign-up/email':
     case '/update-user':
       if ('phoneNumber' in body || 'phoneNumberVerified' in body) throw new APIError('BAD_REQUEST')
+      if (ctx.path === '/sign-up/email') tolakSandiLemah(body.password)
+      break
+    case '/reset-password':
+    case '/phone-number/reset-password':
+    case '/change-password':
+      tolakSandiLemah(body.newPassword)
       break
   }
 })

@@ -404,6 +404,44 @@ a.text-tautan.hover\:underline {
   transition: width 250ms ease-out;
 }
 
+/* ── Progres kata sandi baru ────────────────────────────────────────
+   Bilah terisi mengikuti ketikan; centang muncul sekali saat satu syarat terpenuhi. */
+.progres-sandi {
+  height: 4px;
+  overflow: hidden;
+  border-radius: 2px;
+  background-color: var(--color-garis);
+}
+.progres-sandi-isi {
+  height: 100%;
+  background-color: var(--color-aksen);
+  transform-origin: left;
+  transition: transform 300ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.syarat-kotak {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 1rem;
+  height: 1rem;
+  border: 1px solid var(--color-garis-kuat);
+  border-radius: var(--radius-md);
+  transition: background-color 200ms ease-out, border-color 200ms ease-out;
+}
+.syarat-kotak[data-terpenuhi='true'] {
+  border-color: var(--color-aksen);
+  background-color: var(--color-aksen);
+  color: var(--color-aksen-teks);
+}
+.syarat-centang {
+  animation: centang-muncul 200ms ease-out both;
+}
+@keyframes centang-muncul {
+  from { opacity: 0; transform: scale(0.5); }
+  to { opacity: 1; transform: none; }
+}
+
 /* ── Kerangka halaman (skeleton) saat pindah halaman ──────────────────────────
    Blok warna permukaan yang meredup-terang pelan (1,6 detik), tanpa kilau berjalan. */
 .kerangka {
@@ -440,12 +478,12 @@ a.text-tautan.hover\:underline {
   to { opacity: 1; transform: none; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .tanda-memuat, .layar-memuat, .muncul-kartu, .kerangka {
+  .tanda-memuat, .layar-memuat, .muncul-kartu, .kerangka, .syarat-centang {
     animation: none !important;
   }
   .tanda-memuat { opacity: 1; }
   .sidebar { transition: none; }
-  .bilah-progres-isi { transition: none; }
+  .bilah-progres-isi, .progres-sandi-isi, .syarat-kotak { transition: none; }
 }
 
 /* ── Cetak laporan (Rekap Bulanan → Pratinjau laporan) ───────────────────────

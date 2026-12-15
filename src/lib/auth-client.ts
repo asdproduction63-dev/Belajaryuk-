@@ -2,6 +2,7 @@
 // satu origin dengan aplikasi sehingga cookie sesi terkirim otomatis.
 import { createAuthClient } from 'better-auth/react'
 import { phoneNumberClient, usernameClient } from 'better-auth/client/plugins'
+import { PASSWORD_MIN } from '#/lib/aturan-sandi'
 
 export const authClient = createAuthClient({
   plugins: [usernameClient(), phoneNumberClient()],
@@ -11,7 +12,6 @@ export const authClient = createAuthClient({
 // Aturan & pesan (dipakai halaman daftar dan masuk)
 // ---------------------------------------------------------------------------
 export const USERNAME_RE = /^[a-z0-9_]{3,20}$/
-export const PASSWORD_MIN = 8
 export const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
 export function validateEmail(v: string): string | null {
@@ -51,14 +51,6 @@ export function tampilNomorWa(nomor: string): string {
 
 export const validateKodeOtp = (v: string): string | null =>
   /^\d{6}$/.test(v.trim()) ? null : 'Masukkan 6 angka kode dari WhatsApp.'
-
-/** Kata sandi baru — aturan sama dengan pendaftaran (minimal PASSWORD_MIN karakter). */
-export function validateNewPassword(v: string): string | null {
-  if (v === '') return 'Kata sandi baru wajib diisi.'
-  if (v.length < PASSWORD_MIN) return `Kata sandi terlalu pendek, minimal ${PASSWORD_MIN} karakter.`
-  if (v.length > 128) return 'Kata sandi terlalu panjang, maksimal 128 karakter.'
-  return null
-}
 
 /** Hanya izinkan redirect ke path internal (cegah open redirect ke situs lain). */
 export function safeRedirect(v: unknown): string {
@@ -101,6 +93,8 @@ export function authErrorMessage(err: { code?: string; status?: number; message?
       return 'Format email tidak valid.'
     case 'PASSWORD_TOO_SHORT':
       return `Kata sandi minimal ${PASSWORD_MIN} karakter.`
+    case 'PASSWORD_TOO_WEAK':
+      return 'Kata sandi harus memuat huruf besar, huruf kecil, dan angka.'
     case 'PASSWORD_TOO_LONG':
       return 'Kata sandi terlalu panjang.'
     case 'INVALID_OTP':

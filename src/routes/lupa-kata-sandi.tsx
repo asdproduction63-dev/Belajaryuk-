@@ -9,16 +9,16 @@ import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
 import { AuthCard } from '#/components/AuthCard'
 import { Field, FormError, SubmitButton } from '#/components/FormField'
+import { KolomSandiBaru } from '#/components/ProgresSandi'
+import { validateSandiBaru, validateUlangSandi } from '#/lib/aturan-sandi'
 import { seo } from '#/lib/seo'
 import {
-  PASSWORD_MIN,
   authClient,
   authErrorMessage,
   normalisasiNomorWa,
   tampilNomorWa,
   validateEmail,
   validateKodeOtp,
-  validateNewPassword,
   validateNomorWa,
 } from '#/lib/auth-client'
 
@@ -174,10 +174,10 @@ function IsiKodeWa({ nomor, onGantiAkun }: { nomor: string; onGantiAkun: () => v
     const next: typeof errors = {}
     const kErr = validateKodeOtp(kode)
     if (kErr) next.kode = kErr
-    const pErr = validateNewPassword(password)
+    const pErr = validateSandiBaru(password)
     if (pErr) next.password = pErr
-    if (ulang === '') next.ulang = 'Ulangi kata sandi baru.'
-    else if (ulang !== password) next.ulang = 'Kedua kata sandi tidak sama. Ketik ulang dengan teliti.'
+    const uErr = validateUlangSandi(password, ulang)
+    if (uErr) next.ulang = uErr
     setErrors(next)
     setFormError(null)
     setInfo(null)
@@ -233,24 +233,15 @@ function IsiKodeWa({ nomor, onGantiAkun }: { nomor: string; onGantiAkun: () => v
           onChange={(e) => setKode(e.target.value.replace(/\D/g, ''))}
           error={errors.kode}
         />
-        <Field
-          id="password"
+        <KolomSandiBaru
           label="Kata sandi baru"
-          type="password"
-          autoComplete="new-password"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          error={errors.password}
-          hint={`Minimal ${PASSWORD_MIN} karakter. Setelah disimpan, semua perangkat yang masih masuk akan dikeluarkan.`}
-        />
-        <Field
-          id="ulang"
-          label="Ulangi kata sandi baru"
-          type="password"
-          autoComplete="new-password"
-          value={ulang}
-          onChange={(e) => setUlang(e.target.value)}
-          error={errors.ulang}
+          hint="Setelah disimpan, semua perangkat yang masih masuk akan dikeluarkan."
+          sandi={password}
+          ulang={ulang}
+          errors={errors}
+          onSandi={setPassword}
+          onUlang={setUlang}
+          onErrors={(e) => setErrors((v) => ({ ...v, ...e }))}
         />
         <SubmitButton busy={busy} busyText="Menyimpan…">
           Simpan kata sandi baru

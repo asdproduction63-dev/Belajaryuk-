@@ -8,20 +8,21 @@ import type { FormEvent } from 'react'
 import { AuthCard } from '#/components/AuthCard'
 import { Field, FormError, SubmitButton } from '#/components/FormField'
 import {
-  PASSWORD_MIN,
   authClient,
   authErrorMessage,
   safeRedirect,
   validateNomorWa,
   validateUsername,
 } from '#/lib/auth-client'
+import { validateSandiBaru, validateUlangSandi } from '#/lib/aturan-sandi'
 import { getCurrentTeacher } from '#/lib/session'
 import { seo } from '#/lib/seo'
+import { KolomSandiBaru } from '#/components/ProgresSandi'
 import { TautkanWa } from '#/components/TautkanWa'
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
-type Fields = 'username' | 'email' | 'name' | 'password' | 'wa'
+type Fields = 'username' | 'email' | 'name' | 'password' | 'ulang' | 'wa'
 
 export const Route = createFileRoute('/daftar')({
   validateSearch: (s: Record<string, unknown>): { redirect?: string } =>
@@ -39,7 +40,7 @@ export const Route = createFileRoute('/daftar')({
 function DaftarPage() {
   const search = Route.useSearch()
   const router = useRouter()
-  const [values, setValues] = useState<Record<Fields, string>>({ username: '', email: '', name: '', password: '', wa: '' })
+  const [values, setValues] = useState<Record<Fields, string>>({ username: '', email: '', name: '', password: '', ulang: '', wa: '' })
   const [errors, setErrors] = useState<Partial<Record<Fields, string>>>({})
   const [formError, setFormError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
@@ -57,7 +58,10 @@ function DaftarPage() {
     if (email === '') errs.email = 'Email wajib diisi.'
     else if (!EMAIL_RE.test(email)) errs.email = 'Format email tidak valid.'
     if (values.name.trim() === '') errs.name = 'Nama lengkap wajib diisi.'
-    if (values.password.length < PASSWORD_MIN) errs.password = `Kata sandi minimal ${PASSWORD_MIN} karakter.`
+    const p = validateSandiBaru(values.password)
+    if (p) errs.password = p
+    const ul = validateUlangSandi(values.password, values.ulang)
+    if (ul) errs.ulang = ul
     if (values.wa.trim() !== '') {
       const w = validateNomorWa(values.wa)
       if (w) errs.wa = w
@@ -148,15 +152,14 @@ function DaftarPage() {
           onChange={set('name')}
           error={errors.name}
         />
-        <Field
-          id="password"
+        <KolomSandiBaru
           label="Kata sandi"
-          type="password"
-          autoComplete="new-password"
-          value={values.password}
-          onChange={set('password')}
-          error={errors.password}
-          hint={`Minimal ${PASSWORD_MIN} karakter.`}
+          sandi={values.password}
+          ulang={values.ulang}
+          errors={errors}
+          onSandi={(password) => setValues((v) => ({ ...v, password }))}
+          onUlang={(ulang) => setValues((v) => ({ ...v, ulang }))}
+          onErrors={(e) => setErrors((v) => ({ ...v, ...e }))}
         />
         <Field
           id="wa"
