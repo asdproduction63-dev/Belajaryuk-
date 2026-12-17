@@ -15,9 +15,18 @@ import { drizzleAdapter } from 'better-auth/adapters/drizzle'
 import { phoneNumber, username } from 'better-auth/plugins'
 import { tanstackStartCookies } from 'better-auth/tanstack-start'
 import { validateSandiBaru } from '#/lib/aturan-sandi'
+import { bacaIdAnggota, miripIdAnggota } from '#/lib/id-anggota'
 import { db } from '#/server/db'
 import { sendPasswordResetEmail } from '#/server/email'
-import { catatGagal, cekKunci, pesanKunci, resetHitungan } from '#/server/kunci-login'
+import {
+  catatGagal,
+  cekKunci,
+  idAnggotaDari,
+  pesanKunci,
+  resetHitungan,
+  usernameDariIdAnggota,
+  wajibPakaiId,
+} from '#/server/kunci-login'
 import { ambilKuotaWa } from '#/server/kuota-wa'
 import type { Identitas, StatusKunci } from '#/server/kunci-login'
 import * as schema from '#/server/schema'
@@ -79,6 +88,12 @@ function tolakSandiLemah(sandi: unknown) {
   if (pesan) throw new APIError('BAD_REQUEST', { message: pesan, code: 'PASSWORD_TOO_WEAK' })
 }
 
+/** displayUsername ikut diperiksa: plugin username memakainya sebagai username bila username kosong. */
+function tolakUsernameMiripId(body: Record<string, unknown>) {
+  if ([body.username, body.displayUsername].some((v) => typeof v === 'string' && miripIdAnggota(v)))
+    throw new APIError('BAD_REQUEST', { message: 'Username tidak boleh berupa 8–10 angka saja.', code: 'USERNAME_LIKE_MEMBER_ID' })
+}
+
 // Endpoint plugin phoneNumber yang TIDAK dipakai aplikasi ini ditutup, dan kolom nomor tidak boleh
 // diisi langsung lewat pendaftaran/ubah profil (harus lewat kode OTP).
 const batasiNomorWa = createAuthMiddleware(async (ctx) => {
@@ -87,9 +102,23 @@ const batasiNomorWa = createAuthMiddleware(async (ctx) => {
     case '/sign-in/username':
     case '/sign-in/email': {
       // Akun terkunci ditolak SEBELUM kata sandi diperiksa (lihat #/server/kunci-login).
-      const id = identitasMasuk(ctx.path, body)
+      // ID anggota ditukar dengan username pemiliknya lebih dulu, supaya pemeriksaan kunci di sini
+      // dan hitungan salah sandi di hook `after` mengenai akun yang sama.
+      const idAnggota =
+        ctx.path === '/sign-in/username' && typeof body.username === 'string' ? bacaIdAnggota(body.username) : null
+      const pemilik = idAnggota ? await usernameDariIdAnggota(idAnggota) : null
+      const username = pemilik ?? idAnggota
+      const id = username ? { username } : identitasMasuk(ctx.path, body)
+      // Akun baru hanya bisa masuk dengan ID. Jawabannya sama seperti sandi salah dan tidak dihitung
+      // sebagai percobaan, jadi orang yang hanya tahu username/email tidak bisa mengunci akun itu.
+      if (!pemilik && id && (await wajibPakaiId(id)))
+        throw new APIError('UNAUTHORIZED', {
+          message: 'Invalid username or password',
+          code: 'username' in id ? 'INVALID_USERNAME_OR_PASSWORD' : 'INVALID_EMAIL_OR_PASSWORD',
+        })
       const kunci = id ? await cekKunci(id) : null
       if (kunci) throw errorKunci(kunci)
+      if (username) return { context: { body: { ...body, username } } }
       break
     }
     case '/sign-in/phone-number':
@@ -112,6 +141,7 @@ const batasiNomorWa = createAuthMiddleware(async (ctx) => {
     case '/sign-up/email':
     case '/update-user':
       if ('phoneNumber' in body || 'phoneNumberVerified' in body) throw new APIError('BAD_REQUEST')
+      tolakUsernameMiripId(body)
       if (ctx.path === '/sign-up/email') tolakSandiLemah(body.password)
       break
     case '/reset-password':
@@ -155,6 +185,10 @@ export const auth = betterAuth({
       maxAge: 5 * 60, // detik
     },
   },
+  user: {
+    // Hanya dibaca: nilainya dari trigger database. input: false menolak kiriman dari browser.
+    additionalFields: { memberId: { type: 'string', required: false, input: false } },
+  },
   emailAndPassword: {
     enabled: true,
     minPasswordLength: 8,
@@ -168,6 +202,7 @@ export const auth = betterAuth({
       void sendPasswordResetEmail({
         to: user.email,
         name: (user as { username?: string | null }).username ?? null,
+        memberId: (user as { memberId?: string | null }).memberId ?? null,
         url,
         expiresInMinutes: RESET_PASSWORD_EXPIRES_MINUTES,
       })
@@ -191,9 +226,14 @@ export const auth = betterAuth({
       // Pengiriman WAJIB ditunggu (promise dikembalikan ke plugin): di Vercel fungsi server dibekukan
       // begitu respons terkirim, jadi panggilan ke Fonnte yang tidak ditunggu bisa tidak pernah jalan.
       // Fungsi kirim tidak pernah melempar error, jadi respons ke browser tetap sama.
-      sendOTP: ({ phoneNumber: nomor, code }) => kirimKodeVerifikasiWa(nomor, code, WA_OTP_EXPIRES_MINUTES),
-      sendPasswordResetOTP: ({ phoneNumber: nomor, code }) =>
-        kirimKodePemulihanWa(nomor, code, WA_OTP_EXPIRES_MINUTES),
+      // Kedua pesan menyertakan ID anggota, karena ID itulah yang dipakai untuk masuk.
+      sendOTP: async ({ phoneNumber: nomor, code }, ctx) => {
+        const sesi = ctx ? await getSessionFromCtx(ctx) : null
+        const id = sesi ? await idAnggotaDari({ userId: sesi.user.id }) : null
+        await kirimKodeVerifikasiWa(nomor, code, WA_OTP_EXPIRES_MINUTES, id)
+      },
+      sendPasswordResetOTP: async ({ phoneNumber: nomor, code }) =>
+        kirimKodePemulihanWa(nomor, code, WA_OTP_EXPIRES_MINUTES, await idAnggotaDari({ nomorWa: nomor })),
     }),
     // Harus paling akhir: meneruskan cookie yang diperbarui Better Auth (termasuk cookie cache sesi
     // di atas) ketika getSession dipanggil dari server function / loader TanStack Start.

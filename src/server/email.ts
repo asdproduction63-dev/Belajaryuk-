@@ -9,12 +9,16 @@
 // Fungsi ini tidak pernah melempar error ke pemanggil: kegagalan hanya dicatat di log, supaya
 // permintaan tautan pemulihan selalu mendapat jawaban yang sama (tidak membocorkan akun).
 
+import { tampilIdAnggota } from '#/lib/id-anggota'
+
 const RESEND_URL = 'https://api.resend.com/emails'
 
 interface ResetEmail {
   to: string
   /** Nama tampilan penerima (username akun); tidak wajib. */
   name?: string | null
+  /** ID anggota untuk masuk; ikut dikirim supaya yang lupa ID bisa melihatnya lagi. */
+  memberId?: string | null
   url: string
   /** Masa berlaku tautan dalam menit, untuk teks email. */
   expiresInMinutes: number
@@ -23,11 +27,13 @@ interface ResetEmail {
 const escapeHtml = (s: string) =>
   s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!)
 
-function isiEmail({ name, url, expiresInMinutes }: ResetEmail) {
+function isiEmail({ name, memberId, url, expiresInMinutes }: ResetEmail) {
   const sapaan = name ? `Assalamu'alaikum, ${name}.` : "Assalamu'alaikum."
+  const barisId = memberId ? `ID anggota Anda untuk masuk: ${tampilIdAnggota(memberId)}` : null
   const text = [
     sapaan,
     '',
+    ...(barisId ? [barisId, ''] : []),
     'Kami menerima permintaan untuk mengatur ulang kata sandi akun Anda.',
     'Buka tautan berikut untuk membuat kata sandi baru:',
     url,
@@ -37,7 +43,7 @@ function isiEmail({ name, url, expiresInMinutes }: ResetEmail) {
   ].join('\n')
   const html = `<div style="font-family:system-ui,-apple-system,Segoe UI,sans-serif;font-size:15px;line-height:1.6;color:#1e293b;max-width:520px">
 <p>${escapeHtml(sapaan)}</p>
-<p>Kami menerima permintaan untuk mengatur ulang kata sandi akun Anda.</p>
+${barisId ? `<p>${escapeHtml(barisId)}</p>\n` : ''}<p>Kami menerima permintaan untuk mengatur ulang kata sandi akun Anda.</p>
 <p><a href="${escapeHtml(url)}" style="display:inline-block;background:#059669;color:#fff;text-decoration:none;font-weight:600;padding:10px 18px;border-radius:10px">Atur ulang kata sandi</a></p>
 <p style="font-size:13px;color:#475569">Tautan ini berlaku ${expiresInMinutes} menit dan hanya bisa dipakai sekali. Bila tombol tidak bisa diklik, salin alamat ini ke peramban:<br><span style="word-break:break-all">${escapeHtml(url)}</span></p>
 <p style="font-size:13px;color:#475569">Bila Anda tidak meminta pengaturan ulang, abaikan email ini — kata sandi Anda tidak berubah.</p>

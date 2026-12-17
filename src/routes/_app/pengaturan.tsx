@@ -26,6 +26,7 @@ import { jenisPerangkat, pasangAplikasi, useStatusPasang } from '#/lib/pwa'
 import type { JenisPerangkat } from '#/lib/pwa'
 import { seo } from '#/lib/seo'
 import { tampilNomorWa } from '#/lib/auth-client'
+import { tampilIdAnggota } from '#/lib/id-anggota'
 
 export const Route = createFileRoute('/_app/pengaturan')({
   loader: () => loadPengaturan(),
@@ -57,6 +58,7 @@ function PengaturanPage() {
         <ProfilGuru
           displayName={data.displayName}
           username={data.username}
+          memberId={data.memberId}
           theme={data.theme}
           phoneNumber={data.phoneNumber}
         />
@@ -211,11 +213,13 @@ function PasangAplikasi() {
 function ProfilGuru({
   displayName,
   username,
+  memberId,
   theme,
   phoneNumber,
 }: {
   displayName: string | null
   username: string | null
+  memberId: string | null
   theme: Theme
   phoneNumber: string | null
 }) {
@@ -279,6 +283,11 @@ function ProfilGuru({
       <div className="mt-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-3 border-t border-garis pt-3">
         <p className="text-sm text-redup">
           Akun <span className="font-medium text-teks">{username ? `@${username}` : '–'}</span>
+          {memberId && (
+            <span className="block">
+              ID anggota <span className="font-medium text-teks tabular-nums select-all">{tampilIdAnggota(memberId)}</span>
+            </span>
+          )}
         </p>
         <PilihTema theme={theme} />
       </div>

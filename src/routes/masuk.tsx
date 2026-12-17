@@ -1,10 +1,12 @@
-// /masuk — guru masuk dengan username ATAU email, plus kata sandi.
+// /masuk — guru masuk dengan ID anggota + kata sandi. Akun dari sebelum ada ID anggota masih bisa
+// memakai username atau email (user.login_requires_id, lihat #/server/auth).
 import { Link, createFileRoute, redirect, useRouter } from '@tanstack/react-router'
 import { useState } from 'react'
 import type { FormEvent } from 'react'
 import { AuthCard } from '#/components/AuthCard'
 import { Field, FormError, SubmitButton } from '#/components/FormField'
 import { authClient, authErrorMessage, safeRedirect } from '#/lib/auth-client'
+import { bacaIdAnggota } from '#/lib/id-anggota'
 import { mulaiMemuatAwal, selesaiMemuatAwal } from '#/lib/memuat-awal'
 import { seo } from '#/lib/seo'
 import { getCurrentTeacher } from '#/lib/session'
@@ -38,7 +40,7 @@ function MasukPage() {
     e.preventDefault()
     const id = identifier.trim()
     const next: typeof errors = {}
-    if (id === '') next.identifier = 'Username atau email wajib diisi.'
+    if (id === '') next.identifier = 'ID anggota wajib diisi.'
     if (password === '') next.password = 'Kata sandi wajib diisi.'
     setErrors(next)
     setFormError(null)
@@ -59,9 +61,9 @@ function MasukPage() {
         ['INVALID_USERNAME_OR_PASSWORD', 'INVALID_EMAIL_OR_PASSWORD', 'INVALID_USERNAME', 'USERNAME_TOO_SHORT', 'USERNAME_TOO_LONG', 'INVALID_EMAIL'].includes(error.code ?? ''))
       setFormError(
         credentialError
-          ? isEmail
-            ? 'Email atau kata sandi salah.'
-            : 'Username atau kata sandi salah.'
+          ? bacaIdAnggota(id)
+            ? 'ID anggota atau kata sandi salah.'
+            : 'Gagal masuk. Gunakan ID anggota Anda, lalu periksa kata sandinya.'
           : authErrorMessage(error),
       )
       setBusy(false)
@@ -89,13 +91,14 @@ function MasukPage() {
         <FormError message={formError} />
         <Field
           id="identifier"
-          label="Username atau email"
+          label="ID anggota"
           autoComplete="username"
           autoCapitalize="none"
           spellCheck={false}
           value={identifier}
           onChange={(e) => setIdentifier(e.target.value)}
           error={errors.identifier}
+          hint="Contoh: 4827-0042. Akun lama masih bisa memakai username atau email."
         />
         <Field
           id="password"
@@ -109,7 +112,7 @@ function MasukPage() {
         <p className="-mt-2 text-xs text-redup">Demi keamanan, akun dikunci setelah 3 kali salah kata sandi.</p>
         <p className="-mt-2 text-right text-sm">
           <Link to="/lupa-kata-sandi" className="font-semibold text-tautan hover:underline">
-            Lupa kata sandi?
+            Lupa ID atau kata sandi?
           </Link>
         </p>
         <SubmitButton busy={busy} busyText="Memeriksa…">

@@ -1,5 +1,7 @@
 // /daftar — pendaftaran akun guru: username, email, nama lengkap, kata sandi.
 // Setelah berhasil, Better Auth langsung membuat sesi (guru otomatis masuk).
+// ID anggota dibuat otomatis oleh database dan dipakai untuk masuk berikutnya. Bila nomor WhatsApp
+// diisi, ID dikirim ke sana bersama kode OTP; bila tidak (atau langkah WA dilewati), ID tampil di layar.
 // Nomor WhatsApp opsional: bila diisi, setelah akun dibuat guru diminta memasukkan kode yang dikirim
 // ke WA itu (nomor baru tersimpan bila kodenya benar). Langkah ini boleh dilewati.
 import { Link, createFileRoute, redirect, useRouter } from '@tanstack/react-router'
@@ -18,6 +20,7 @@ import { validateSandiBaru, validateUlangSandi } from '#/lib/aturan-sandi'
 import { getCurrentTeacher } from '#/lib/session'
 import { seo } from '#/lib/seo'
 import { KolomSandiBaru } from '#/components/ProgresSandi'
+import { tampilIdAnggota } from '#/lib/id-anggota'
 import { TautkanWa } from '#/components/TautkanWa'
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
@@ -44,6 +47,7 @@ function DaftarPage() {
   const [errors, setErrors] = useState<Partial<Record<Fields, string>>>({})
   const [formError, setFormError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
+  const [idAnggota, setIdAnggota] = useState<string | null>(null)
   // Akun sudah dibuat; tinggal verifikasi nomor WhatsApp.
   const [verifikasiWa, setVerifikasiWa] = useState(false)
 
@@ -77,7 +81,7 @@ function DaftarPage() {
     if (Object.keys(errs).length > 0) return
 
     setBusy(true)
-    const { error } = await authClient.signUp.email({
+    const { data, error } = await authClient.signUp.email({
       username: values.username.trim(),
       email: values.email.trim(),
       name: values.name.trim(),
@@ -94,11 +98,10 @@ function DaftarPage() {
       setBusy(false)
       return
     }
-    if (values.wa.trim() !== '') {
-      setVerifikasiWa(true)
-      return
-    }
-    await masukAplikasi()
+    setIdAnggota(data.user.memberId ?? null)
+    setBusy(false)
+    if (values.wa.trim() !== '') setVerifikasiWa(true)
+    else if (!data.user.memberId) await masukAplikasi()
   }
 
   async function masukAplikasi() {
@@ -106,14 +109,40 @@ function DaftarPage() {
     await router.navigate({ href: safeRedirect(search.redirect), replace: true })
   }
 
+  if (idAnggota && !verifikasiWa) {
+    return (
+      <AuthCard title="Akun sudah dibuat" subtitle="Simpan ID anggota ini. Anda membutuhkannya setiap kali masuk.">
+        <form
+          onSubmit={(e) => {
+            e.preventDefault()
+            setBusy(true)
+            void masukAplikasi()
+          }}
+          className="space-y-4"
+        >
+          <div role="status" className="rounded-lg border border-garis-kuat bg-kartu px-4 py-3">
+            <p className="text-sm text-redup">ID anggota Anda</p>
+            <p className="text-2xl font-semibold text-judul tabular-nums select-all">{tampilIdAnggota(idAnggota)}</p>
+          </div>
+          <p className="text-sm text-redup">
+            ID ini juga ada di halaman Pengaturan. Kalau lupa, buka “Lupa ID atau kata sandi?” di halaman masuk.
+          </p>
+          <SubmitButton busy={busy} busyText="Membuka aplikasi…">
+            Lanjutkan
+          </SubmitButton>
+        </form>
+      </AuthCard>
+    )
+  }
+
   if (verifikasiWa) {
     return (
-      <AuthCard title="Verifikasi nomor WhatsApp" subtitle="Akun sudah dibuat. Satu langkah lagi agar nomor ini bisa dipakai saat lupa kata sandi.">
+      <AuthCard title="Verifikasi nomor WhatsApp" subtitle="Akun sudah dibuat. Kami kirim kode OTP dan ID anggota Anda lewat WhatsApp. Simpan ID itu untuk masuk berikutnya.">
         <TautkanWa
           nomorAwal={values.wa}
           kirimOtomatis
           onSelesai={() => void masukAplikasi()}
-          aksiLain={{ label: 'Lewati, tautkan nanti di Pengaturan', onClick: () => void masukAplikasi() }}
+          aksiLain={{ label: 'Lewati, tautkan nanti di Pengaturan', onClick: () => (idAnggota ? setVerifikasiWa(false) : void masukAplikasi()) }}
         />
       </AuthCard>
     )
@@ -172,7 +201,7 @@ function DaftarPage() {
           value={values.wa}
           onChange={set('wa')}
           error={errors.wa}
-          hint="Untuk menerima kode bila lupa kata sandi. Contoh: 0812 3456 7890"
+          hint="ID anggota untuk masuk dikirim ke nomor ini. Contoh: 0812 3456 7890"
         />
         <SubmitButton busy={busy} busyText="Mendaftarkan…">
           Daftar

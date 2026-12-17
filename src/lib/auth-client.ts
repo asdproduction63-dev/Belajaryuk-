@@ -1,11 +1,16 @@
 // Klien Better Auth untuk browser. Endpoint-nya di /api/auth/* (src/routes/api/auth/$.ts),
 // satu origin dengan aplikasi sehingga cookie sesi terkirim otomatis.
 import { createAuthClient } from 'better-auth/react'
-import { phoneNumberClient, usernameClient } from 'better-auth/client/plugins'
+import { inferAdditionalFields, phoneNumberClient, usernameClient } from 'better-auth/client/plugins'
 import { PASSWORD_MIN } from '#/lib/aturan-sandi'
+import { miripIdAnggota } from '#/lib/id-anggota'
 
 export const authClient = createAuthClient({
-  plugins: [usernameClient(), phoneNumberClient()],
+  plugins: [
+    usernameClient(),
+    phoneNumberClient(),
+    inferAdditionalFields({ user: { memberId: { type: 'string', required: false, input: false } } }),
+  ],
 })
 
 // ---------------------------------------------------------------------------
@@ -61,6 +66,7 @@ export function validateUsername(v: string): string | null {
   if (v === '') return 'Username wajib diisi.'
   if (v.length < 3 || v.length > 20) return 'Username harus 3–20 karakter.'
   if (!USERNAME_RE.test(v)) return 'Username hanya boleh huruf kecil, angka, dan garis bawah (_).'
+  if (miripIdAnggota(v)) return 'Username tidak boleh berupa 8–10 angka saja.'
   return null
 }
 
@@ -89,6 +95,8 @@ export function authErrorMessage(err: { code?: string; status?: number; message?
       return 'Username harus 3–20 karakter.'
     case 'INVALID_USERNAME':
       return 'Username hanya boleh huruf kecil, angka, dan garis bawah (_).'
+    case 'USERNAME_LIKE_MEMBER_ID':
+      return 'Username tidak boleh berupa 8–10 angka saja.'
     case 'INVALID_EMAIL':
       return 'Format email tidak valid.'
     case 'PASSWORD_TOO_SHORT':

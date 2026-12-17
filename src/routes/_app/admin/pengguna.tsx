@@ -6,6 +6,7 @@ import { Ikon } from '#/components/Ikon'
 import { KerangkaHalaman } from '#/components/KerangkaHalaman'
 import { Notice, PageHeader } from '#/components/PageHeader'
 import { TabAdmin } from '#/components/TabAdmin'
+import { tampilIdAnggota } from '#/lib/id-anggota'
 import { loadRingkasanPengguna } from '#/lib/admin'
 import { seo } from '#/lib/seo'
 import type { AkunPengguna } from '#/lib/admin'
@@ -41,7 +42,7 @@ function PenggunaPage() {
     return data.akun.filter(
       (a) =>
         (tampilUji || !a.akunUji) &&
-        (q === '' || [a.username ?? '', a.name, a.email].some((v) => v.toLowerCase().includes(q))),
+        (q === '' || [a.username ?? '', a.name, a.email, a.memberId ?? '', tampilIdAnggota(a.memberId ?? '')].some((v) => v.toLowerCase().includes(q))),
     )
   }, [data, cari, tampilUji])
 
@@ -90,7 +91,7 @@ function PenggunaPage() {
                   type="search"
                   value={cari}
                   onChange={(e) => setCari(e.target.value)}
-                  placeholder="Cari nama, username, email"
+                  placeholder="Cari nama, ID, username, email"
                   className="w-full rounded-lg border border-garis-kuat bg-kartu py-2 pl-9 pr-3 text-sm sm:w-64"
                 />
               </label>
@@ -133,7 +134,7 @@ function BarisAkun({ a }: { a: AkunPengguna }) {
         </p>
         <p className="truncate text-sm text-redup">{a.email}</p>
         <p className="mt-0.5 text-xs text-redup">
-          Daftar {tanggal(a.terdaftar)} · Terakhir masuk {tanggal(a.terakhirMasuk)}
+          {a.memberId && <>ID {tampilIdAnggota(a.memberId)} · </>}Daftar {tanggal(a.terdaftar)} · Terakhir masuk {tanggal(a.terakhirMasuk)}
         </p>
       </div>
       <dl className="flex gap-5 text-sm md:text-right">

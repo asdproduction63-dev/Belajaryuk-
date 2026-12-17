@@ -23,6 +23,28 @@ export type Identitas = { username: string } | { email: string }
 const cocok = (id: Identitas) =>
   'username' in id ? eq(user.username, id.username.trim().toLowerCase()) : eq(user.email, id.email.trim().toLowerCase())
 
+/** Username pemilik ID anggota (angka saja); null bila ID itu tidak ada. */
+export async function usernameDariIdAnggota(memberId: string): Promise<string | null> {
+  const [row] = await db.select({ username: user.username }).from(user).where(eq(user.memberId, memberId)).limit(1)
+  return row?.username ?? null
+}
+
+/** ID anggota pemilik akun, untuk disertakan di pesan WhatsApp. */
+export async function idAnggotaDari(pemilik: { userId: string } | { nomorWa: string }): Promise<string | null> {
+  const [row] = await db
+    .select({ memberId: user.memberId })
+    .from(user)
+    .where('userId' in pemilik ? eq(user.id, pemilik.userId) : eq(user.phoneNumber, pemilik.nomorWa))
+    .limit(1)
+  return row?.memberId ?? null
+}
+
+/** Akun ini hanya boleh masuk dengan ID anggota (bukan username/email)? */
+export async function wajibPakaiId(id: Identitas): Promise<boolean> {
+  const [row] = await db.select({ wajib: user.loginRequiresId }).from(user).where(cocok(id)).limit(1)
+  return row?.wajib ?? false
+}
+
 export type StatusKunci = { jenis: 'admin' } | { jenis: 'sementara'; sisaMenit: number } | null
 
 export async function cekKunci(id: Identitas): Promise<StatusKunci> {

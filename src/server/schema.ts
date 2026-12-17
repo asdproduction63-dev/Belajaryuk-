@@ -29,6 +29,11 @@ export const user = pgTable('user', {
     .notNull(),
   username: text('username').unique(),
   displayUsername: text('display_username'),
+  /** Nomor & ID anggota diisi trigger database (drizzle/0007_id_anggota.sql), jangan ditulis dari kode. */
+  memberNumber: integer('member_number').unique(),
+  memberId: text('member_id').unique(),
+  /** true = hanya bisa masuk dengan ID anggota. Akun dari sebelum ada ID bernilai false (username/email masih berlaku). */
+  loginRequiresId: boolean('login_requires_id').default(false).notNull(),
   // Nomor WhatsApp (format 628…), hanya tersimpan setelah pemiliknya memasukkan kode OTP yang
   // dikirim ke nomor itu (plugin phoneNumber Better Auth). Dipakai untuk pemulihan kata sandi.
   phoneNumber: text('phone_number').unique(),

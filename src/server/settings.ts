@@ -40,7 +40,7 @@ export async function getTeacherSettings(teacherId: string): Promise<PengaturanG
   const [row, [akun]] = await Promise.all([
     getOrCreateSettings(teacherId),
     db
-      .select({ username: user.username, phoneNumber: user.phoneNumber, phoneNumberVerified: user.phoneNumberVerified })
+      .select({ username: user.username, memberId: user.memberId, phoneNumber: user.phoneNumber, phoneNumberVerified: user.phoneNumberVerified })
       .from(user)
       .where(eq(user.id, teacherId))
       .limit(1),
@@ -50,6 +50,7 @@ export async function getTeacherSettings(teacherId: string): Promise<PengaturanG
     theme: row.theme,
     lastBackupAt: row.lastBackupAt?.toISOString() ?? null,
     username: akun?.username ?? null,
+    memberId: akun?.memberId ?? null,
     phoneNumber: akun?.phoneNumberVerified ? (akun.phoneNumber ?? null) : null,
   }
 }

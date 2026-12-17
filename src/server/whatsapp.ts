@@ -8,6 +8,8 @@
 // Fungsi ini tidak pernah melempar error ke pemanggil: kegagalan hanya dicatat di log, supaya
 // permintaan kode pemulihan selalu mendapat jawaban yang sama (tidak membocorkan nomor terdaftar).
 
+import { tampilIdAnggota } from '#/lib/id-anggota'
+
 const FONNTE_URL = 'https://api.fonnte.com/send'
 
 /** Sensor nomor untuk log, mis. 6281234567890 → 62812****890. */
@@ -59,13 +61,17 @@ async function kirimWhatsApp(nomor: string, pesan: string, keteranganUji: string
   }
 }
 
+const barisId = (idAnggota: string | null) =>
+  idAnggota ? [`ID anggota Anda: *${tampilIdAnggota(idAnggota)}*`, 'Simpan ID ini. Anda memakainya untuk masuk ke aplikasi.', ''] : []
+
 /** Kode untuk memastikan nomor WA benar milik guru (saat mendaftar / di Pengaturan). */
-export function kirimKodeVerifikasiWa(nomor: string, kode: string, berlakuMenit: number) {
+export function kirimKodeVerifikasiWa(nomor: string, kode: string, berlakuMenit: number, idAnggota: string | null) {
   return kirimWhatsApp(
     nomor,
     [
       `Kode verifikasi Belajar Yuk!!: *${kode}*`,
       '',
+      ...barisId(idAnggota),
       `Masukkan kode ini untuk menautkan nomor WhatsApp ke akun Anda. Berlaku ${berlakuMenit} menit.`,
       'Jangan berikan kode ini kepada siapa pun. Bila Anda tidak memintanya, abaikan pesan ini.',
     ].join('\n'),
@@ -74,12 +80,13 @@ export function kirimKodeVerifikasiWa(nomor: string, kode: string, berlakuMenit:
 }
 
 /** Kode untuk mengatur ulang kata sandi lewat WA. */
-export function kirimKodePemulihanWa(nomor: string, kode: string, berlakuMenit: number) {
+export function kirimKodePemulihanWa(nomor: string, kode: string, berlakuMenit: number, idAnggota: string | null) {
   return kirimWhatsApp(
     nomor,
     [
       `Kode pemulihan kata sandi Belajar Yuk!!: *${kode}*`,
       '',
+      ...barisId(idAnggota),
       `Masukkan kode ini di halaman "Lupa kata sandi" untuk membuat kata sandi baru. Berlaku ${berlakuMenit} menit.`,
       'Jangan berikan kode ini kepada siapa pun, termasuk yang mengaku petugas. Bila Anda tidak memintanya, abaikan pesan ini; kata sandi Anda tidak berubah.',
     ].join('\n'),

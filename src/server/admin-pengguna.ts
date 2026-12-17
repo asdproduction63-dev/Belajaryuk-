@@ -8,6 +8,7 @@ import { user } from '#/server/schema'
 export interface AkunPengguna {
   id: string
   username: string | null
+  memberId: string | null
   name: string
   email: string
   role: string
@@ -42,6 +43,7 @@ export async function ringkasanPengguna(): Promise<RingkasanPengguna> {
     .select({
       id: user.id,
       username: user.username,
+      memberId: user.memberId,
       name: user.name,
       email: user.email,
       role: user.role,
@@ -60,6 +62,7 @@ export async function ringkasanPengguna(): Promise<RingkasanPengguna> {
   const akun: AkunPengguna[] = rows.map((r) => ({
     id: r.id,
     username: r.username,
+    memberId: r.memberId,
     name: r.name,
     email: r.email,
     role: r.role,

@@ -85,7 +85,7 @@ function LupaSandiPage() {
     return (
       <AuthCard title="Periksa email Anda" subtitle="Permintaan pemulihan kata sandi sudah kami terima.">
         <div role="status" className="pesan block bg-info">
-          Bila <span className="break-all font-semibold">{terkirim.ke}</span> terdaftar, petunjuk untuk mengatur ulang kata
+          Bila <span className="break-all font-semibold">{terkirim.ke}</span> terdaftar, ID anggota dan petunjuk untuk mengatur ulang kata
           sandi sudah dikirim ke email tersebut. Tautannya berlaku 60 menit.
         </div>
         <p className="mt-3 text-sm text-redup">
@@ -106,8 +106,8 @@ function LupaSandiPage() {
 
   return (
     <AuthCard
-      title="Lupa kata sandi"
-      subtitle="Masukkan email atau nomor WhatsApp akun Anda. Kami kirim tautan ke email, atau kode ke WhatsApp."
+      title="Lupa ID atau kata sandi"
+      subtitle="Masukkan email atau nomor WhatsApp akun Anda. Kami kirim ID anggota beserta tautan atau kode untuk membuat kata sandi baru."
     >
       <form onSubmit={onSubmit} noValidate className="space-y-4">
         <FormError message={formError} />
@@ -213,8 +213,8 @@ function IsiKodeWa({ nomor, onGantiAkun }: { nomor: string; onGantiAkun: () => v
   return (
     <AuthCard title="Masukkan kode dari WhatsApp" subtitle="Lalu buat kata sandi baru untuk akun Anda.">
       <div role="status" className="pesan block bg-info">
-        Bila <span className="font-semibold">{tampilNomorWa(nomor)}</span> tertaut ke akun, kode 6 angka sudah dikirim
-        lewat WhatsApp. Kode berlaku 5 menit.
+        Bila <span className="font-semibold">{tampilNomorWa(nomor)}</span> tertaut ke akun, ID anggota dan kode
+        6 angka sudah dikirim lewat WhatsApp. Kode berlaku 5 menit. Bila hanya lupa ID, Anda tidak perlu mengganti kata sandi.
       </div>
       <form onSubmit={onSubmit} noValidate className="mt-4 space-y-4">
         <FormError message={formError} />
