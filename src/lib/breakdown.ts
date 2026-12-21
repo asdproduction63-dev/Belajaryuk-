@@ -3,7 +3,8 @@
 // - 'own'    → nilai 0–100 di kolom sendiri + catatan;
 // - 'tajwid' → nilai dari makhraj & hukum bacaan (combineTajwid), kolomnya hanya catatan;
 // - 'none'   → hanya catatan (Bahasa Arab: bukan penilaian Qur'an; PR memakai kolom PR umum).
-// Pertemuan yang HANYA memilih Bahasa Arab tidak memakai materi & nilai Qur'an (lihat isArabicOnly).
+// Materi & nilai harian (bacaan, hafalan) diisi di dalam aspek Ziyadah. Setoran tanpa Ziyadah boleh
+// tanpa materi & nilai Qur'an asalkan ada isian aspek lain (lihat hasBreakdownContent).
 // Daftar ini dipakai bersama oleh form (browser), validasi server, dan tampilan detail sesi.
 
 /** Batas panjang catatan per aspek (karakter). Sama dengan constraint tabel `sessions`. */
@@ -87,15 +88,12 @@ export interface BreakdownFields {
 }
 
 /**
- * Pertemuan khusus Bahasa Arab di sisi server: catatan Bahasa Arab terisi dan tidak ada isian aspek
- * lain (termasuk makhraj/hukum). Hanya pertemuan seperti ini yang boleh tanpa materi & nilai Qur'an.
+ * Ada isian breakdown (nilai/catatan aspek mana pun, termasuk makhraj/hukum). Setoran "hadir" tanpa
+ * materi & nilai Qur'an hanya sah bila ini terpenuhi (sama dengan constraint sessions_hadir_requires_scores).
  */
-export function isArabicOnly(
+export function hasBreakdownContent(
   v: BreakdownFields & { tajwidMakhraj: number | null; tajwidHukum: number | null },
 ): boolean {
-  if (!v.arabicNotes) return false
-  if (v.tajwidMakhraj !== null || v.tajwidHukum !== null) return false
-  return ASPECTS.every(
-    (a) => a.key === 'arabic' || (v[a.notesField] === null && (a.scoreField === null || v[a.scoreField] === null)),
-  )
+  if (v.tajwidMakhraj !== null || v.tajwidHukum !== null) return true
+  return ASPECTS.some((a) => v[a.notesField] !== null || (a.scoreField !== null && v[a.scoreField] !== null))
 }

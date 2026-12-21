@@ -1,10 +1,11 @@
 // Bagian "Breakdown" di form Catat Setoran: nilai & catatan per aspek (Ziyadah, Murojaah, Tajwid,
-// Tahsin, Bahasa Arab, Persiapan Ulangan). Tertutup di awal; tombol Breakdown membuka pilihan aspek,
-// dan hanya aspek yang dipilih yang menampilkan isian. Semua opsional dan ikut tersimpan bersama
-// setoran dalam satu kali "Simpan & Lanjut". Nilai Tajwid diisi lewat makhraj & hukum bacaan.
-// Aspek terpilih disimpan induk (halaman Catat Setoran), karena pertemuan khusus Bahasa Arab
-// menyembunyikan materi & nilai Qur'an di halaman itu (lihat isArabicOnlySelection).
+// Tahsin, Bahasa Arab, Persiapan Ulangan). Guru bebas memilih aspek mana pun, satu atau beberapa;
+// hanya aspek yang dipilih yang menampilkan isian. Materi & Nilai Harian (bacaan, hafalan) diisi di
+// dalam aspek Ziyadah (Hafalan Baru) lewat `ziyadahContent` dari induk; tanpa Ziyadah, materi & nilai
+// Qur'an tidak diisi. Semua ikut tersimpan bersama setoran dalam satu kali "Simpan & Lanjut".
+// Nilai Tajwid diisi lewat makhraj & hukum bacaan. Aspek terpilih disimpan induk (halaman Catat Setoran).
 import { useState } from 'react'
+import type { ReactNode } from 'react'
 import { ASPECTS, ASPECT_NOTES_MAX } from '#/lib/breakdown'
 import type { AspectDef, AspectKey, BreakdownFields } from '#/lib/breakdown'
 import { SCORE_MAX, SCORE_MIN, combineTajwid, scoreLabel, validateOptionalScore } from '#/lib/score'
@@ -42,7 +43,7 @@ export function selectedAspects(v: BreakdownValues, picked: ReadonlySet<AspectKe
   return s
 }
 
-/** Pertemuan khusus Bahasa Arab: hanya aspek Bahasa Arab yang dipilih → tanpa materi & nilai Qur'an. */
+/** Pertemuan khusus Bahasa Arab: hanya aspek Bahasa Arab yang dipilih (catatan bacaan disembunyikan). */
 export function isArabicOnlySelection(selected: ReadonlySet<AspectKey>): boolean {
   return selected.size === 1 && selected.has('arabic')
 }
@@ -50,9 +51,18 @@ export function isArabicOnlySelection(selected: ReadonlySet<AspectKey>): boolean
 /** Validasi bagian ini di browser (aturan sama dengan server). */
 export function checkBreakdown(v: BreakdownValues, selected: ReadonlySet<AspectKey>) {
   const errors: SessionFieldErrors = {}
-  // Tanpa materi & nilai Qur'an, catatan Bahasa Arab adalah isi pertemuannya (server mewajibkannya).
-  if (isArabicOnlySelection(selected) && !v.arabicNotes.trim()) {
-    errors.arabicNotes = 'Catatan Bahasa Arab wajib diisi untuk pertemuan Bahasa Arab.'
+  let pickError: string | null = null
+  if (selected.size === 0) {
+    pickError = 'Pilih minimal satu aspek.'
+  } else if (!selected.has('ziyadah')) {
+    // Tanpa Ziyadah tidak ada materi & nilai harian, jadi aspek terpilih harus berisi sesuatu
+    // (server menolak setoran "hadir" yang kosong sama sekali).
+    const shown = ASPECTS.filter((a) => selected.has(a.key))
+    if (!shown.some((a) => aspectFields(a).some((f) => v[f].trim()))) {
+      const first = shown[0]
+      errors[first.notesField] =
+        first.score === 'none' ? `Catatan ${first.label} wajib diisi.` : `Isi nilai atau catatan ${first.label}.`
+    }
   }
   const value: Partial<Record<Key, number | string | null>> = {}
 
@@ -64,14 +74,17 @@ export function checkBreakdown(v: BreakdownValues, selected: ReadonlySet<AspectK
 
   for (const t of TAJWID_SCORES) score(t.field, t.errorLabel)
   for (const a of ASPECTS) {
-    if (a.scoreField) score(a.scoreField, `Nilai ${a.label}`)
+    // Nilai Ziyadah tidak diisi di sini: induk mengisinya dari Nilai Hafalan (Nilai Harian).
+    if (a.scoreField && a.key !== 'ziyadah') score(a.scoreField, `Nilai ${a.label}`)
+    else if (a.scoreField) value[a.scoreField] = null
     const notes = v[a.notesField].trim()
     if (notes.length > ASPECT_NOTES_MAX) errors[a.notesField] ??= `Catatan ${a.label} maksimal ${ASPECT_NOTES_MAX} karakter.`
     value[a.notesField] = notes || null
   }
   return {
-    ok: Object.keys(errors).length === 0,
+    ok: Object.keys(errors).length === 0 && pickError === null,
     errors,
+    pickError,
     value: value as BreakdownFields & { tajwidMakhraj: number | null; tajwidHukum: number | null },
   }
 }
@@ -84,7 +97,10 @@ export function BreakdownForm({
   showErrors,
   serverErrors,
   onFieldEdit,
+  ziyadahContent,
 }: {
+  /** Isian Materi & Nilai Harian, tampil di dalam aspek Ziyadah saat aspek itu dipilih. */
+  ziyadahContent: ReactNode
   values: BreakdownValues
   onChange: (v: BreakdownValues) => void
   /** Aspek yang dipilih guru (aspek berisi otomatis ikut terpilih, lihat selectedAspects). */
@@ -99,12 +115,8 @@ export function BreakdownForm({
   const [touched, setTouched] = useState<Partial<Record<Key, boolean>>>({})
   const selected = selectedAspects(values, picked)
   const check = checkBreakdown(values, selected)
-  const filledCount = ASPECTS.filter((a) => aspectFields(a).some((f) => values[f].trim())).length
-  const [open, setOpen] = useState(selected.size > 0)
   const shown = ASPECTS.filter((a) => selected.has(a.key))
-  // Error tidak boleh tersembunyi di panel tertutup (fokus ke error pertama mencari di DOM).
-  const hasError = ASPECTS.some((a) => aspectFields(a).some((f) => errorFor(f)))
-  const isOpen = open || hasError
+  const pickError = showErrors ? check.pickError : null
 
   function toggleAspect(a: AspectDef) {
     const on = selected.has(a.key)
@@ -146,38 +158,22 @@ export function BreakdownForm({
       <legend className="langkah">
         <span className="langkah-no">2.</span> Breakdown
       </legend>
-      <button
-        type="button"
-        onClick={() => setOpen(!isOpen)}
-        aria-expanded={isOpen}
-        aria-controls="breakdown-panel"
-        className={`flex min-h-11 w-full items-center justify-between gap-3 rounded-lg border px-4 py-2 text-left font-semibold transition ${
-          isOpen ? 'border-aksen bg-sorot' : 'border-garis-kuat bg-kartu hover:border-aksen'
-        }`}
-      >
-        <span>
-          Breakdown
-          <span className="ml-2 text-sm font-normal text-redup">
-            {filledCount > 0
-              ? `${filledCount} aspek terisi`
-              : isOpen
-                ? 'pilih aspek pertemuan hari ini'
-                : 'opsional · klik untuk memilih aspek'}
-          </span>
-        </span>
-        <Ikon nama="kanan" className={`h-5 w-5 shrink-0 transition-transform ${isOpen ? 'rotate-90' : ''}`} />
-      </button>
+      <p className="-mt-1 text-xs text-redup">
+        Pilih aspek yang dipelajari hari ini, boleh lebih dari satu. Klik Ziyadah (Hafalan Baru) untuk mengisi
+        materi dan nilai harian.
+      </p>
 
-      {isOpen && (
-        <div id="breakdown-panel" className="space-y-3">
+      <div className="space-y-3">
           <div role="group" aria-label="Aspek yang dipelajari hari ini" className="flex flex-wrap gap-2">
-            {ASPECTS.map((a) => {
+            {ASPECTS.map((a, i) => {
               const on = selected.has(a.key)
               return (
                 <button
                   key={a.key}
                   type="button"
                   aria-pressed={on}
+                  aria-invalid={pickError && i === 0 ? true : undefined}
+                  aria-describedby={pickError ? 'breakdown-pilih-error' : undefined}
                   onClick={() => toggleAspect(a)}
                   className={`inline-flex min-h-11 items-center gap-1.5 rounded-full border px-4 text-sm font-medium transition md:min-h-9 ${
                     on
@@ -191,36 +187,45 @@ export function BreakdownForm({
               )
             })}
           </div>
+          {pickError && <Pesan id="breakdown-pilih-error">{pickError}</Pesan>}
 
           {shown.length === 0 ? (
             <p className="text-xs text-redup">Pilih satu atau beberapa aspek di atas untuk mengisi nilai dan catatannya.</p>
           ) : (
             <div className="divide-y divide-garis rounded-lg border border-garis">
               {shown.map((a) => (
-                <AspekBaris key={a.key} aspect={a} bind={bind} tajwid={a.key === 'tajwid' ? check.value : null} />
+                <AspekBaris
+                  key={a.key}
+                  aspect={a}
+                  bind={bind}
+                  tajwid={a.key === 'tajwid' ? check.value : null}
+                  extra={a.key === 'ziyadah' ? ziyadahContent : null}
+                />
               ))}
             </div>
           )}
 
-          {isArabicOnlySelection(selected) && (
+          {shown.length > 0 && !selected.has('ziyadah') && (
             <p className="pesan bg-sorot text-sm">
               <Ikon nama="mushaf" className="mt-px h-4 w-4" />
-              <span>
-                Pertemuan Bahasa Arab: materi dan nilai Qur'an tidak diisi. Cukup isi catatan di atas dan PR di
-                langkah berikutnya.
-              </span>
+              <span>Tanpa Ziyadah, materi dan nilai harian tidak diisi. Cukup isi nilai atau catatan aspek di atas.</span>
             </p>
           )}
-        </div>
-      )}
+      </div>
     </fieldset>
   )
 }
 
-/** Semua kolom isian satu aspek (Tajwid: makhraj & hukum; Bahasa Arab: catatan saja). */
+/** Kolom isian satu aspek di bagian ini (Tajwid: makhraj & hukum; Bahasa Arab & Ziyadah: catatan saja). */
 function aspectFields(a: AspectDef): Key[] {
   const scores: Key[] =
-    a.score === 'own' ? [a.scoreField] : a.score === 'tajwid' ? TAJWID_SCORES.map((t) => t.field) : []
+    a.key === 'ziyadah'
+      ? []
+      : a.score === 'own'
+        ? [a.scoreField]
+        : a.score === 'tajwid'
+          ? TAJWID_SCORES.map((t) => t.field)
+          : []
   return [...scores, a.notesField]
 }
 
@@ -235,9 +240,12 @@ function AspekBaris({
   aspect: a,
   bind,
   tajwid,
+  extra,
 }: {
   aspect: AspectDef
   bind: Bind
+  /** Isian tambahan di bawah judul aspek (Ziyadah: Materi & Nilai Harian). */
+  extra: ReactNode
   /** Nilai makhraj & hukum yang sudah divalidasi (hanya untuk baris Tajwid). */
   tajwid: { tajwidMakhraj: number | null; tajwidHukum: number | null } | null
 }) {
@@ -257,7 +265,7 @@ function AspekBaris({
           )}
         </p>
         <div className="flex flex-wrap gap-3">
-          {a.score === 'own' && <NilaiAspek id={`${id}-nilai`} label="Nilai" {...bind(a.scoreField)} />}
+          {a.score === 'own' && !extra && <NilaiAspek id={`${id}-nilai`} label="Nilai" {...bind(a.scoreField)} />}
           {a.score === 'tajwid' &&
             TAJWID_SCORES.map((t) => (
               <NilaiAspek key={t.field} id={`${id}-${t.field}`} label={t.label} {...bind(t.field)} />
@@ -266,8 +274,10 @@ function AspekBaris({
         </div>
       </div>
 
+      {extra && <div className="space-y-5 pb-2">{extra}</div>}
+
       <div>
-        <label htmlFor={`${id}-catatan`} className="sr-only">
+        <label htmlFor={`${id}-catatan`} className={extra ? 'mb-1 block text-sm font-semibold' : 'sr-only'}>
           Catatan {a.label}
         </label>
         <textarea

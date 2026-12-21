@@ -32,7 +32,7 @@ export interface Student {
 export interface SessionInput extends BreakdownFields {
   studentId: string
   sessionDate: string // YYYY-MM-DD
-  // Wajib bila attendance = 'hadir' (kecuali pertemuan khusus Bahasa Arab, lihat isArabicOnly);
+  // Wajib bila attendance = 'hadir' (kecuali setoran berisi aspek breakdown, lihat hasBreakdownContent);
   // boleh null untuk 'izin' / 'alpha'.
   materialType: MaterialType | null
   materialDetail: string | null

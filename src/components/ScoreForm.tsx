@@ -19,7 +19,7 @@ interface ScoreFormProps {
 export function ScoreForm({ values, onChange, showErrors }: ScoreFormProps) {
   return (
     <div className="space-y-4">
-      <h2 className="langkah"><span className="langkah-no">4.</span> Isi Nilai Harian</h2>
+      <h3 className="text-sm font-semibold">Isi Nilai Harian</h3>
       <ScoreField
         label="Nilai Bacaan"
         value={values.reading}

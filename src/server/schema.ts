@@ -224,11 +224,11 @@ export const sessions = pgTable(
       'sessions_breakdown_notes_check',
       sql`coalesce(char_length(${table.ziyadahNotes}), 0) <= 500 and coalesce(char_length(${table.murojaahNotes}), 0) <= 500 and coalesce(char_length(${table.tajwidNotes}), 0) <= 500 and coalesce(char_length(${table.tahsinNotes}), 0) <= 500 and coalesce(char_length(${table.arabicNotes}), 0) <= 500 and coalesce(char_length(${table.examPrepNotes}), 0) <= 500`,
     ),
-    // Murid yang hadir wajib punya nilai bacaan, hafalan, dan materi, kecuali pertemuan khusus
-    // Bahasa Arab (catatan Bahasa Arab terisi; aturan lengkapnya di isArabicOnly, #/lib/breakdown).
+    // Murid yang hadir wajib punya nilai bacaan, hafalan, dan materi, atau isian breakdown aspek
+    // mana pun (lihat hasBreakdownContent, #/lib/breakdown).
     check(
       'sessions_hadir_requires_scores',
-      sql`${table.attendance} <> 'hadir' or (${table.readingScore} is not null and ${table.memorizationScore} is not null and ${table.materialType} is not null and ${table.materialDetail} is not null) or ${table.arabicNotes} is not null`,
+      sql`${table.attendance} <> 'hadir' or (${table.readingScore} is not null and ${table.memorizationScore} is not null and ${table.materialType} is not null and ${table.materialDetail} is not null) or coalesce(${table.ziyadahScore}, ${table.murojaahScore}, ${table.tahsinScore}, ${table.examPrepScore}, ${table.tajwidMakhraj}, ${table.tajwidHukum}) is not null or coalesce(${table.ziyadahNotes}, ${table.murojaahNotes}, ${table.tajwidNotes}, ${table.tahsinNotes}, ${table.arabicNotes}, ${table.examPrepNotes}) is not null`,
     ),
   ],
 )

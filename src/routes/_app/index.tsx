@@ -3,7 +3,7 @@ import { KerangkaHalaman } from '#/components/KerangkaHalaman'
 import { Ikon } from '#/components/Ikon'
 import { MemuatTertunda } from '#/components/TandaMemuat'
 import { PageHeader } from '#/components/PageHeader'
-import { useCallback, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { SessionApiError, createSession, deleteSession, loadSetoranHarian, todayISO } from '#/lib/setoran'
 import type { SessionFieldErrors } from '#/lib/setoran'
 import { CatatanSetoranForm, EMPTY_CATATAN, checkCatatan } from '#/components/CatatanSetoranForm'
@@ -15,6 +15,7 @@ import {
   isArabicOnlySelection,
   selectedAspects,
 } from '#/components/BreakdownForm'
+import { ASPECTS } from '#/lib/breakdown'
 import type { AspectKey } from '#/lib/breakdown'
 import type { BreakdownValues } from '#/components/BreakdownForm'
 import { StudentPicker } from '#/components/StudentPicker'
@@ -55,6 +56,27 @@ export const Route = createFileRoute('/_app/')({
 })
 
 const EMPTY_SCORES: ScoreValues = { reading: '', memorization: '' }
+
+// Draf isian disimpan di sessionStorage per tanggal, supaya isian tidak hilang saat guru pindah ke
+// halaman lain (mis. membuka Al-Qur'an) lalu kembali ke Catat Setoran.
+const draftKey = (date: string) => `ngaji:draf-setoran:${date}`
+type Draft = {
+  selectedId: string | null
+  scores: ScoreValues
+  material: MaterialValue
+  breakdown: BreakdownValues
+  picked: AspectKey[]
+  notes: CatatanValues
+}
+
+function readDraft(date: string): Draft | null {
+  try {
+    const raw = sessionStorage.getItem(draftKey(date))
+    return raw ? (JSON.parse(raw) as Draft) : null
+  } catch {
+    return null
+  }
+}
 
 function formatDate(iso: string) {
   return new Date(`${iso}T00:00:00`).toLocaleDateString('id-ID', {
@@ -121,6 +143,31 @@ function CatatSetoranPage() {
   const [saveError, setSaveError] = useState<string | null>(null)
   const [toast, setToast] = useState<SaveToastData | null>(null)
   const formRef = useRef<HTMLElement>(null)
+  const [draftReady, setDraftReady] = useState(false)
+
+  // Pulihkan draf sekali setelah hydrate (sessionStorage hanya ada di browser).
+  useEffect(() => {
+    const d = readDraft(date)
+    if (d) {
+      if (d.selectedId && students.some((s) => s.id === d.selectedId)) setSelectedId(d.selectedId)
+      setScores({ ...EMPTY_SCORES, ...d.scores })
+      setMaterial({ ...DEFAULT_MATERIAL, ...d.material })
+      setBreakdown({ ...EMPTY_BREAKDOWN, ...d.breakdown })
+      setPicked(new Set((d.picked ?? []).filter((k) => ASPECTS.some((a) => a.key === k))))
+      setNotes({ ...EMPTY_CATATAN, ...d.notes })
+    }
+    setDraftReady(true)
+  }, [])
+
+  useEffect(() => {
+    if (!draftReady) return
+    const d: Draft = { selectedId, scores, material, breakdown, picked: [...picked], notes }
+    try {
+      sessionStorage.setItem(draftKey(date), JSON.stringify(d))
+    } catch {
+      // Penyimpanan penuh/diblokir: form tetap jalan, hanya draf yang tidak tersimpan.
+    }
+  }, [draftReady, date, selectedId, scores, material, breakdown, picked, notes])
 
   const doneIds = useMemo(() => new Set(sessions.map((s) => s.studentId)), [sessions])
   const selected = students.find((s) => s.id === selectedId) ?? null
@@ -128,7 +175,9 @@ function CatatSetoranPage() {
   const memorization = validateScore(scores.memorization)
   const materi = resolveMaterial(material)
   const selectedAspek = selectedAspects(breakdown, picked)
-  // Pertemuan khusus Bahasa Arab: materi & nilai Qur'an disembunyikan dan tidak dikirim.
+  // Materi & nilai harian hanya diisi (dan dikirim) bila aspek Ziyadah dipilih.
+  const ziyadah = selectedAspek.has('ziyadah')
+  // Pertemuan khusus Bahasa Arab: catatan kesalahan bacaan disembunyikan dan tidak dikirim.
   const bahasaArab = isArabicOnlySelection(selectedAspek)
   const aspek = checkBreakdown(breakdown, selectedAspek)
   const catatan = checkCatatan(notes)
@@ -155,7 +204,7 @@ function CatatSetoranPage() {
 
   async function handleSave() {
     if (!selected || saving) return
-    const quranOk = bahasaArab || (reading.ok && memorization.ok && materi.ok)
+    const quranOk = !ziyadah || (reading.ok && memorization.ok && materi.ok)
     if (!quranOk || !aspek.ok || !catatan.ok) {
       // Isian tidak dihapus: guru cukup memperbaiki kolom yang ditandai.
       setShowErrors(true)
@@ -164,19 +213,22 @@ function CatatSetoranPage() {
     }
     const student = selected
     const snapshot = { scores, material, breakdown, picked, notes }
+    const aspekLabels = ASPECTS.filter((a) => selectedAspek.has(a.key)).map((a) => a.label)
     setSaving(true)
     setSaveError(null)
     try {
       const saved = await createSession({
         studentId: student.id,
         sessionDate: date,
-        materialType: !bahasaArab && materi.ok ? materi.type : null,
-        materialDetail: !bahasaArab && materi.ok ? materi.detail : null,
-        readingScore: !bahasaArab && reading.ok ? reading.value : null,
-        memorizationScore: !bahasaArab && memorization.ok ? memorization.value : null,
+        materialType: ziyadah && materi.ok ? materi.type : null,
+        materialDetail: ziyadah && materi.ok ? materi.detail : null,
+        readingScore: ziyadah && reading.ok ? reading.value : null,
+        memorizationScore: ziyadah && memorization.ok ? memorization.value : null,
         attendance: 'hadir',
         // Breakdown aspek & catatan ikut dalam satu kali simpan (opsional, null bila kosong).
         ...aspek.value,
+        // Nilai Ziyadah (hafalan baru) = Nilai Hafalan yang diisi di dalam aspek Ziyadah.
+        ziyadahScore: ziyadah && memorization.ok ? memorization.value : null,
         ...catatan.value,
         readingNotes: bahasaArab ? null : catatan.value.readingNotes,
       })
@@ -192,7 +244,7 @@ function CatatSetoranPage() {
         id: Date.now(),
         title: `Setoran ${student.name} tersimpan`,
         detail: [
-          saved.readingScore === null && saved.arabicNotes !== null && 'Bahasa Arab',
+          saved.readingScore === null && aspekLabels.join(', '),
           saved.readingScore !== null && `Bacaan ${saved.readingScore}`,
           saved.memorizationScore !== null && `Hafalan ${saved.memorizationScore}`,
           saved.tajwidScore !== null && `Tajwid ${saved.tajwidScore}`,
@@ -307,22 +359,15 @@ function CatatSetoranPage() {
                 showErrors={showErrors}
                 serverErrors={serverErrors}
                 onFieldEdit={clearServerError}
+                // Disembunyikan (bukan dikosongkan) saat Ziyadah dibatalkan, agar isian kembali bila
+                // Ziyadah dipilih lagi; nilainya tidak dikirim selama Ziyadah tidak dipilih.
+                ziyadahContent={
+                  <>
+                    <MaterialPicker value={material} onChange={setMaterial} showErrors={showErrors} />
+                    <ScoreForm key={selected.id} values={scores} onChange={setScores} showErrors={showErrors} />
+                  </>
+                }
               />
-
-              {/* Disembunyikan (bukan dikosongkan) saat pertemuan Bahasa Arab, agar isian kembali bila guru
-                  memilih aspek Qur'an lagi; nilainya tidak dikirim selama pertemuan khusus Bahasa Arab. */}
-              {!bahasaArab && (
-                <>
-                  <MaterialPicker value={material} onChange={setMaterial} showErrors={showErrors} />
-
-                  <ScoreForm
-                    key={selected.id}
-                    values={scores}
-                    onChange={setScores}
-                    showErrors={showErrors}
-                  />
-                </>
-              )}
 
               <CatatanSetoranForm
                 key={`catatan-${selected.id}`}

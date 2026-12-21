@@ -40,7 +40,7 @@ export function CatatanSetoranForm({
   onFieldEdit,
   bahasaArab = false,
 }: {
-  /** Pertemuan khusus Bahasa Arab: langkah 3 (materi & nilai Qur'an disembunyikan), hanya PR. */
+  /** Pertemuan khusus Bahasa Arab: catatan kesalahan bacaan disembunyikan, hanya PR. */
   bahasaArab?: boolean
   values: CatatanValues
   onChange: (v: CatatanValues) => void
@@ -69,15 +69,7 @@ export function CatatanSetoranForm({
   return (
     <fieldset className="space-y-4">
       <legend className="langkah">
-        {bahasaArab ? (
-          <>
-            <span className="langkah-no">3.</span> PR
-          </>
-        ) : (
-          <>
-            <span className="langkah-no">5.</span> Catatan Bacaan &amp; PR
-          </>
-        )}
+        <span className="langkah-no">3.</span> {bahasaArab ? 'PR' : <>Catatan Bacaan &amp; PR</>}
       </legend>
       <p className="-mt-2 text-xs text-redup">
         {bahasaArab ? 'Boleh dikosongkan.' : 'Semua isian di bagian ini boleh dikosongkan.'}

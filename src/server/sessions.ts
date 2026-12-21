@@ -7,7 +7,7 @@
 // Aturan validasi disamakan dengan constraint tabel `sessions` di #/server/schema.
 import { and, asc, desc, eq, gte, lte } from 'drizzle-orm'
 import { SESSION_NOTES_MAX, combineTajwid } from '#/lib/score'
-import { ASPECTS, ASPECT_NOTES_MAX, isArabicOnly } from '#/lib/breakdown'
+import { ASPECTS, ASPECT_NOTES_MAX, hasBreakdownContent } from '#/lib/breakdown'
 import type { BreakdownFields } from '#/lib/breakdown'
 import type { Attendance, MaterialType, Session, SessionInput, Student } from '#/lib/setoran'
 import { db } from '#/server/db'
@@ -70,8 +70,9 @@ export function validateSessionInput(body: unknown, today: string): SessionInput
     breakdown[a.notesField] = checkText(b[a.notesField], `Catatan ${a.label}`, ASPECT_NOTES_MAX, errors, a.notesField)
   }
 
-  // Materi & nilai Qur'an wajib bila hadir, kecuali pertemuan khusus Bahasa Arab.
-  const quranRequired = hadir && !isArabicOnly({ ...breakdown, tajwidMakhraj, tajwidHukum })
+  // Materi & nilai Qur'an wajib bila hadir, kecuali setoran berisi aspek breakdown lain (mis. hanya
+  // Murojaah atau Bahasa Arab). Form Catat Setoran mewajibkannya saat aspek Ziyadah dipilih.
+  const quranRequired = hadir && !hasBreakdownContent({ ...breakdown, tajwidMakhraj, tajwidHukum })
 
   const materialType = b.materialType
   if (materialType == null || materialType === '') {
