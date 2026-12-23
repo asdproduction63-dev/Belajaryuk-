@@ -18,7 +18,6 @@ export function RincianBreakdown({ session: s }: { session: Session }) {
 function Aspek({ aspect: a, session: s }: { aspect: AspectDef; session: Session }) {
   const score = a.score === 'own' ? s[a.scoreField] : a.score === 'tajwid' ? s.tajwidScore : null
   const notes = s[a.notesField]
-  const materi = a.key === 'murojaah' ? s.murojaahMaterialDetail : null
   if (a.score === 'none') {
     return (
       <div className="py-2.5 text-sm">
@@ -43,7 +42,7 @@ function Aspek({ aspect: a, session: s }: { aspect: AspectDef; session: Session 
         <dt className="font-medium">{a.label}</dt>
         <dd className="shrink-0 text-right">
           {score === null ? (
-            <span className="italic text-redup">{notes || materi ? 'tanpa nilai' : 'belum diisi'}</span>
+            <span className="italic text-redup">{notes ? 'tanpa nilai' : 'belum diisi'}</span>
           ) : (
             <>
               <span className="font-semibold tabular-nums">{score}</span>
@@ -52,7 +51,6 @@ function Aspek({ aspect: a, session: s }: { aspect: AspectDef; session: Session 
           )}
         </dd>
       </div>
-      {materi && <dd className="break-words">{materi}</dd>}
       {rincianTajwid && <dd className="text-xs text-redup">{rincianTajwid}</dd>}
       {notes && <dd className="mt-1 whitespace-pre-line break-words text-redup">{notes}</dd>}
     </div>

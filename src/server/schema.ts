@@ -188,9 +188,6 @@ export const sessions = pgTable(
     ziyadahNotes: text('ziyadah_notes'),
     murojaahScore: smallint('murojaah_score'),
     murojaahNotes: text('murojaah_notes'),
-    // Materi yang diulang (opsional): keduanya terisi atau keduanya null.
-    murojaahMaterialType: text('murojaah_material_type', { enum: MATERIAL_TYPES }),
-    murojaahMaterialDetail: text('murojaah_material_detail'),
     tajwidNotes: text('tajwid_notes'),
     tahsinScore: smallint('tahsin_score'),
     tahsinNotes: text('tahsin_notes'),
@@ -220,10 +217,6 @@ export const sessions = pgTable(
     check('sessions_attendance_check', sql`${table.attendance} in ('hadir', 'izin', 'alpha')`),
     check('sessions_ziyadah_score_check', sql`${table.ziyadahScore} between 0 and 100`),
     check('sessions_murojaah_score_check', sql`${table.murojaahScore} between 0 and 100`),
-    check(
-      'sessions_murojaah_material_check',
-      sql`(${table.murojaahMaterialType} is null and ${table.murojaahMaterialDetail} is null) or (${table.murojaahMaterialType} is not null and ${table.murojaahMaterialDetail} is not null and ${table.murojaahMaterialType} in ('surah', 'jilid', 'halaman') and char_length(${table.murojaahMaterialDetail}) <= 200)`,
-    ),
     check('sessions_tahsin_score_check', sql`${table.tahsinScore} between 0 and 100`),
     check('sessions_arabic_score_check', sql`${table.arabicScore} between 0 and 100`),
     check('sessions_exam_prep_score_check', sql`${table.examPrepScore} between 0 and 100`),

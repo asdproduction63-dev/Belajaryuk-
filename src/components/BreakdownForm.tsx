@@ -98,12 +98,9 @@ export function BreakdownForm({
   serverErrors,
   onFieldEdit,
   ziyadahContent,
-  murojaahContent,
 }: {
   /** Isian Materi & Nilai Harian, tampil di dalam aspek Ziyadah saat aspek itu dipilih. */
   ziyadahContent: ReactNode
-  /** Isian materi yang diulang, tampil di dalam aspek Murojaah. */
-  murojaahContent: ReactNode
   values: BreakdownValues
   onChange: (v: BreakdownValues) => void
   /** Aspek yang dipilih guru (aspek berisi otomatis ikut terpilih, lihat selectedAspects). */
@@ -119,12 +116,6 @@ export function BreakdownForm({
   const selected = selectedAspects(values, picked)
   const check = checkBreakdown(values, selected)
   const shown = ASPECTS.filter((a) => selected.has(a.key))
-  // Hafalan baru dan murojaah masing-masing punya tabel sendiri; aspek lain berbagi satu tabel.
-  const groups = [
-    { key: 'ziyadah', aspects: shown.filter((a) => a.key === 'ziyadah') },
-    { key: 'murojaah', aspects: shown.filter((a) => a.key === 'murojaah') },
-    { key: 'lainnya', aspects: shown.filter((a) => a.key !== 'ziyadah' && a.key !== 'murojaah') },
-  ].filter((g) => g.aspects.length > 0)
   const pickError = showErrors ? check.pickError : null
 
   function toggleAspect(a: AspectDef) {
@@ -201,19 +192,15 @@ export function BreakdownForm({
           {shown.length === 0 ? (
             <p className="text-xs text-redup">Pilih satu atau beberapa aspek di atas untuk mengisi nilai dan catatannya.</p>
           ) : (
-            <div className="space-y-4">
-              {groups.map((g) => (
-                <div key={g.key} className="divide-y divide-garis rounded-lg border border-garis">
-                  {g.aspects.map((a) => (
-                    <AspekBaris
-                      key={a.key}
-                      aspect={a}
-                      bind={bind}
-                      tajwid={a.key === 'tajwid' ? check.value : null}
-                      extra={a.key === 'ziyadah' ? ziyadahContent : a.key === 'murojaah' ? murojaahContent : null}
-                    />
-                  ))}
-                </div>
+            <div className="divide-y divide-garis rounded-lg border border-garis">
+              {shown.map((a) => (
+                <AspekBaris
+                  key={a.key}
+                  aspect={a}
+                  bind={bind}
+                  tajwid={a.key === 'tajwid' ? check.value : null}
+                  extra={a.key === 'ziyadah' ? ziyadahContent : null}
+                />
               ))}
             </div>
           )}
@@ -257,7 +244,7 @@ function AspekBaris({
 }: {
   aspect: AspectDef
   bind: Bind
-  /** Isian tambahan di bawah judul aspek (Ziyadah: Materi & Nilai Harian; Murojaah: materi). */
+  /** Isian tambahan di bawah judul aspek (Ziyadah: Materi & Nilai Harian). */
   extra: ReactNode
   /** Nilai makhraj & hukum yang sudah divalidasi (hanya untuk baris Tajwid). */
   tajwid: { tajwidMakhraj: number | null; tajwidHukum: number | null } | null
@@ -267,7 +254,7 @@ function AspekBaris({
   const combined = tajwid ? combineTajwid(tajwid.tajwidMakhraj, tajwid.tajwidHukum) : null
 
   return (
-    <div role="group" aria-labelledby={`${id}-judul`} className="space-y-2 p-3 md:p-4">
+    <div className="space-y-2 p-3 md:p-4">
       <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
         <p id={`${id}-judul`} className="pt-2 font-semibold">
           {a.label}
@@ -278,7 +265,7 @@ function AspekBaris({
           )}
         </p>
         <div className="flex flex-wrap gap-3">
-          {a.score === 'own' && a.key !== 'ziyadah' && <NilaiAspek id={`${id}-nilai`} label="Nilai" {...bind(a.scoreField)} />}
+          {a.score === 'own' && !extra && <NilaiAspek id={`${id}-nilai`} label="Nilai" {...bind(a.scoreField)} />}
           {a.score === 'tajwid' &&
             TAJWID_SCORES.map((t) => (
               <NilaiAspek key={t.field} id={`${id}-${t.field}`} label={t.label} {...bind(t.field)} />

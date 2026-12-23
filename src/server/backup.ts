@@ -65,8 +65,6 @@ const KOLOM_SETORAN = {
   ziyadahNotes: sessions.ziyadahNotes,
   murojaahScore: sessions.murojaahScore,
   murojaahNotes: sessions.murojaahNotes,
-  murojaahMaterialType: sessions.murojaahMaterialType,
-  murojaahMaterialDetail: sessions.murojaahMaterialDetail,
   tajwidNotes: sessions.tajwidNotes,
   tahsinScore: sessions.tahsinScore,
   tahsinNotes: sessions.tahsinNotes,
