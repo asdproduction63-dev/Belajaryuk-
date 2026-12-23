@@ -90,6 +90,22 @@ export function validateSessionInput(body: unknown, today: string): SessionInput
     errors.materialDetail = `Detail materi maksimal ${MATERIAL_DETAIL_MAX} karakter.`
   }
 
+  // Materi Murojaah opsional, tetapi jenis dan detailnya harus diisi bersamaan.
+  const murojaahMaterialType = (b.murojaahMaterialType || null) as MaterialType | null
+  if (murojaahMaterialType !== null && !MATERIAL_TYPES.includes(murojaahMaterialType)) {
+    errors.murojaahMaterialType = "Jenis materi Murojaah harus 'surah', 'jilid', atau 'halaman'."
+  }
+  const murojaahMaterialDetail = checkText(
+    b.murojaahMaterialDetail,
+    'Detail materi Murojaah',
+    MATERIAL_DETAIL_MAX,
+    errors,
+    'murojaahMaterialDetail',
+  )
+  if ((murojaahMaterialType === null) !== (murojaahMaterialDetail === null)) {
+    errors.murojaahMaterialDetail ??= 'Jenis dan detail materi Murojaah harus diisi bersamaan.'
+  }
+
   const readingScore = checkScore(b.readingScore, quranRequired, 'Nilai bacaan', errors, 'readingScore')
   const memorizationScore = checkScore(b.memorizationScore, quranRequired, 'Nilai hafalan', errors, 'memorizationScore')
 
@@ -101,6 +117,8 @@ export function validateSessionInput(body: unknown, today: string): SessionInput
     attendance,
     materialType: (materialType || null) as MaterialType | null,
     materialDetail: (materialDetail || null) as string | null,
+    murojaahMaterialType,
+    murojaahMaterialDetail,
     readingScore,
     memorizationScore,
     readingNotes,
@@ -175,6 +193,8 @@ const columns = {
   ziyadahNotes: sessions.ziyadahNotes,
   murojaahScore: sessions.murojaahScore,
   murojaahNotes: sessions.murojaahNotes,
+  murojaahMaterialType: sessions.murojaahMaterialType,
+  murojaahMaterialDetail: sessions.murojaahMaterialDetail,
   tajwidNotes: sessions.tajwidNotes,
   tahsinScore: sessions.tahsinScore,
   tahsinNotes: sessions.tahsinNotes,
@@ -231,6 +251,8 @@ export async function createSession(teacherId: string, input: SessionInput): Pro
         ziyadahNotes: input.ziyadahNotes,
         murojaahScore: input.murojaahScore,
         murojaahNotes: input.murojaahNotes,
+        murojaahMaterialType: input.murojaahMaterialType,
+        murojaahMaterialDetail: input.murojaahMaterialDetail,
         tajwidNotes: input.tajwidNotes,
         tahsinScore: input.tahsinScore,
         tahsinNotes: input.tahsinNotes,

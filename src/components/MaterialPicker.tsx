@@ -7,7 +7,7 @@ import { Link } from '@tanstack/react-router'
 import { Ikon } from '#/components/Ikon'
 
 /** Guru sudah mengetik angka di jenis materi yang aktif (dipakai agar error tampil langsung). */
-function sudahDiisi(v: MaterialValue): boolean {
+export function sudahDiisi(v: MaterialValue): boolean {
   if (v.type === 'surah') return v.ayatFrom !== '' || v.ayatTo !== ''
   if (v.type === 'jilid') return v.jilidPage !== ''
   return v.mushafFrom !== '' || v.mushafTo !== ''
@@ -23,20 +23,21 @@ interface MaterialPickerProps {
   value: MaterialValue
   onChange: (value: MaterialValue) => void
   showErrors: boolean
+  judul?: string
 }
 
 const inputCls =
   'w-full rounded-lg border border-garis-kuat bg-kartu px-3 py-2 text-sm focus:border-aksen'
 
 /** Pemilih materi hari ini: surah + rentang ayat, jilid Iqro + halaman, atau halaman mushaf. */
-export function MaterialPicker({ value, onChange, showErrors }: MaterialPickerProps) {
+export function MaterialPicker({ value, onChange, showErrors, judul = 'Pilih Materi' }: MaterialPickerProps) {
   const set = (patch: Partial<MaterialValue>) => onChange({ ...value, ...patch })
   const result = resolveMaterial(value)
   const surah = SURAHS.find((s) => s.number === value.surahNumber)
 
   return (
     <div className="space-y-3">
-      <h3 className="text-sm font-semibold">Pilih Materi</h3>
+      <h3 className="text-sm font-semibold">{judul}</h3>
 
       <div role="tablist" aria-label="Jenis materi" className="flex w-full rounded-lg bg-permukaan p-1 sm:inline-flex sm:w-auto">
         {TABS.map((t) => (

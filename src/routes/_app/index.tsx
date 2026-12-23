@@ -22,7 +22,7 @@ import { StudentPicker } from '#/components/StudentPicker'
 import { ScoreForm } from '#/components/ScoreForm'
 import type { ScoreValues } from '#/components/ScoreForm'
 import { validateScore } from '#/lib/score'
-import { MaterialPicker } from '#/components/MaterialPicker'
+import { MaterialPicker, sudahDiisi } from '#/components/MaterialPicker'
 import { DEFAULT_MATERIAL, resolveMaterial } from '#/lib/materi'
 import type { MaterialValue } from '#/lib/materi'
 import { SaveToast } from '#/components/SaveToast'
@@ -55,6 +55,16 @@ export const Route = createFileRoute('/_app/')({
   },
 })
 
+/** Kosongkan rentang ayat/halaman; jenis materi, surah & jilid tetap. */
+const kosongkanRentang = (m: MaterialValue): MaterialValue => ({
+  ...m,
+  ayatFrom: '',
+  ayatTo: '',
+  jilidPage: '',
+  mushafFrom: '',
+  mushafTo: '',
+})
+
 const EMPTY_SCORES: ScoreValues = { reading: '', memorization: '' }
 
 // Draf isian disimpan di sessionStorage per tanggal, supaya isian tidak hilang saat guru pindah ke
@@ -64,6 +74,7 @@ type Draft = {
   selectedId: string | null
   scores: ScoreValues
   material: MaterialValue
+  murojaahMaterial?: MaterialValue // tidak ada di draf lama
   breakdown: BreakdownValues
   picked: AspectKey[]
   notes: CatatanValues
@@ -135,6 +146,7 @@ function CatatSetoranPage() {
   const [scores, setScores] = useState<ScoreValues>(EMPTY_SCORES)
   const [showErrors, setShowErrors] = useState(false)
   const [material, setMaterial] = useState<MaterialValue>(DEFAULT_MATERIAL)
+  const [murojaahMaterial, setMurojaahMaterial] = useState<MaterialValue>(DEFAULT_MATERIAL)
   const [breakdown, setBreakdown] = useState<BreakdownValues>(EMPTY_BREAKDOWN)
   const [picked, setPicked] = useState<Set<AspectKey>>(() => new Set())
   const [notes, setNotes] = useState<CatatanValues>(EMPTY_CATATAN)
@@ -152,6 +164,7 @@ function CatatSetoranPage() {
       if (d.selectedId && students.some((s) => s.id === d.selectedId)) setSelectedId(d.selectedId)
       setScores({ ...EMPTY_SCORES, ...d.scores })
       setMaterial({ ...DEFAULT_MATERIAL, ...d.material })
+      setMurojaahMaterial({ ...DEFAULT_MATERIAL, ...d.murojaahMaterial })
       setBreakdown({ ...EMPTY_BREAKDOWN, ...d.breakdown })
       setPicked(new Set((d.picked ?? []).filter((k) => ASPECTS.some((a) => a.key === k))))
       setNotes({ ...EMPTY_CATATAN, ...d.notes })
@@ -161,13 +174,13 @@ function CatatSetoranPage() {
 
   useEffect(() => {
     if (!draftReady) return
-    const d: Draft = { selectedId, scores, material, breakdown, picked: [...picked], notes }
+    const d: Draft = { selectedId, scores, material, murojaahMaterial, breakdown, picked: [...picked], notes }
     try {
       sessionStorage.setItem(draftKey(date), JSON.stringify(d))
     } catch {
       // Penyimpanan penuh/diblokir: form tetap jalan, hanya draf yang tidak tersimpan.
     }
-  }, [draftReady, date, selectedId, scores, material, breakdown, picked, notes])
+  }, [draftReady, date, selectedId, scores, material, murojaahMaterial, breakdown, picked, notes])
 
   const doneIds = useMemo(() => new Set(sessions.map((s) => s.studentId)), [sessions])
   const selected = students.find((s) => s.id === selectedId) ?? null
@@ -177,6 +190,9 @@ function CatatSetoranPage() {
   const selectedAspek = selectedAspects(breakdown, picked)
   // Materi & nilai harian hanya diisi (dan dikirim) bila aspek Ziyadah dipilih.
   const ziyadah = selectedAspek.has('ziyadah')
+  // Materi Murojaah opsional: null bila aspeknya tidak dipilih atau rentangnya belum diketik.
+  const materiMurojaah =
+    selectedAspek.has('murojaah') && sudahDiisi(murojaahMaterial) ? resolveMaterial(murojaahMaterial) : null
   // Pertemuan khusus Bahasa Arab: catatan kesalahan bacaan disembunyikan dan tidak dikirim.
   const bahasaArab = isArabicOnlySelection(selectedAspek)
   const aspek = checkBreakdown(breakdown, selectedAspek)
@@ -193,7 +209,8 @@ function CatatSetoranPage() {
     setServerErrors({})
     setShowErrors(false)
     // Jenis materi, surah & jilid tetap; hanya rentang ayat/halaman yang dikosongkan.
-    setMaterial((m) => ({ ...m, ayatFrom: '', ayatTo: '', jilidPage: '', mushafFrom: '', mushafTo: '' }))
+    setMaterial(kosongkanRentang)
+    setMurojaahMaterial(kosongkanRentang)
   }
 
   function handleSelect(id: string) {
@@ -205,14 +222,16 @@ function CatatSetoranPage() {
   async function handleSave() {
     if (!selected || saving) return
     const quranOk = !ziyadah || (reading.ok && memorization.ok && materi.ok)
-    if (!quranOk || !aspek.ok || !catatan.ok) {
+    const murojaahError = materiMurojaah && !materiMurojaah.ok ? materiMurojaah.error : null
+    if (!quranOk || !aspek.ok || !catatan.ok || murojaahError) {
       // Isian tidak dihapus: guru cukup memperbaiki kolom yang ditandai.
       setShowErrors(true)
+      setSaveError(murojaahError && `Materi Murojaah: ${murojaahError}`)
       focusFirstError()
       return
     }
     const student = selected
-    const snapshot = { scores, material, breakdown, picked, notes }
+    const snapshot = { scores, material, murojaahMaterial, breakdown, picked, notes }
     const aspekLabels = ASPECTS.filter((a) => selectedAspek.has(a.key)).map((a) => a.label)
     setSaving(true)
     setSaveError(null)
@@ -222,6 +241,8 @@ function CatatSetoranPage() {
         sessionDate: date,
         materialType: ziyadah && materi.ok ? materi.type : null,
         materialDetail: ziyadah && materi.ok ? materi.detail : null,
+        murojaahMaterialType: materiMurojaah?.ok ? materiMurojaah.type : null,
+        murojaahMaterialDetail: materiMurojaah?.ok ? materiMurojaah.detail : null,
         readingScore: ziyadah && reading.ok ? reading.value : null,
         memorizationScore: ziyadah && memorization.ok ? memorization.value : null,
         attendance: 'hadir',
@@ -249,6 +270,7 @@ function CatatSetoranPage() {
           saved.memorizationScore !== null && `Hafalan ${saved.memorizationScore}`,
           saved.tajwidScore !== null && `Tajwid ${saved.tajwidScore}`,
           saved.materialDetail,
+          saved.murojaahMaterialDetail && `Murojaah ${saved.murojaahMaterialDetail}`,
         ]
           .filter(Boolean)
           .join(' · '),
@@ -260,6 +282,7 @@ function CatatSetoranPage() {
             setSelectedId(student.id)
             setScores(snapshot.scores)
             setMaterial(snapshot.material)
+            setMurojaahMaterial(snapshot.murojaahMaterial)
             setBreakdown(snapshot.breakdown)
             setPicked(snapshot.picked)
             setNotes(snapshot.notes)
@@ -366,6 +389,14 @@ function CatatSetoranPage() {
                     <MaterialPicker value={material} onChange={setMaterial} showErrors={showErrors} />
                     <ScoreForm key={selected.id} values={scores} onChange={setScores} showErrors={showErrors} />
                   </>
+                }
+                murojaahContent={
+                  <MaterialPicker
+                    judul="Materi Murojaah (opsional)"
+                    value={murojaahMaterial}
+                    onChange={setMurojaahMaterial}
+                    showErrors={false}
+                  />
                 }
               />
 

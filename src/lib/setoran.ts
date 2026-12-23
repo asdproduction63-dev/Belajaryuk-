@@ -36,6 +36,9 @@ export interface SessionInput extends BreakdownFields {
   // boleh null untuk 'izin' / 'alpha'.
   materialType: MaterialType | null
   materialDetail: string | null
+  // Materi yang diulang pada aspek Murojaah (opsional): keduanya terisi atau keduanya null.
+  murojaahMaterialType: MaterialType | null
+  murojaahMaterialDetail: string | null
   readingScore: number | null
   memorizationScore: number | null
   attendance: Attendance
