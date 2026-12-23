@@ -204,13 +204,6 @@ export function BreakdownForm({
               ))}
             </div>
           )}
-
-          {shown.length > 0 && !selected.has('ziyadah') && (
-            <p className="pesan bg-sorot text-sm">
-              <Ikon nama="mushaf" className="mt-px h-4 w-4" />
-              <span>Tanpa Ziyadah, materi dan nilai harian tidak diisi. Cukup isi nilai atau catatan aspek di atas.</span>
-            </p>
-          )}
       </div>
     </fieldset>
   )
