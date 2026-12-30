@@ -1,0 +1,36 @@
+name: Deploy
+
+on:
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Deploy ke server
+        env:
+          DEPLOY_KEY: ${{ secrets.DEPLOY_KEY }}
+          SERVER_KEY: 129.226.156.165 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOk0m3LPMWfCIT10hYiLZV394iSdc2QQQSSbRzfDtMsl
+        run: |
+          if [ -z "$DEPLOY_KEY" ]; then
+            echo "DEPLOY_KEY KOSONG: secret tidak ditemukan di repo ini"
+            exit 1
+          fi
+          umask 077
+          mkdir -p ~/.ssh
+          printf '%s\n' "$DEPLOY_KEY" | tr -d '\r' > ~/.ssh/deploy
+          printf '%s\n' "$SERVER_KEY" > ~/.ssh/known_hosts
+          if ! ssh-keygen -y -P "" -f ~/.ssh/deploy > /dev/null; then
+            echo "DEPLOY_KEY SALAH: isinya bukan kunci yang lengkap"
+            exit 1
+          fi
+          ssh -i ~/.ssh/deploy -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o ServerAliveInterval=30 ubuntu@129.226.156.165 by-ngaji
